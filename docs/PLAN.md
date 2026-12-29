@@ -36,18 +36,20 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 
 | Request | Refused unless |
 |---|---|
-| Start an application | the latest eligibility check on this call makes the card likely, that card's key facts were read right through on this call, the customer clearly said yes to the consent question, and this call has no application yet |
-| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, the customer clearly said yes, and this call has no callback yet |
+| Start an application | the latest eligibility check on this call makes the card likely, that card's key facts were read right through on this call, the customer clearly said yes to the consent question in words they really said on this call, and this call has no application yet |
+| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, and the customer clearly said yes in words they really said on this call. A second one on the same call changes the first: it keeps its reference and gets the new time |
 | Save any detail | the mobile is ten digits starting with 6 to 9, with or without +91, and the email is well formed. Every mobile is saved as `+91 98000 00101` |
 | Save anything at all | Lakshmi has joined the call, and it hasn't ended |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
-| Start a call | fewer than 5 calls are running, and this visitor has made fewer than 5 in the past hour |
+| Start a call | fewer than 5 calls are running, and this visitor has made fewer than 20 in the past hour |
 
 The last callback of the day starts at 18:30. Every refusal says what's missing and what to do next, in words Lakshmi can say.
 
-A call that never started stops counting as running after 2 minutes, and one that crashed after 10. Both still count toward the visitor's 5 an hour. These limits are in `data/company.json` with the others.
+A call that never started stops counting as running after 2 minutes, and one that crashed after 10. Both still count toward the visitor's 20 an hour. These limits are in `data/company.json` with the others.
 
-A visitor is known by a scrambled form of their internet address, made with a secret, so the database never holds the address itself. People who share an address, such as an office or some mobile networks, share the 5 calls.
+A visitor is known by a scrambled form of their internet address, made with a secret, so the database never holds the address itself. People who share an address, such as an office or some mobile networks, share the 20 calls.
+
+The customer's own words of consent are saved with each application and callback, with private numbers hidden. Lakshmi sends them, and the backend looks for them in what the customer said on this call. If they aren't there, it refuses and gives the consent question to ask again. It can't tell whether the words mean yes: that's still Lakshmi's judgment, which Phase 6 checks.
 
 An application is a request. Nothing the backend saves or returns about one says it's approved.
 
@@ -59,6 +61,8 @@ An Aadhaar number has 12 digits, and so does a mobile number written with 91 in 
 4. Five letters, four digits and a letter are masked. That's a PAN.
 
 It errs on the side of hiding: a mobile with an Aadhaar straight after it, and no word or comma between them, is hidden too.
+
+A card or Aadhaar number can also be split across turns, because the caller paused or the speech service cut a sentence in two. So each new turn is read together with the same speaker's turns just before it. If a number runs from one into the next and has 12 digits or more, every part is hidden, including the parts already saved. When the other speaker said something in between, only parts in groups of four count, as they're read off a card. Otherwise an age and an income given as answers would look like one number. A mobile split the same way is kept.
 
 Names and callback topics are masked in the same way as what was said. A mobile is checked and saved in its own field, so masking never touches it.
 
@@ -135,7 +139,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
-| `POST /api/calls/{call_id}/callback` | `schedule_callback` | Lakshmi | Book a callback, subject to the rules above |
+| `POST /api/calls/{call_id}/callback` | `schedule_callback` | Lakshmi | Book a callback or change the one on this call, subject to the rules above |
 | `POST /api/calls/{call_id}/end` | `end_call` | Lakshmi | End the call with its outcome |
 | `GET /api/desk/calls` | `list_calls` | team | Every call, newest first |
 | `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full |
@@ -152,8 +156,8 @@ Six, each a thin wrapper around one API call. When the backend refuses, the tool
 | `show_card` | card id | Called whenever she recommends or explains a card |
 | `check_eligibility` | age, lives in India, has a PAN and an Aadhaar, employment, months in work, monthly income, monthly debt payments | Returns likely cards and reasons, never a decision |
 | `read_key_facts` | card id | Speaks the approved script (design decision 6) |
-| `start_application` | card id, full name, mobile, email, consent | Returns a reference number |
-| `schedule_callback` | full name, mobile, date, time, topic, consent | Returns a reference number |
+| `start_application` | card id, full name, mobile, email, consent, consent words | Returns a reference number |
+| `schedule_callback` | full name, mobile, date, time, topic, consent, consent words | Returns a reference number. Using it again changes the callback |
 | `end_call` | outcome | Says the approved goodbye, then ends the call |
 
 ## What Lakshmi's instructions say
@@ -210,11 +214,14 @@ This phase builds the operations that write (`backend/calls.py`), the ones the t
 - [x] An application for IB-VOYAGER is refused with 409 in each case: no eligibility check, a latest check that makes the card unlikely, no key facts, key facts for a different card, and no consent. Each reason says what to do next
 - [x] With all of them in place it's saved, returns a reference such as `APP-0001`, and a second application on the same call is refused. Nothing saved or returned about it says "approved"
 - [x] A callback at a refused time returns 409 with the allowed hours in India time, and one without consent returns 409. A valid one returns a reference such as `CB-0001`
+- [x] A second callback on the same call keeps the reference and replaces the old time. A refused change leaves the first one as it was
+- [x] The customer's words of consent are saved with each application and callback, with private numbers hidden. With no words, or words they didn't say on this call, it's refused with 409
 - [x] `+91 98000 00101` and `9800000101` are accepted as mobiles, and saved the same way. One that starts with 5, has nine digits or has another country's code returns 422, and so does a badly formed email
 - [x] A turn, a name or a callback topic containing an Aadhaar, a PAN or a card number is stored masked, and a mobile in it is kept
+- [x] A card or Aadhaar number split across neighboring turns by the same speaker is hidden in all of them, including the ones already saved, and is gone from the database file. A mobile split the same way is kept
 - [x] A whole call, with an application and a callback, writes no name, number, email or words to the logs
 - [x] An application is saved with the time the customer said yes, in India time, and nothing sends a customer's details anywhere else
-- [x] The sixth call at once returns 429 with a friendly message, and so does a visitor's sixth call in an hour. A call that never started stops counting as running after 2 minutes, and one that crashed after 10
+- [x] The sixth call at once returns 429 with a friendly message, and so does a visitor's twenty-first call in an hour. A call that never started stops counting as running after 2 minutes, and one that crashed after 10
 - [x] When 20 requests arrive at the same moment, both limits hold. When 8 applications do on one call, one is saved
 - [x] The database holds a scrambled form of a visitor's internet address, and never the address
 - [x] Every Lakshmi operation returns 401 without `X-Agent-Key`, and every desk operation without `X-Desk-Passcode`. Neither key opens the other's door
@@ -250,7 +257,7 @@ The caller's page has the state and the conversation, with the card beside it, o
 - [ ] Playwright: the annual fee and the yearly interest rate have the same font size and weight
 - [ ] Once an application is saved, the page opens a Key Fact Statement for that card. It's built from the bank's records, and prints on one A4 page
 - [ ] Playwright: the test plays Lakshmi through the API. The card, then the details, then the reference appear on the open page without a reload
-- [ ] Playwright: a refused microphone, a busy line, a visitor's sixth call in an hour and a dropped call each show what happened and what to do. The backend's 429 message says which limit it was
+- [ ] Playwright: a refused microphone, a busy line, a visitor's twenty-first call in an hour and a dropped call each show what happened and what to do. The backend's 429 message says which limit it was
 - [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one
 - [ ] Playwright: the instructions page has no input or editable element
 - [ ] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
@@ -284,7 +291,7 @@ Lakshmi goes to LiveKit Cloud, and the backend and web app go to Render as one s
 - [ ] **(person)** Complete a call on the public address from a phone on mobile data, and another from a laptop
 - [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait. If the median is still over two seconds, stop and ask how to carry on
 - [ ] Five calls at once all work, and a sixth is told the line is busy
-- [ ] The limit per visitor works behind Render. Render passes calls on, so the backend may see Render's address for everyone, and then all visitors would share 5 calls an hour. Two people on different networks must count separately, and a visitor who sends a false `X-Forwarded-For` header mustn't get a fresh count
+- [ ] The limit per visitor works behind Render. Render passes calls on, so the backend may see Render's address for everyone, and then all visitors would share 20 calls an hour. Two people on different networks must count separately, and a visitor who sends a false `X-Forwarded-For` header mustn't get a fresh count
 - [ ] The server's log doesn't keep visitors' internet addresses. Uvicorn writes them unless it runs with `--no-access-log`
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes

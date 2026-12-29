@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS applications (
     full_name TEXT NOT NULL,
     mobile TEXT NOT NULL,
     email TEXT NOT NULL,
+    consent_words TEXT NOT NULL,
     consented_at TEXT NOT NULL
 ) STRICT;
 
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS callbacks (
     mobile TEXT NOT NULL,
     starts_at TEXT NOT NULL,
     topic TEXT NOT NULL,
+    consent_words TEXT NOT NULL,
     consented_at TEXT NOT NULL
 ) STRICT;
 
@@ -76,6 +78,8 @@ def connect() -> sqlite3.Connection:
     database = sqlite3.connect(os.getenv("INDIA_BHARAT_DB") or DEFAULT_PATH)
     database.row_factory = sqlite3.Row
     database.execute("PRAGMA foreign_keys = ON")
+    # Without this, a number hidden after it was saved could still be in the file.
+    database.execute("PRAGMA secure_delete = ON")
     database.executescript(TABLES)
     return database
 

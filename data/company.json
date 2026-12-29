@@ -9,7 +9,7 @@
   "calls": {
     "max_minutes": 8,
     "max_at_once": 5,
-    "max_per_visitor_per_hour": 5,
+    "max_per_visitor_per_hour": 20,
     "never_started_minutes": 2,
     "crashed_minutes": 10
   },

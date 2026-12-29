@@ -55,7 +55,12 @@ def everything(line: Line) -> None:
     ("before", "consent", "missing", "next_step"),
     [
         (no_check, True, "haven't checked which cards", "Can I ask about your age"),
-        (not_likely, True, "needs a higher monthly income", "You could look at"),
+        (
+            not_likely,
+            True,
+            "needs a higher monthly income",
+            "You could look at Everyday, Family or Steady instead.",
+        ),
         (no_card_is_likely, True, "aged 21 to 65", "I can book a callback"),
         (a_later_check_is_not_likely, True, "3 months", "I can book a callback"),
         (no_key_facts, True, "all the key facts for the India", "I need to read them"),
@@ -88,6 +93,7 @@ def test_an_application_is_saved_once_everything_is_in_place():
         "full_name": "Asha Menon",
         "mobile": "+91 98000 00101",
         "email": "asha.menon@example.com",
+        "consent_words": "yes, please go ahead",
         "consented_at": NOW,
     }
     assert line.page()["application"] == line.record()["application"] == response.json()
@@ -166,12 +172,73 @@ def test_a_callback_is_saved_in_india_time():
         "mobile": "+91 98000 00102",
         "starts_at": "2027-01-12T11:00:00+05:30",
         "topic": "The Horizon card",
+        "consent_words": "yes, please go ahead",
         "consented_at": NOW,
     }
     assert line.page()["callback"] == response.json()
-    again = line.lakshmi("callback", **CALLBACK)
-    assert again.status_code == 409
-    assert "CB-0001" in again.text
+
+
+def test_a_customer_can_change_their_callback_on_the_same_call(monkeypatch):
+    line, other = Line(), Line()
+    first = line.lakshmi("callback", **CALLBACK).json()
+    other.lakshmi("callback", **CALLBACK)
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:03:00+05:30")
+    line.said("Sorry, make it Friday at 6:30. Yes, that's fine.")
+    friday = {"date": "2027-01-15", "time": "18:30", "consent_words": "that's fine"}
+    changed = line.lakshmi("callback", **{**CALLBACK, **friday})
+    assert changed.status_code == 200
+    assert changed.json() == {
+        **first,
+        "starts_at": "2027-01-15T18:30:00+05:30",
+        "consent_words": "that's fine",
+        "consented_at": "2027-01-11T10:03:00+05:30",
+    }
+    assert changed.json()["reference"] == "CB-0001"
+    assert line.page()["callback"] == line.record()["callback"] == changed.json()
+    assert other.page()["callback"]["reference"] == "CB-0002"
+    assert other.page()["callback"]["starts_at"] == first["starts_at"]
+
+
+@pytest.mark.parametrize(
+    "change", [{"time": "19:00"}, {"consent": False}, {"consent_words": ""}]
+)
+def test_a_refused_change_leaves_the_callback_as_it_was(change):
+    line = Line()
+    first = line.lakshmi("callback", **CALLBACK).json()
+    assert line.lakshmi("callback", **{**CALLBACK, **change}).status_code == 409
+    assert line.page()["callback"] == first
+
+
+@pytest.mark.parametrize("action", ["application", "callback"])
+@pytest.mark.parametrize(
+    "words", ["", "  ", "...", "Yes, I want this card", "ahead go"]
+)
+def test_consent_needs_words_the_customer_really_said(action, words):
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    line.said("Do you want to apply? Yes, I want this card.", speaker="lakshmi")
+    details = APPLICATION if action == "application" else CALLBACK
+    response = line.lakshmi(action, **{**details, "consent_words": words})
+    assert response.status_code == 409
+    assert "I need a clear yes" in response.json()["detail"]
+    assert line.record()[action] is None
+
+
+@pytest.mark.parametrize("words", ["YES please, go ahead!", "go ahead. Yes I'm sure"])
+def test_consent_is_found_whatever_the_punctuation(words):
+    line = Line()
+    line.said("Yes, I'm sure.")
+    response = line.lakshmi("callback", **{**CALLBACK, "consent_words": words})
+    assert response.json()["consent_words"] == words
+
+
+def test_private_numbers_are_hidden_in_the_words_of_consent():
+    line = Line()
+    line.said("Yes, my Aadhaar is 2345 6789 0123.")
+    words = "Yes, my Aadhaar is 2345 6789 0123"
+    response = line.lakshmi("callback", **{**CALLBACK, "consent_words": words})
+    assert response.json()["consent_words"] == "Yes, my Aadhaar is [hidden]"
+    assert b"2345 6789" not in database()
 
 
 @pytest.mark.parametrize("consent", ["yes", "true", 1, None])
@@ -260,13 +327,40 @@ def test_private_numbers_are_hidden_in_everything_said():
     hidden = "[hidden], [hidden] and [hidden]"
     saved = f"I'm on +91 98000 00101. My numbers are {hidden}."
     record = line.record()
-    assert record["turns"] == [
+    assert record["turns"][1:] == [
         {"speaker": "caller", "text": saved, "wait_seconds": None, "said_at": NOW}
     ]
     assert record["callback"]["topic"] == saved
     assert record["callback"]["full_name"] == f"R {hidden}"
     for number in [b"2345 6789 0123", b"4111 1111", b"ABCDE1234F"]:
         assert number not in database()
+
+
+def test_a_number_split_across_turns_is_hidden_where_it_was_already_saved():
+    line = Line()
+    line.said("My Aadhaar is 2345 6789.")
+    assert b"2345 6789" in database()
+    line.said("0123.")
+    line.said("Please don't share your Aadhaar number.", speaker="lakshmi")
+    line.said("My number is 98000.")
+    line.said("00101.")
+    assert line.transcript() == [
+        "My Aadhaar is [hidden].",
+        "[hidden].",
+        "Please don't share your Aadhaar number.",
+        "My number is 98000.",
+        "00101.",
+    ]
+    assert b"2345" not in database()
+    assert b"6789" not in database()
+
+
+def test_a_number_split_between_two_callers_is_not_joined():
+    first, second = Line(), Line()
+    first.said("2345 6789")
+    second.said("0123")
+    assert first.transcript() == ["2345 6789"]
+    assert second.transcript() == ["0123"]
 
 
 def test_nothing_a_customer_says_reaches_the_logs(caplog, capfd):
@@ -317,7 +411,7 @@ def test_the_team_sees_a_call_in_full():
     line.lakshmi("application", **APPLICATION)
     line.lakshmi("end", outcome=None)
     record = line.record()
-    assert record["turns"][0]["wait_seconds"] == 1.8
+    assert record["turns"][1]["wait_seconds"] == 1.8
     [check] = record["eligibility_checks"]
     assert check["customer"] == ASHA
     assert len(check["result"]) == 5

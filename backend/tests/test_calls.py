@@ -114,12 +114,12 @@ def test_the_sixth_call_at_once_is_told_the_line_is_busy():
     assert ring("203.0.113.9").status_code == 200
 
 
-def test_a_visitors_sixth_call_in_an_hour_is_refused(monkeypatch):
-    for _ in range(5):
+def test_a_visitors_twenty_first_call_in_an_hour_is_refused(monkeypatch):
+    for _ in range(20):
         Line().lakshmi("end", outcome="question_answered")
-    sixth = ring()
-    assert sixth.status_code == 429
-    assert "5 calls in the past hour" in sixth.json()["detail"]
+    refused = ring()
+    assert refused.status_code == 429
+    assert "20 calls in the past hour" in refused.json()["detail"]
     assert ring("203.0.113.2").status_code == 200
     monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:59:59+05:30")
     assert ring().status_code == 429
@@ -147,12 +147,19 @@ def test_a_call_that_crashed_stops_counting_after_ten_minutes(monkeypatch):
     assert record["ended_at"] == "2027-01-11T10:10:00+05:30"
 
 
-@pytest.mark.parametrize("same_visitor", [True, False])
-def test_the_limits_hold_when_calls_arrive_together(same_visitor):
+@pytest.mark.parametrize(
+    ("made_already", "same_visitor", "accepted"),
+    [(0, False, 5), (0, True, 5), (18, True, 2)],
+)
+def test_the_limits_hold_when_calls_arrive_together(
+    made_already, same_visitor, accepted
+):
+    for _ in range(made_already):
+        Line("203.0.113.1").lakshmi("end", outcome="question_answered")
     visitors = [f"203.0.113.{1 if same_visitor else n}" for n in range(20)]
     with ThreadPoolExecutor(20) as pool:
         codes = [response.status_code for response in pool.map(ring, visitors)]
-    assert sorted(codes) == [200] * 5 + [429] * 15
+    assert sorted(codes) == [200] * accepted + [429] * (20 - accepted)
 
 
 def test_the_database_never_holds_an_address():

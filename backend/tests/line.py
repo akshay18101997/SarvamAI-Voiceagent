@@ -23,6 +23,7 @@ APPLICATION = {
     "mobile": "98000 00101",
     "email": "asha.menon@example.com",
     "consent": True,
+    "consent_words": "yes, please go ahead",
 }
 CALLBACK = {
     "full_name": "Rohan Das",
@@ -31,6 +32,7 @@ CALLBACK = {
     "time": "11:00",
     "topic": "The Horizon card",
     "consent": True,
+    "consent_words": "yes, please go ahead",
 }
 
 
@@ -40,12 +42,21 @@ def ring(visitor: str = "203.0.113.1") -> Response:
 
 
 class Line:
-    """One call that has started."""
+    """One call that has started, where the customer has said yes."""
 
     def __init__(self, visitor: str = "203.0.113.1") -> None:
         self.client = TestClient(app)
         self.call_id = ring(visitor).json()["call_id"]
         self.lakshmi("start")
+        self.said("Yes, please go ahead.")
+
+    def said(self, text: str, speaker: str = "caller") -> None:
+        """Save something said on the call."""
+        self.lakshmi("turns", speaker=speaker, text=text, wait_seconds=None)
+
+    def transcript(self) -> list[str]:
+        """Return what was saved, without the customer's first yes."""
+        return [turn["text"] for turn in self.record()["turns"][1:]]
 
     def lakshmi(self, action: str, **body: object) -> Response:
         """Do one of Lakshmi's operations."""

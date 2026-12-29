@@ -8,11 +8,11 @@ Phases 2 and 3 are done too. The backend loads the bank's records, has the rules
 
 ## What's built
 
-- `backend/`: `POST /api/calls` creates a call and asks Lakshmi to join it, with at most 5 calls at once and 5 an hour for each visitor. `docs/PLAN.md` lists every operation.
+- `backend/`: `POST /api/calls` creates a call and asks Lakshmi to join it, with at most 5 calls at once and 20 an hour for each visitor. `docs/PLAN.md` lists every operation.
   - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
   - `rules.py` says which cards a customer is likely to get and why not the others, whether a callback can be at a given time, and hides private numbers in text. Every age, income, day and hour comes from `data/`.
   - `GET /api/knowledge` gives Lakshmi her instructions, the cards, the FAQ, the objections, the settings and the scripts. It needs `AGENT_API_KEY`.
-  - `calls.py` is what a call can save: turns, the card on screen, eligibility checks, key facts read, one application and one callback. It refuses whatever breaks a rule, and says why in words Lakshmi can say.
+  - `calls.py` is what a call can save: turns, the card on screen, eligibility checks, key facts read, one application and one callback, which can be changed on the same call. Both are saved with the customer's own words of consent. It refuses whatever breaks a rule, and says why in words Lakshmi can say.
   - `desk.py` lets the team read the calls and her instructions, with `DESK_PASSCODE`. There are no pages for it until Phase 5.
   - `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
 - `agent/`: Lakshmi, on Claude Haiku 5.5, with an Indian English voice, speech recognition set to Indian English, a fixed greeting that says this is a demo, short instructions from `backend/instructions.md` and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
@@ -50,11 +50,11 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
 - **No live call has been made since Phase 1.** Her instructions have moved to the backend since then. Tests cover that with a stand-in for the call. It needs `AGENT_API_KEY` in `.env` and a person to listen.
 - **Live calls save nothing until Phase 4.** Lakshmi doesn't tell the backend yet when she joins a call or what was said. So each live call is listed as never started, with `no_outcome`, and stops counting as running after 2 minutes even if someone is still talking.
-- **The limit of 5 calls an hour covers you too.** On your own computer every call comes from one address. The README says how to start again.
-- **People who share an internet address share the 5 calls an hour.** That includes offices, and many people on Indian mobile networks.
+- **The limit of 20 calls an hour covers you too.** On your own computer every call comes from one address. The README says how to start again.
+- **People who share an internet address share the 20 calls an hour.** That includes offices, and many people on Indian mobile networks.
 - **The page gives one message for both limits.** The backend says whether the lines are busy or the visitor has made too many calls, but the page says "Try again in a minute" for both until Phase 5.
-- **Consent is Lakshmi's word.** The backend refuses unless she says the customer clearly said yes, but can't hear whether they did. Phase 6 checks that against transcripts.
-- **An Aadhaar said in two halves isn't hidden.** If the speech service splits it across two turns, each half is saved on its own and looks like an ordinary number.
+- **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. Phase 6 checks that against transcripts.
+- **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
 - **Bank holidays aren't in the records.** The callback rule refuses weekends, but would accept Republic Day, for example.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.
 - **The held-out callers were moved to India by a script.** It checked the incomes, the likely cards, the times and the old figures, but nobody has read the wording.

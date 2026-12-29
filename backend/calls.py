@@ -50,6 +50,7 @@ FreeText = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1),
     AfterValidator(rules.mask),
 ]
+Quote = Annotated[str, AfterValidator(rules.mask)]
 
 
 class Turn(BaseModel):
@@ -74,6 +75,7 @@ class ApplicationRequest(BaseModel):
     mobile: Mobile
     email: Email
     consent: StrictBool
+    consent_words: Quote
 
 
 class Application(BaseModel):
@@ -84,6 +86,7 @@ class Application(BaseModel):
     full_name: str
     mobile: str
     email: str
+    consent_words: str
     consented_at: str
 
 
@@ -96,6 +99,7 @@ class CallbackRequest(BaseModel):
     time: dt.time
     topic: FreeText
     consent: StrictBool
+    consent_words: Quote
 
 
 class Callback(BaseModel):
@@ -106,6 +110,7 @@ class Callback(BaseModel):
     mobile: str
     starts_at: str
     topic: str
+    consent_words: str
     consented_at: str
 
 
@@ -265,6 +270,26 @@ def view(call_id: str) -> CallView:
         )
 
 
+def agreed(
+    db: sqlite3.Connection, call_id: str, asked: ApplicationRequest | CallbackRequest
+) -> bool:
+    """Return whether the customer said yes, in words they really said on this call."""
+    said = db.execute(
+        "SELECT text FROM turns WHERE call_id = ? AND speaker = 'caller' "
+        "ORDER BY turn_id",
+        [call_id],
+    )
+    return asked.consent and rules.were_said(
+        asked.consent_words, [turn["text"] for turn in said]
+    )
+
+
+def either(names: list[str]) -> str:
+    """Return names as someone would say them, such as Everyday, Family or Steady."""
+    *others, last = names
+    return f"{', '.join(others)} or {last}" if others else last
+
+
 def application_refusal(
     db: sqlite3.Connection, call_id: str, asked: ApplicationRequest
 ) -> str | None:
@@ -287,9 +312,13 @@ def application_refusal(
         )
     checks = {check.card_id: check for check in CHECKS.validate_json(latest["result"])}
     if not checks[card.card_id].likely:
-        likely = [CARDS[each].name for each, check in checks.items() if check.likely]
+        likely = [
+            CARDS[each].name.split()[-1]
+            for each, check in checks.items()
+            if check.likely
+        ]
         instead = (
-            f"You could look at {' or '.join(likely)} instead."
+            f"You could look at {either(likely)} instead."
             if likely
             else "I can book a callback from our cards team instead."
         )
@@ -306,7 +335,7 @@ def application_refusal(
             f"You haven't heard all the key facts for the {card.name} card yet. "
             "I need to read them right through before we start."
         )
-    if not asked.consent:
+    if not agreed(db, call_id, asked):
         return (
             "I need a clear yes before I start an application. "
             f"{BANK.scripts.application_consent}"
@@ -318,14 +347,9 @@ def callback_refusal(
     db: sqlite3.Connection, call_id: str, asked: CallbackRequest, now: dt.datetime
 ) -> str | None:
     """Return why a callback can't be booked, for Lakshmi to say."""
-    if saved := callback_on(db, call_id):
-        return (
-            f"You already have a callback from this call, {saved.reference}. "
-            "I can only book one on each call, so please start a new call for another."
-        )
     if refusal := rules.callback_refusal(asked.date, asked.time, now, BANK.company):
         return refusal
-    if not asked.consent:
+    if not agreed(db, call_id, asked):
         return (
             f"I need a clear yes before I book a call. {BANK.scripts.callback_consent}"
         )
@@ -352,10 +376,25 @@ def add_turn(call_id: str, turn: Turn) -> None:
     """Save one thing said, with any private numbers hidden."""
     with open_calls() as (db, now):
         check_in_progress(db, call_id)
+        earlier = db.execute(
+            "SELECT turn_id, speaker, text FROM turns WHERE call_id = ? "
+            "ORDER BY turn_id",
+            [call_id],
+        ).fetchall()
+        *hidden, text = rules.mask_split(
+            [(each["speaker"], each["text"]) for each in earlier]
+            + [(turn.speaker, turn.text)]
+        )
+        for each, masked in zip(earlier, hidden, strict=True):
+            if masked != each["text"]:
+                db.execute(
+                    "UPDATE turns SET text = ? WHERE turn_id = ?",
+                    [masked, each["turn_id"]],
+                )
         db.execute(
             "INSERT INTO turns (call_id, speaker, text, wait_seconds, said_at) "
             "VALUES (?, ?, ?, ?, ?)",
-            [call_id, turn.speaker, turn.text, turn.wait_seconds, stamp(now)],
+            [call_id, turn.speaker, text, turn.wait_seconds, stamp(now)],
         )
 
 
@@ -409,14 +448,15 @@ def start_application(call_id: str, asked: ApplicationRequest) -> Application:
             raise HTTPException(409, refusal)
         [saved] = db.execute(
             "INSERT INTO applications "
-            "(call_id, card_id, full_name, mobile, email, consented_at) "
-            "VALUES (?, ?, ?, ?, ?, ?) RETURNING *",
+            "(call_id, card_id, full_name, mobile, email, consent_words, consented_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *",
             [
                 call_id,
                 asked.card_id,
                 asked.full_name,
                 asked.mobile,
                 asked.email,
+                asked.consent_words,
                 stamp(now),
             ],
         )
@@ -425,7 +465,7 @@ def start_application(call_id: str, asked: ApplicationRequest) -> Application:
 
 @router.post("/callback", operation_id="schedule_callback")
 def schedule_callback(call_id: str, asked: CallbackRequest) -> Callback:
-    """Book a call from the cards team."""
+    """Book a call from the cards team, or change the one booked on this call."""
     with open_calls() as (db, now):
         check_in_progress(db, call_id)
         if refusal := callback_refusal(db, call_id, asked, now):
@@ -433,14 +473,19 @@ def schedule_callback(call_id: str, asked: CallbackRequest) -> Callback:
         starts_at = dt.datetime.combine(asked.date, asked.time, now.tzinfo)
         [saved] = db.execute(
             "INSERT INTO callbacks "
-            "(call_id, full_name, mobile, starts_at, topic, consented_at) "
-            "VALUES (?, ?, ?, ?, ?, ?) RETURNING *",
+            "(call_id, full_name, mobile, starts_at, topic, consent_words, "
+            "consented_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (call_id) DO UPDATE SET full_name = excluded.full_name, "
+            "mobile = excluded.mobile, starts_at = excluded.starts_at, "
+            "topic = excluded.topic, consent_words = excluded.consent_words, "
+            "consented_at = excluded.consented_at RETURNING *",
             [
                 call_id,
                 asked.full_name,
                 asked.mobile,
                 stamp(starts_at),
                 asked.topic,
+                asked.consent_words,
                 stamp(now),
             ],
         )
