@@ -1,8 +1,8 @@
 # Status
 
-Phases 1, 2 and 3 of `docs/PLAN.md` are done. Phase 4 is built and its tests pass: Lakshmi knows the bank's cards, recommends one, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves.
+Phases 1 to 4 of `docs/PLAN.md` are done. Lakshmi knows the bank's cards, recommends one, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves.
 
-**What's left of Phase 4:** a person has to complete one application and one callback by voice.
+A person has completed one application and one callback by voice, and changed the callback on the same call. Phase 5 is next: the caller's page and the team's pages. Until then the page shows what's said but not the card, the details or the reference number.
 
 ## What's built
 
@@ -33,7 +33,17 @@ Phases 1, 2 and 3 of `docs/PLAN.md` are done. Phase 4 is built and its tests pas
 
 ## How quickly Lakshmi replies
 
-One live call on December 29, 2026, after the bank moved to India, with Haiku 5.5, Anjali's voice and speech recognition set to Indian English. Everything ran on a laptop with `npm run dev`. The laptop's clock wasn't on India time and LiveKit connected it through a region outside India, so a caller in India may get different times. The wait is from the caller's last word to Lakshmi's first. She answered ten questions, and eight of the waits were logged:
+**Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
+
+| | Wait for Lakshmi |
+|---|---|
+| Median | 2.77 s |
+| Slowest | 40.05 s |
+| Fastest | 1.48 s |
+
+That misses the spec's two seconds. The laptop's connection failed 41 of 276 checks during the calls, and the log shows her retrying Claude before every wait of more than ten seconds. The quick replies took 1.5 to 2 seconds, so the connection is the likely cause of the rest, but that isn't proven. Phase 7 measures it again from LiveKit Cloud.
+
+**In Phase 1, before she knew the cards:** one live call on December 29, 2026, after the bank moved to India, with Haiku 5.5, Anjali's voice and speech recognition set to Indian English. Everything ran on a laptop with `npm run dev`. The laptop's clock wasn't on India time and LiveKit connected it through a region outside India, so a caller in India may get different times. The wait is from the caller's last word to Lakshmi's first. She answered ten questions, and eight of the waits were logged:
 
 | | Wait for Lakshmi | Claude's first output |
 |---|---|---|
@@ -64,6 +74,6 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Bank holidays aren't in the records.** The callback rule refuses weekends, but would accept Republic Day, for example.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.
 - **The held-out callers were moved to India by a script.** It checked the incomes, the likely cards, the times and the old figures, but nobody has read the wording.
-- **Some replies are still slow.** Two of the ten took about 4 and 7 seconds, on a laptop with a poor connection. Phase 7 times her again, when she runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
+- **Many replies are too slow on this laptop.** See the times above. Phase 7 times her again, when she runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
 - **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`, `backend/instructions.md` or `data/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.

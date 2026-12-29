@@ -264,8 +264,8 @@ This phase writes the full `backend/instructions.md`, builds the six tools in `a
 - [x] After 15 seconds of silence Lakshmi asks once whether the caller is there. After 15 more she says the goodbye and ends the call
 - [x] After 7 minutes Lakshmi says `time_nearly_up` from the scripts before her next reply, and at 8 minutes she finishes what she's saying and ends the call
 - [x] With real keys, `uv run -m agent console --text` takes a made-up customer from hello to a saved application. Four more get a callback, an honest no, no card while they're in debt, and "I don't have that" for a question the records don't answer
-- [ ] **(person)** Speak to Lakshmi and complete one application and one callback
-- [ ] `npm run check:python` passes with at least 80% coverage
+- [x] **(person)** Speak to Lakshmi and complete one application and one callback
+- [x] `npm run check:python` passes with at least 80% coverage
 
 ### Phase 5: The web app
 
