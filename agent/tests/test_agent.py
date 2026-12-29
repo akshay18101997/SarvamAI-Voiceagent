@@ -1,4 +1,6 @@
 import logging
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
@@ -32,16 +34,42 @@ def test_her_greeting_says_it_is_a_demo():
     assert "This is a demo" in main.OPENING
 
 
-async def test_lakshmi_answers_and_uses_her_tool(monkeypatch):
+@pytest.fixture
+def backend(monkeypatch):
+    """Send Lakshmi's requests to the backend's code, with no server running."""
     client = httpx.AsyncClient
     monkeypatch.setattr(
         httpx,
         "AsyncClient",
         lambda **options: client(transport=httpx.ASGITransport(app), **options),
     )
+
+
+@pytest.mark.usefixtures("backend")
+async def test_she_answers_a_call_with_the_backends_instructions(monkeypatch):
+    session = Mock(start=AsyncMock())
+    monkeypatch.setattr(main, "voice_session", lambda: session)
+    await main.answer(Mock(room="room"))
+    [lakshmi] = session.start.await_args.args
+    assert lakshmi.instructions == Path("backend/instructions.md").read_text("utf-8")
+    session.say.assert_called_once_with(main.OPENING)
+
+
+async def test_she_cannot_start_when_the_backend_refuses_her_key(monkeypatch):
+    client = httpx.AsyncClient
+    refuse = httpx.MockTransport(lambda request: httpx.Response(401))
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **options: client(transport=refuse, **options)
+    )
+    with pytest.raises(httpx.HTTPStatusError, match="401"):
+        await main.get_instructions()
+
+
+@pytest.mark.usefixtures("backend")
+async def test_lakshmi_answers_and_uses_her_tool():
     llm = stub(main.DEFAULT_MODEL, calls("check_backend"), says("It's up."))
     async with AgentSession(llm=llm) as call:
-        await call.start(Lakshmi())
+        await call.start(Lakshmi("Be brief."))
         result = await call.run(user_input="Is the backend running?")
     result.expect.next_event().is_function_call(name="check_backend")
     result.expect.next_event().is_function_call_output(output="ok")
@@ -53,7 +81,7 @@ async def test_lakshmi_answers_and_uses_her_tool(monkeypatch):
 async def test_requests_follow_the_rules_of_opus_5_6(model):
     llm = stub(model, says("Hello."), says("Still there?"))
     async with AgentSession(llm=llm) as call:
-        await call.start(Lakshmi())
+        await call.start(Lakshmi("Be brief."))
         await call.say(main.OPENING)
         await call.run(user_input="Hi")
         await call.generate_reply(instructions="Ask if the caller is still there.")

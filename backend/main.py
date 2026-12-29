@@ -2,16 +2,20 @@
 
 import os
 from datetime import timedelta
+from secrets import compare_digest
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Request
 from livekit import api
 from pydantic import BaseModel
+
+from backend import records
 
 load_dotenv(override=True)
 
 AGENT_NAME = "lakshmi"
+BANK = records.load()
 
 app = FastAPI(title="India Bharat Bank")
 
@@ -22,6 +26,25 @@ class Call(BaseModel):
     call_id: str
     server_url: str
     participant_token: str
+
+
+class Knowledge(BaseModel):
+    """Everything Lakshmi knows about the bank."""
+
+    instructions: str
+    cards: list[records.Card]
+    faqs: list[records.Faq]
+    objections: list[records.Objection]
+    settings: records.Company
+    scripts: records.Scripts
+
+
+def agent_only(request: Request) -> None:
+    """Let Lakshmi in, who sends the agent key, and nobody else."""
+    key = os.getenv("AGENT_API_KEY")
+    sent = request.headers.get("X-Agent-Key", "")
+    if not key or not compare_digest(sent.encode(), key.encode()):
+        raise HTTPException(401, "Only Lakshmi can use this, with the agent key.")
 
 
 @app.get("/api/health", operation_id="health")
@@ -51,4 +74,19 @@ def create_call() -> Call:
         call_id=call_id,
         server_url=os.environ["LIVEKIT_URL"],
         participant_token=token.to_jwt(),
+    )
+
+
+@app.get(
+    "/api/knowledge", operation_id="get_knowledge", dependencies=[Depends(agent_only)]
+)
+def get_knowledge() -> Knowledge:
+    """Return everything Lakshmi knows about the bank."""
+    return Knowledge(
+        instructions=BANK.instructions,
+        cards=BANK.cards,
+        faqs=BANK.faqs,
+        objections=BANK.objections,
+        settings=BANK.company,
+        scripts=BANK.scripts,
     )

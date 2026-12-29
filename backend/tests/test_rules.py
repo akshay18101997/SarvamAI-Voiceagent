@@ -1,0 +1,185 @@
+"""Check the bank's rules, with made-up numbers and a fixed clock."""
+
+import asyncio
+import json
+import os
+import sys
+from datetime import datetime, time, timedelta
+from pathlib import Path
+
+import pytest
+
+from backend import records, rules
+
+BANK = records.load()
+EXAMPLES = json.loads(Path("data/eligibility_examples.json").read_text("utf-8"))
+MONDAY = datetime.fromisoformat("2027-01-11T10:00:00+05:30")
+
+
+def customer(example: dict) -> rules.Customer:
+    """Return the customer an example describes."""
+    return rules.Customer(
+        **{name: example[name] for name in rules.Customer.model_fields}
+    )
+
+
+def refusal(when: str, company: records.Company = BANK.company) -> str | None:
+    """Return why a callback is refused on Monday January 11, 2027 at 10:00."""
+    start = datetime.fromisoformat(when)
+    return rules.callback_refusal(start.date(), start.time(), MONDAY, company)
+
+
+@pytest.mark.parametrize("example", EXAMPLES, ids=lambda each: each["example_id"])
+def test_each_example_gets_its_cards_and_reasons(example):
+    checks = rules.check_eligibility(customer(example), BANK.cards, BANK.eligibility)
+    assert [check.card_id for check in checks if check.likely] == example[
+        "likely_cards"
+    ]
+    refused = {check.card_id: check for check in checks if not check.likely}
+    assert {card: check.failed_rule for card, check in refused.items()} == example[
+        "reasons"
+    ]
+    for check in refused.values():
+        assert check.reason == BANK.eligibility.reasons[check.failed_rule or ""]
+
+
+def test_the_ages_and_incomes_come_from_the_records():
+    young = customer(EXAMPLES[2])
+    eligibility = BANK.eligibility.model_copy(update={"min_age": young.age})
+    everyday = BANK.cards[0]
+    assert not rules.check_card(everyday, young, BANK.eligibility).likely
+    assert rules.check_card(everyday, young, eligibility).likely
+    dearer = everyday.model_copy(
+        update={"min_monthly_income": young.monthly_income + 1}
+    )
+    assert rules.check_card(dearer, young, eligibility).failed_rule == "income"
+
+
+@pytest.mark.parametrize(
+    "when",
+    [
+        "2027-01-11T11:00",
+        "2027-01-12T10:00",
+        "2027-01-12T11:00",
+        "2027-01-15T18:30",
+        "2027-01-25T11:00",
+    ],
+)
+def test_callback_times_we_accept(when):
+    assert refusal(when) is None
+
+
+@pytest.mark.parametrize(
+    ("when", "reason"),
+    [
+        ("2027-01-11T10:30", "at least 60 minutes' notice"),
+        ("2027-01-08T11:00", "at least 60 minutes' notice"),
+        ("2027-01-11T11:15", "start every 30 minutes"),
+        ("2027-01-12T09:30", "from 10 AM to 7 PM India time"),
+        ("2027-01-12T19:00", "The last call starts at 6:30 PM"),
+        ("2027-01-12T21:00", "The last call starts at 6:30 PM"),
+        ("2027-01-16T11:00", "We call Monday to Friday"),
+        ("2027-01-26T11:00", "up to 14 days ahead"),
+    ],
+)
+def test_callback_times_we_refuse(when, reason):
+    assert reason in (refusal(when) or "accepted")
+
+
+def test_the_callback_hours_come_from_the_records():
+    hours = BANK.company.callbacks.model_copy(
+        update={"opens": time(9), "days": ["Tuesday", "Saturday"]}
+    )
+    company = BANK.company.model_copy(update={"callbacks": hours})
+    assert refusal("2027-01-12T09:30", company) is None
+    assert refusal("2027-01-16T11:00", company) is None
+    assert refusal("2027-01-13T11:00", company)
+
+
+def test_the_clock_can_be_fixed(monkeypatch):
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T04:30:00+00:00")
+    assert rules.now(BANK.company).isoformat() == MONDAY.isoformat()
+
+
+async def test_the_clock_is_in_india_wherever_the_computer_is():
+    code = (
+        "from datetime import datetime; from backend import records, rules; "
+        "print(datetime.now().astimezone().isoformat()); "
+        "print(rules.now(records.load().company).isoformat())"
+    )
+    environment = {**os.environ, "TZ": "XYZ3"}
+    environment.pop("INDIA_BHARAT_NOW", None)
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, "-c", code, env=environment, stdout=asyncio.subprocess.PIPE
+    )
+    output, _ = await process.communicate()
+    computer, bank = output.decode().split()
+    assert computer.endswith("-03:00")
+    assert bank.endswith("+05:30")
+    gap = datetime.fromisoformat(bank) - datetime.fromisoformat(computer)
+    assert abs(gap) < timedelta(minutes=1)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "4111 1111 1111 1111",
+        "4111-1111-1111-1111",
+        "4222222222222",
+        "3782 822463 10005",
+        "4111 1111 1111 1111 123",
+        "2345 6789 0123",
+        "234567890123",
+        "2345-6789-0123",
+        "2345, 6789, 0123",
+        "9876 5432 1012",
+        "91 98000 00101",
+        "+91 2345 6789 01",
+        "ABCDE1234F",
+        "abcde1234f",
+        "ABCDE 1234 F",
+        "A B C D E 1 2 3 4 F",
+    ],
+)
+def test_private_numbers_are_hidden(said):
+    assert rules.mask(said) == "[hidden]"
+    assert rules.mask(f"It's {said}, thanks.") == "It's [hidden], thanks."
+
+
+@pytest.mark.parametrize(
+    ("said", "saved"),
+    [
+        ("my OTP is 482913", "my OTP is [hidden]"),
+        ("the CVV is 123", "the CVV is [hidden]"),
+        ("My PIN is 4 8 2 9.", "My PIN is [hidden]."),
+        ("482913 is my OTP", "[hidden] is my OTP"),
+        (
+            "+91 98000 00101, Aadhaar 2345 6789 0123",
+            "+91 98000 00101, Aadhaar [hidden]",
+        ),
+        ("98000 00101 and ABCDE1234F", "98000 00101 and [hidden]"),
+    ],
+)
+def test_only_the_private_part_is_hidden(said, saved):
+    assert rules.mask(said) == saved
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "+91 98000 00101",
+        "+919800000101",
+        "+91-98000-00101",
+        "98000 00101",
+        "9800000101",
+        "Try 98000 00101 or 70000 00102.",
+        "98000 00101 98000 00102",
+        "1,25,000",
+        "125000",
+        "I earn \u20b912,50,000 a year",
+        "It costs 1234 a month",
+        "January 11, 2027 at 18:30",
+    ],
+)
+def test_mobiles_and_amounts_are_kept(said):
+    assert rules.mask(said) == said

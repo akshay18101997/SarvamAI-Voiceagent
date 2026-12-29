@@ -41,19 +41,13 @@ OPENING = (
     "This is a demo, and the bank is made up. "
     "I don't know our cards yet, but I can hear you. What can I do for you?"
 )
-INSTRUCTIONS = """You are Lakshmi, the AI assistant for India Bharat Bank.
-You are on a voice call. You haven't been given the bank's cards yet, so say so if
-anyone asks about them.
-Reply in one or two short spoken sentences, with no lists and no symbols.
-Say money in rupees, in lakh and crore, and never in million.
-If the caller asks whether the backend is running, check it with your tool."""
 
 
 class Lakshmi(Agent):
     """The assistant that talks to the caller."""
 
-    def __init__(self) -> None:
-        super().__init__(instructions=INSTRUCTIONS)
+    def __init__(self, instructions: str) -> None:
+        super().__init__(instructions=instructions)
 
     @function_tool
     async def check_backend(self) -> str:
@@ -61,6 +55,14 @@ class Lakshmi(Agent):
         async with httpx.AsyncClient(base_url=BACKEND_URL, timeout=5) as client:
             response = await client.get("/api/health")
         return response.json()["status"]
+
+
+async def get_instructions() -> str:
+    """Return Lakshmi's instructions, which the backend holds."""
+    headers = {"X-Agent-Key": os.environ["AGENT_API_KEY"]}
+    async with httpx.AsyncClient(base_url=BACKEND_URL, timeout=5) as client:
+        response = await client.get("/api/knowledge", headers=headers)
+    return response.raise_for_status().json()["instructions"]
 
 
 def claude(name: str) -> anthropic.LLM:
@@ -139,6 +141,7 @@ server = AgentServer()
 @server.rtc_session(agent_name=AGENT_NAME)
 async def answer(ctx: JobContext) -> None:
     """Answer one call."""
+    lakshmi = Lakshmi(await get_instructions())
     session = voice_session()
-    await session.start(Lakshmi(), room=ctx.room, record=False)
+    await session.start(lakshmi, room=ctx.room, record=False)
     session.say(OPENING)

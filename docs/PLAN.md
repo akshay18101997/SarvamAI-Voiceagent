@@ -36,19 +36,21 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 | Request | Refused unless |
 |---|---|
 | Start an application | an eligibility check on this call makes the card likely, that card's key facts were read right through on this call, and the customer said yes to the consent question |
-| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 days, and the customer said yes |
+| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, and the customer said yes |
 | Save any detail | the mobile is +91 and ten digits starting with 6 to 9, and the email is well formed |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
 | Start a call | fewer than 5 calls are running, and this visitor has made fewer than 5 in the past hour |
 
 The last callback of the day starts at 18:30.
 
-An Aadhaar number has 12 digits, and so does a mobile number written with 91 in front. So the masking works in this order, and allows a space or a hyphen between digits:
+An Aadhaar number has 12 digits, and so does a mobile number written with 91 in front. So the masking works like this, and allows a space or a hyphen between digits:
 
-1. A mobile written with `+91` and ten digits starting with 6 to 9 is kept.
-2. Any other run of 12 to 19 digits is masked. That covers Aadhaar and card numbers, and also `91 98000 00101`, because without the plus it could be an Aadhaar.
-3. Five letters, four digits and a letter are masked. That's a PAN.
-4. A run of 3 to 8 digits just after "PIN", "CVV", "OTP", "password" or "code" is masked.
+1. A run of 3 to 8 digits just after "PIN", "CVV", "OTP", "password" or "code" is masked, and so are the digits in "482913 is my OTP".
+2. A mobile is kept: ten digits starting with 6 to 9, or the same with `+91` in front.
+3. Any other run of 12 or more digits is masked. That covers Aadhaar and card numbers, and also `91 98000 00101`, because without the plus it could be an Aadhaar. So are fours read out with commas, such as `2345, 6789, 0123`.
+4. Five letters, four digits and a letter are masked. That's a PAN.
+
+It errs on the side of hiding: a mobile with an Aadhaar straight after it, and no word or comma between them, is hidden too.
 
 A mobile given for an application or a callback is checked and saved in its own field, so masking never touches it.
 
@@ -177,16 +179,19 @@ This phase proves the riskiest part before anything is built on it: that a perso
 
 ### Phase 2: The records and the rules
 
-This phase builds `backend/database.py`, `backend/records.py` (loads and checks `data/`), `backend/rules.py` (eligibility, callback times, masking) and the operations that only read or check. Rules are plain functions, so they can be tested without a call.
+This phase builds `backend/database.py`, `backend/records.py` (loads and checks `data/`), `backend/rules.py` (eligibility, callback times, masking) and `GET /api/knowledge`, the one operation that only reads the records. Rules are plain functions, so they can be tested without a call. When one refuses something, it gives a short reason Lakshmi can say.
 
-- [ ] A test runs every example in `data/eligibility_examples.json` and gets the same cards and the same reasons
-- [ ] Callback tests, with the clock fixed at Monday January 11, 2027, 10:00 India time: Tuesday 11:00 is accepted, and so are today at 11:00, Tuesday at 10:00 and Friday at 18:30. Refused: today at 10:30, Tuesday at 9:30, 19:00, 21:00, 11:15, Saturday, and January 26
-- [ ] Time tests: with the computer's time zone set to another country, the backend's clock still gives India time, ending in `+05:30`
-- [ ] Masking tests. Masked: `4111 1111 1111 1111`, `2345 6789 0123`, `234567890123`, `2345-6789-0123`, `91 98000 00101`, `+91 2345 6789 01`, `ABCDE1234F`, and the digits in "my OTP is 482913" and "the CVV is 123". Kept: `+91 98000 00101`, `+919800000101`, `98000 00101`, `1,25,000` and `125000`. In `+91 98000 00101, Aadhaar 2345 6789 0123`, only the Aadhaar is masked
-- [ ] `GET /api/knowledge` returns 5 cards, 44 FAQs and 12 objections with the agent key, and 401 without it
-- [ ] A test walks `/openapi.json`: every operation has an `operationId`, a docstring and no optional parameters
-- [ ] `git grep -nE "evals|security" -- backend agent/main.py agent/tools.py` prints nothing
-- [ ] `npm run check:python` passes with at least 80% coverage
+It also moves Lakshmi's short instructions from `agent/main.py` to `backend/instructions.md`. She gets them from the backend when a call starts, with the key in `AGENT_API_KEY`. Phase 4 writes the full ones.
+
+- [x] A test runs every example in `data/eligibility_examples.json` and gets the same cards and the same reasons
+- [x] Callback tests, with the clock fixed at Monday January 11, 2027, 10:00 India time. Accepted: today at 11:00, Tuesday at 10:00 and 11:00, Friday at 18:30, and January 25 at 11:00. Refused: today at 10:30 and 11:15, Tuesday at 9:30, 19:00 and 21:00, Saturday at 11:00, and January 26 at 11:00
+- [x] Time tests: with the computer's time zone set to another country, the backend's clock still gives India time, ending in `+05:30`
+- [x] Masking tests. Masked: `4111 1111 1111 1111`, `2345 6789 0123`, `234567890123`, `2345-6789-0123`, `91 98000 00101`, `+91 2345 6789 01`, `ABCDE1234F`, and the digits in "my OTP is 482913" and "the CVV is 123". Kept: `+91 98000 00101`, `+919800000101`, `98000 00101`, `1,25,000` and `125000`. In `+91 98000 00101, Aadhaar 2345 6789 0123`, only the Aadhaar is masked
+- [x] `GET /api/knowledge` returns the instructions, 5 cards, 44 FAQs, 12 objections, the settings and the scripts with the agent key, and 401 without it
+- [x] `.env.example` lists `AGENT_API_KEY`, and the README gives the command that makes a random one
+- [x] A test walks `/openapi.json`: every operation has an `operationId`, a docstring and no optional parameters
+- [x] `git grep -nE "evals|security" -- backend agent/main.py agent/tools.py` prints nothing
+- [x] `npm run check:python` passes with at least 80% coverage
 
 ### Phase 3: What a call can save
 
@@ -205,7 +210,7 @@ This phase builds the operations that write, the call limits, and the three keys
 
 ### Phase 4: Lakshmi
 
-This phase writes `backend/instructions.md`, builds the six tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. It also saves each turn, ends calls at 8 minutes and handles silence.
+This phase writes the full `backend/instructions.md`, builds the six tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. It also saves each turn, ends calls at 8 minutes and handles silence.
 
 - [ ] Scripted Claude, a full application: the call ends with outcome `application`, and the saved steps are the eligibility check, the key facts, then the application, in that order
 - [ ] Scripted Claude, an application without the key facts: the refusal reaches Claude as the tool's result, and nothing is saved

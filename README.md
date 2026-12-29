@@ -24,18 +24,16 @@ You need four things on your computer. Check each one in a terminal:
    npm install
    ```
 
-3. Create a file called `.env` in this folder with these four lines, and put each key after its `=`:
-
-   ```
-   ANTHROPIC_API_KEY=
-   LIVEKIT_URL=
-   LIVEKIT_API_KEY=
-   LIVEKIT_API_SECRET=
-   ```
+3. If you don't have a `.env` file yet, make one with `cp .env.example .env`. Then put each key after its `=`:
 
    - **Claude**: create an API key at https://platform.claude.com and add a little credit.
    - **LiveKit**: create a free project at https://cloud.livekit.io, then copy its URL, API key and secret from the project's settings.
-4. Run `npm run check:keys`. It says whether each key works and how quickly Claude answers.
+   - **Lakshmi's own key**: run this, and paste the line it prints over the empty `AGENT_API_KEY=` line. The backend gives the bank's records only to someone who has it.
+
+     ```
+     uv run python -c "import secrets; print('AGENT_API_KEY=' + secrets.token_hex(32))"
+     ```
+4. Run `npm run check:keys`. It names any key that's missing, then says whether Claude and LiveKit accept theirs and how quickly Claude answers.
 5. Save your starting point: `git add .` and then `git commit -m "Starter"`. The checks run first.
 
 ## Talk to her
@@ -64,8 +62,8 @@ Review what it did, then ask for the next phase, or for the rest in one go:
 
 - **`npm install` fails at lefthook**: run `git init`, then `npm install` again.
 - **PowerShell says running scripts is disabled**: run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- **Lakshmi never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key is the usual cause, and `npm run check:keys` confirms it.
-- **Your change to Lakshmi didn't do anything**: the backend and the web app reload by themselves, but Lakshmi doesn't. Stop `npm run dev` with Ctrl+C and start it again.
+- **Lakshmi never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key or a missing `AGENT_API_KEY` is the usual cause, and `npm run check:keys` confirms it.
+- **Your change to Lakshmi didn't do anything**: the backend's code and the web app reload by themselves. Lakshmi's code, her instructions in `backend/instructions.md` and the records in `data/` don't. Stop `npm run dev` with Ctrl+C and start it again.
 - **You can't hear her**: check that the browser tab isn't muted.
 
 The project's structure follows Ed Donner's [UnderCover](https://github.com/ed-donner/undercover).

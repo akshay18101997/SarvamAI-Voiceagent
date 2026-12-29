@@ -6,7 +6,7 @@
 - `e2e/`: Playwright tests.
 - `data/`: the business data the backend starts from. Lakshmi never sees `data/evals/` or `data/security/`.
 
-Python 3.13 with uv, all in the root `pyproject.toml`. It includes `tzdata`, because Windows has no list of time zones for Python to use. Node 26. Keys are in `.env`, and the README lists them.
+Python 3.13 with uv, all in the root `pyproject.toml`. It includes `tzdata`, because Windows has no list of time zones for Python to use. Node 26. Keys are in `.env`. `.env.example` lists them, and the README says where to get each one.
 
 ## How a call works
 

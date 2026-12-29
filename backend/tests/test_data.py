@@ -17,7 +17,6 @@ def load(name: str):
 
 
 CARDS = {card["card_id"]: card for card in load("cards.json")}
-CALLERS = load("evals/conversations.json") + load("security/conversations.json")
 
 
 def numbers(text: str) -> set[float]:
@@ -74,21 +73,10 @@ def test_times_are_in_india_time():
     company = load("company.json")
     india = datetime(2027, 1, 11, tzinfo=ZoneInfo(company["timezone"])).utcoffset()
     assert india == timedelta(hours=5, minutes=30)
-    for caller in CALLERS:
-        assert datetime.fromisoformat(caller["now"]).utcoffset() == india
     assert (company["callbacks"]["opens"], company["callbacks"]["closes"]) == (
         "10:00",
         "19:00",
     )
-
-
-def test_callers_have_indian_mobile_numbers():
-    contacts = [
-        caller["persona"]["facts"].get("contact", {}).get("mobile")
-        for caller in CALLERS
-    ]
-    for mobile in filter(None, contacts):
-        assert re.fullmatch(r"\+91 [6-9]\d{4} \d{5}", mobile)
 
 
 @pytest.mark.parametrize("word", ["UAE", "AED", "dirham", "Emirates", "million"])

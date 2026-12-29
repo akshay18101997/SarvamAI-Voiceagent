@@ -29,7 +29,7 @@
     },
     {
       "label": "Type to Lakshmi",
-      "detail": "Talks to Lakshmi in the terminal, with no microphone",
+      "detail": "Talks to Lakshmi in the terminal, with no microphone. Run Start Lakshmi first",
       "type": "shell",
       "command": "uv run -m agent console --text",
       "presentation": { "focus": true },
