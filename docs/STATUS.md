@@ -1,8 +1,10 @@
 # Status
 
-Phases 1 to 4 of `docs/PLAN.md` are done. Lakshmi knows the bank's cards, recommends one, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves.
+Phases 1 to 5 of `docs/PLAN.md` are done. Lakshmi knows the bank's cards, recommends one, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves.
 
-A person has completed one application and one callback by voice, and changed the callback on the same call. Phase 5 is next: the caller's page and the team's pages. Until then the page shows what's said but not the card, the details or the reference number.
+The caller sees the card, their details and the reference number on the page as the call goes on. The team can open every call with a passcode.
+
+A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is next: scoring her against the test callers.
 
 ## What's built
 
@@ -44,7 +46,9 @@ A person has completed one application and one callback by voice, and changed th
 | Slowest | 40.05 s |
 | Fastest | 1.48 s |
 
-That misses the spec's two seconds. The laptop's connection failed 41 of 276 checks during the calls, and the log shows her retrying Claude before every wait of more than ten seconds. The quick replies took 1.5 to 2 seconds, so the connection is the likely cause of the rest, but that isn't proven. Phase 7 measures it again from LiveKit Cloud.
+Two more calls on December 30, for Phase 5, had 39 replies with a median of 2.67 seconds and a slowest of 14.76. The connection to Claude dropped during them too.
+
+That misses the spec's two seconds. In the first two calls the laptop's connection failed 41 of 276 checks, and the log shows her retrying Claude before every wait of more than ten seconds. The quick replies took 1.5 to 2 seconds, so the connection is the likely cause of the rest, but that isn't proven. Phase 7 measures it again from LiveKit Cloud.
 
 **In Phase 1, before she knew the cards:** one live call on December 29, 2026, after the bank moved to India, with Haiku 5.5, Anjali's voice and speech recognition set to Indian English. Everything ran on a laptop with `npm run dev`. The laptop's clock wasn't on India time and LiveKit connected it through a region outside India, so a caller in India may get different times. The wait is from the caller's last word to Lakshmi's first. She answered ten questions, and eight of the waits were logged:
 

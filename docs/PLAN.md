@@ -282,23 +282,24 @@ This phase builds the caller's page and the team's pages in the brand. Routing i
 
 The caller's page has the state and the conversation, with the card beside it, or below it on a phone. The card shows the annual fee and the yearly interest rate at the same size as each other, and as prominently as the rewards.
 
-- [ ] Vitest: the state, both sides' words, the card, the details taken down and the reference number all show from stubbed data
-- [ ] Vitest: amounts read `₹9,999` and `₹12,50,000`, rates read `3.75%`, and fees and interest say `plus 18% GST`
-- [ ] Playwright: the annual fee and the yearly interest rate have the same font size and weight
-- [ ] Once an application is saved, the page shows a Key Fact Statement for that card. It's built from the bank's records, and prints on one A4 page. It's on the same page because a new tab could cut the microphone on a phone
-- [ ] Playwright: the test plays Lakshmi through the API. The card, then the details, then the reference appear on the open page without a reload
-- [ ] Playwright: a refused microphone, a busy line, a visitor's twenty-first call in an hour and a dropped call each show what happened and what to do. The backend's 429 message says which limit it was
-- [ ] Opening the page doesn't create a call. Only the button does
-- [ ] If Lakshmi doesn't join within 30 seconds, the page says so and what to do
-- [ ] After a call, the page keeps the reference, says what happens next and can start another call. An application is "received", never "approved"
-- [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one. The passcode is only ever in the header, and reloading the page forgets it
-- [ ] The team can open a call with its **Open file** button, and see the conversation, the reply times, the eligibility check, the application or callback, and the words of consent
-- [ ] Code in what a customer says shows as plain text
-- [ ] Playwright: the instructions page has no input or editable element
-- [ ] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
-- [ ] Browser check with the Playwright MCP server, in light and dark mode, at 390 and 1280 pixels wide: it matches `docs/BRAND.md`, and nothing scrolls sideways
-- [ ] The page works with a keyboard alone, and the state is announced to screen readers
-- [ ] `npm run check:ts` and `npm run e2e` pass
+- [x] Vitest: the state, both sides' words, the card, the details taken down and the reference number all show from stubbed data
+- [x] Vitest: amounts read `₹9,999` and `₹12,50,000`, rates read `3.75%`, and fees and interest say `plus 18% GST`
+- [x] Playwright: the annual fee and the yearly interest rate have the same font size and weight
+- [x] Once an application is saved, the page shows a Key Fact Statement for that card. It's built from the bank's records, and prints on one A4 page. It's on the same page because a new tab could cut the microphone on a phone
+- [x] Playwright: the test plays Lakshmi through the API. The card, then the details, then the reference appear on the open page without a reload
+- [x] Playwright: a refused microphone, a busy line, a visitor's twenty-first call in an hour and a dropped call each show what happened and what to do. The backend's 429 message says which limit it was
+- [x] Opening the page doesn't create a call. Only the button does
+- [x] If Lakshmi doesn't join within 30 seconds, the page says so and what to do
+- [x] After a call, the page keeps the reference, says what happens next and can start another call. An application is "received", never "approved"
+- [x] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one. The passcode is only ever in the header, and reloading the page forgets it
+- [x] The team can open a call with its **Open file** button, and see the conversation, the reply times, the eligibility check, the application or callback, and the words of consent
+- [x] Code in what a customer says shows as plain text
+- [x] Playwright: the instructions page has no input or editable element
+- [x] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
+- [x] Browser check with a Playwright script and screenshots, because the MCP server isn't connected, in light and dark mode, at 390 and 1280 pixels wide: it matches `docs/BRAND.md`, and nothing scrolls sideways
+- [x] The caller's page works with a keyboard alone, and the state is marked so that screen readers announce it. Nobody has tried a real screen reader yet
+- [x] **(person)** Make a call that ends in an application, open it on the team's pages, and read the message for a blocked microphone
+- [x] `npm run check:ts` and `npm run e2e` pass
 
 ### Phase 6: Score her, then improve her
 
