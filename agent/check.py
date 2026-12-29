@@ -16,6 +16,7 @@ KEYS = [
     "LIVEKIT_API_KEY",
     "LIVEKIT_API_SECRET",
     "AGENT_API_KEY",
+    "DESK_PASSCODE",
 ]
 INSTRUCTIONS = "You are on a voice call. Check the backend with your tool when asked."
 ROUNDS = 3

@@ -2,12 +2,16 @@
 
 import os
 import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).parent / "india_bharat.db"
 
 # Every time is saved as text in India time, such as 2027-01-11T10:00:00+05:30.
 TABLES = """
+BEGIN IMMEDIATE;
+
 CREATE TABLE IF NOT EXISTS calls (
     call_id TEXT PRIMARY KEY,
     visitor TEXT NOT NULL,
@@ -62,6 +66,8 @@ CREATE TABLE IF NOT EXISTS callbacks (
     topic TEXT NOT NULL,
     consented_at TEXT NOT NULL
 ) STRICT;
+
+COMMIT;
 """
 
 
@@ -72,3 +78,15 @@ def connect() -> sqlite3.Connection:
     database.execute("PRAGMA foreign_keys = ON")
     database.executescript(TABLES)
     return database
+
+
+@contextmanager
+def transaction() -> Iterator[sqlite3.Connection]:
+    """Open the database for one request, and save everything it does or nothing.
+
+    IMMEDIATE makes requests that arrive together take turns, so two can't both see
+    the last free line.
+    """
+    with closing(connect()) as database, database:
+        database.execute("BEGIN IMMEDIATE")
+        yield database

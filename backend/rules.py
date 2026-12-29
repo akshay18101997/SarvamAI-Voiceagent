@@ -3,9 +3,10 @@
 import os
 import re
 from datetime import date, datetime, time, timedelta
+from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, NonNegativeInt
 
 from backend.records import Card, Company, EligibilityRules, Employment
 
@@ -32,16 +33,24 @@ CODES = re.compile(
 )
 
 
+EMAIL = re.compile(
+    r"[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,}",
+    re.IGNORECASE | re.ASCII,
+)
+
+Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
 class Customer(BaseModel):
     """What a customer says about themselves when asked who can have a card."""
 
-    age: int
+    age: NonNegativeInt
     lives_in_india: bool
     has_pan_and_aadhaar: bool
     employment: Employment
-    months_in_work: int
-    monthly_income: float
-    monthly_debt_payments: float
+    months_in_work: NonNegativeInt
+    monthly_income: Amount
+    monthly_debt_payments: Amount
 
 
 class CardCheck(BaseModel):
@@ -107,27 +116,55 @@ def callback_refusal(
     last = datetime.combine(day, hours.closes, zone) - slot
 
     if f"{day:%A}" not in hours.days or not first <= start <= last:
-        return (
-            f"We call {hours.days[0]} to {hours.days[-1]}, from {spoken(hours.opens)} "
-            f"to {spoken(hours.closes)} {company.country} time. "
-            f"The last call starts at {spoken(last.time())}."
-        )
-    if (start - first) % slot:
-        return (
+        problem = "We can't call then."
+    elif (start - first) % slot:
+        problem = (
             f"Our calls start every {hours.slot_minutes} minutes, "
             f"such as {spoken(first.time())} or {spoken((first + slot).time())}."
         )
-    if start - now < timedelta(minutes=hours.min_notice_minutes):
-        return (
+    elif start - now < timedelta(minutes=hours.min_notice_minutes):
+        problem = (
             f"We need at least {hours.min_notice_minutes} minutes' notice, "
             "so please pick a later time."
         )
-    if (day - now.astimezone(zone).date()).days > hours.max_days_ahead:
-        return (
+    elif (day - now.astimezone(zone).date()).days > hours.max_days_ahead:
+        problem = (
             f"We can only book calls up to {hours.max_days_ahead} days ahead, "
             "so please pick an earlier day."
         )
-    return None
+    else:
+        return None
+    return (
+        f"{problem} We call {hours.days[0]} to {hours.days[-1]}, "
+        f"from {spoken(hours.opens)} to {spoken(hours.closes)} {company.country} time. "
+        f"The last call starts at {spoken(last.time())}."
+    )
+
+
+def indian_mobile(text: str) -> str:
+    """Return a mobile written as +91 98000 00101, or say what to ask for."""
+    if not re.fullmatch(MOBILE, text.strip(), re.ASCII):
+        raise ValueError(
+            "That isn't an Indian mobile number. "
+            "Please give me ten digits, starting with 6, 7, 8 or 9."
+        )
+    digits = re.sub(r"\D", "", text)[-10:]
+    return f"+91 {digits[:5]} {digits[5:]}"
+
+
+def email_address(text: str) -> str:
+    """Return a well-formed email, or say what to ask for."""
+    email = text.strip()
+    if not EMAIL.fullmatch(email):
+        raise ValueError(
+            "That doesn't look like an email address. Please spell it out for me."
+        )
+    if mask(email) != email:
+        raise ValueError(
+            "That email looks like it has a private number in it. "
+            "Please give me a different one."
+        )
+    return email
 
 
 def mask(text: str) -> str:

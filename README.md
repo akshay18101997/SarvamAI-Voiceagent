@@ -33,6 +33,11 @@ You need four things on your computer. Check each one in a terminal:
      ```
      uv run python -c "import secrets; print('AGENT_API_KEY=' + secrets.token_hex(32))"
      ```
+   - **The team's passcode**: do the same for the empty `DESK_PASSCODE=` line. The cards team types it to see the calls, so share it only with them.
+
+     ```
+     uv run python -c "import secrets; print('DESK_PASSCODE=' + secrets.token_hex(10))"
+     ```
 4. Run `npm run check:keys`. It names any key that's missing, then says whether Claude and LiveKit accept theirs and how quickly Claude answers.
 5. Save your starting point: `git add .` and then `git commit -m "Starter"`. The checks run first.
 
@@ -64,6 +69,7 @@ Review what it did, then ask for the next phase, or for the rest in one go:
 - **PowerShell says running scripts is disabled**: run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - **Lakshmi never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key or a missing `AGENT_API_KEY` is the usual cause, and `npm run check:keys` confirms it.
 - **Your change to Lakshmi didn't do anything**: the backend's code and the web app reload by themselves. Lakshmi's code, her instructions in `backend/instructions.md` and the records in `data/` don't. Stop `npm run dev` with Ctrl+C and start it again.
+- **"We can't take your call right now"**: one visitor can make 5 calls an hour, and on your own computer every call is yours. Wait, or stop `npm run dev` and delete `backend/india_bharat.db`, which deletes the saved calls too.
 - **You can't hear her**: check that the browser tab isn't muted.
 
 The project's structure follows Ed Donner's [UnderCover](https://github.com/ed-donner/undercover).

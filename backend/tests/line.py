@@ -1,0 +1,67 @@
+"""Play Lakshmi's part, the caller's and the team's through the API."""
+
+from fastapi.testclient import TestClient
+from httpx2 import Response
+
+from backend.main import app
+
+LAKSHMI = {"X-Agent-Key": "a-made-up-agent-key"}
+TEAM = {"X-Desk-Passcode": "a-made-up-passcode"}
+
+ASHA = {
+    "age": 34,
+    "lives_in_india": True,
+    "has_pan_and_aadhaar": True,
+    "employment": "salaried",
+    "months_in_work": 26,
+    "monthly_income": 90000,
+    "monthly_debt_payments": 12500,
+}
+APPLICATION = {
+    "card_id": "IB-VOYAGER",
+    "full_name": "Asha Menon",
+    "mobile": "98000 00101",
+    "email": "asha.menon@example.com",
+    "consent": True,
+}
+CALLBACK = {
+    "full_name": "Rohan Das",
+    "mobile": "+91 98000 00102",
+    "date": "2027-01-12",
+    "time": "11:00",
+    "topic": "The Horizon card",
+    "consent": True,
+}
+
+
+def ring(visitor: str = "203.0.113.1") -> Response:
+    """Ask for a call from an address."""
+    return TestClient(app, client=(visitor, 50000)).post("/api/calls")
+
+
+class Line:
+    """One call that has started."""
+
+    def __init__(self, visitor: str = "203.0.113.1") -> None:
+        self.client = TestClient(app)
+        self.call_id = ring(visitor).json()["call_id"]
+        self.lakshmi("start")
+
+    def lakshmi(self, action: str, **body: object) -> Response:
+        """Do one of Lakshmi's operations."""
+        path = f"/api/calls/{self.call_id}/{action}"
+        return self.client.post(path, json=body, headers=LAKSHMI)
+
+    def page(self) -> dict:
+        """Return what the caller sees."""
+        return self.client.get(f"/api/calls/{self.call_id}").json()
+
+    def record(self) -> dict:
+        """Return what the team sees."""
+        path = f"/api/desk/calls/{self.call_id}"
+        return self.client.get(path, headers=TEAM).json()
+
+    def ready_for(self, card_id: str) -> None:
+        """Do everything that has to come before an application."""
+        self.lakshmi("eligibility", **ASHA)
+        self.lakshmi("key-facts", card_id=card_id)

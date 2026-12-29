@@ -8,11 +8,6 @@ import pytest
 from backend import database
 
 
-@pytest.fixture(autouse=True)
-def own_database(monkeypatch, tmp_path):
-    monkeypatch.setenv("INDIA_BHARAT_DB", str(tmp_path / "test.db"))
-
-
 def test_it_holds_only_what_calls_produce():
     with closing(database.connect()) as db:
         tables = db.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")

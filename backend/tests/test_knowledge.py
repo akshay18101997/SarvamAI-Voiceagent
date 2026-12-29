@@ -11,13 +11,8 @@ from pydantic import ValidationError
 from backend import records
 from backend.main import app
 
-KEY = "a-made-up-agent-key"
+KEY = "a-made-up-agent-key"  # as in conftest.py
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def agent_key(monkeypatch):
-    monkeypatch.setenv("AGENT_API_KEY", KEY)
 
 
 def test_lakshmi_gets_the_records_exactly_as_they_are():
