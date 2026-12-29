@@ -79,6 +79,13 @@ async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
     assert model_in_use() == "claude-opus-5-6"
 
 
+async def test_lakshmi_listens_for_indian_english():
+    stt = main.voice_session().stt
+    assert isinstance(stt, inference.STT)
+    assert stt._opts.language == "en-IN"
+    assert "Indian English" in stt._opts.extra_kwargs["prompt"]
+
+
 async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
     tts = main.voice_session().tts
     assert isinstance(tts, inference.TTS)

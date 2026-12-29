@@ -167,13 +167,13 @@ Today's date and time in India go in after the records, so the cached part stays
 
 This phase proves the riskiest part before anything is built on it: that a person can speak to Lakshmi and hear her answer quickly enough. The code exists, so this phase runs it with real keys and measures it.
 
-- [x] **(person)** `.env` holds the four keys. The README says where to get them
-- [x] `npm run check:keys` prints `LiveKit: connected` and `claude-haiku-5-5: tool calls work`. If Haiku 5.5 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
-- [x] `uv run -m agent console --text` answers a typed question
-- [x] **(person)** On http://localhost:5173, Lakshmi greets you, answers three questions, and stops when you talk over her
-- [x] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
-- [x] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
-- [x] If Haiku 5.5's median is over two seconds, stop and ask how to carry on. It was 2.15 seconds, and the owner chose to carry on with Haiku and time it again in Phase 7
+- [ ] **(person)** `.env` holds the four keys. The README says where to get them
+- [ ] `npm run check:keys` prints `LiveKit: connected` and `claude-haiku-5-5: tool calls work`. If Haiku 5.5 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
+- [ ] `uv run -m agent console --text` answers a typed question
+- [ ] **(person)** On http://localhost:5173, Lakshmi greets you, answers three questions, and stops when you talk over her
+- [ ] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
+- [ ] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
+- [ ] If Haiku 5.5's median is over two seconds, stop and ask how to carry on
 
 ### Phase 2: The records and the rules
 

@@ -1,6 +1,6 @@
 # Status
 
-Phase 1 of `docs/PLAN.md` is done: a person can talk to Lakshmi on a live call, and she stops when they talk over her. She doesn't know the bank's cards yet. Phase 2 is next.
+Phase 1 of `docs/PLAN.md` is being done again, because the bank moved to India: a person can talk to Lakshmi on a live call, and she stops when they talk over her. She doesn't know the bank's cards yet.
 
 ## What's built
 
@@ -18,6 +18,8 @@ Phase 1 of `docs/PLAN.md` is done: a person can talk to Lakshmi on a live call, 
 - `npm run check` runs every check
 
 ## How quickly Lakshmi replies
+
+**Replaced.** These times are from before the bank moved to India, and Phase 1 is measuring them again.
 
 One live call on December 29, 2026, with Haiku 5.5, from a laptop running everything with `npm run dev`. The wait is from the caller's last word to Lakshmi's first, over 11 replies. She had her earlier voice, Olivia, on that call:
 

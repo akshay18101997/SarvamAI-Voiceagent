@@ -21,7 +21,7 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
 | Part | Choice | Setting |
 |---|---|---|
 | Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |
-| Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
+| Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent`, set to Indian English (`en-IN`) |
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
 | Text to speech | Inworld's Anjali voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |

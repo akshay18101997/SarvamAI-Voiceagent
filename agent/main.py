@@ -27,6 +27,11 @@ AGENT_NAME = "lakshmi"
 BACKEND_URL = os.getenv("BACKEND_URL") or "http://127.0.0.1:8000"
 DEFAULT_MODEL = "claude-haiku-5-5"
 STT_MODEL = "assemblyai/assemblyai-stt-3-7-realtime-agent"
+STT_LANGUAGE = "en-IN"
+# Without this, some English sentences with Indian names come back in Hindi script.
+STT_CONTEXT = (
+    "A phone call in Indian English with Lakshmi, the assistant for India Bharat Bank."
+)
 TTS_MODEL = "inworld/inworld-tts-2"
 TTS_VOICE = "Anjali"
 TTS_SPEED = 1.1
@@ -99,7 +104,9 @@ def log_wait(event: ConversationItemAddedEvent) -> None:
 def voice_session() -> AgentSession:
     """Return a session that listens, thinks with Claude and speaks."""
     session = AgentSession(
-        stt=inference.STT(STT_MODEL, language="en"),
+        stt=inference.STT(
+            STT_MODEL, language=STT_LANGUAGE, extra_kwargs={"prompt": STT_CONTEXT}
+        ),
         llm=claude(os.getenv("CLAUDE_MODEL") or DEFAULT_MODEL),
         tts=inference.TTS(
             TTS_MODEL, voice=TTS_VOICE, extra_kwargs={"speaking_rate": TTS_SPEED}
