@@ -162,7 +162,7 @@ This phase proves the riskiest part before anything is built on it: that a perso
 - [x] **(person)** On http://localhost:5173, Noor greets you, answers three questions, and stops when you talk over her
 - [x] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
 - [x] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
-- [ ] If Haiku 5.5's median is over two seconds, stop and ask how to carry on
+- [x] If Haiku 5.5's median is over two seconds, stop and ask how to carry on. It was 2.15 seconds, and the owner chose to carry on with Haiku and time it again in Phase 7
 
 ### Phase 2: The records and the rules
 
@@ -245,6 +245,7 @@ Noor goes to LiveKit Cloud, and the backend and web app go to Render as one serv
 - [ ] **(person)** Push to GitHub, create the Render service, and run `lk agent create`
 - [ ] `GET /api/health` on the public address returns ok, and Noor's operations return 401 without the key
 - [ ] **(person)** Complete a call on the public address from a phone on mobile data, and another from a laptop
+- [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait. If the median is still over two seconds, stop and ask how to carry on
 - [ ] Five calls at once all work, and a sixth is told the line is busy
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes

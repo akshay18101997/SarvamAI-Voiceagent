@@ -1,6 +1,6 @@
 # Status
 
-A starter with the voice pipeline wired up and every check in place. Noor can say hello and hold a conversation, but she doesn't know the bank's cards yet. The plan in `docs/PLAN.md` builds the rest.
+Phase 1 of `docs/PLAN.md` is done: a person can talk to Noor on a live call, and she stops when they talk over her. She doesn't know the bank's cards yet. Phase 2 is next.
 
 ## What's built
 
@@ -31,6 +31,6 @@ The spec asks for two seconds on a typical turn, so this just misses it. In the 
 
 ## Known gaps
 
-- **The reply times need a decision.** The median is over two seconds, so Phase 1 is waiting for the project's owner to say how to carry on.
+- **Noor's typical reply is slightly over two seconds.** The owner accepted this for now. Phase 7 times it again, when Noor runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
 - **Noor doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.
