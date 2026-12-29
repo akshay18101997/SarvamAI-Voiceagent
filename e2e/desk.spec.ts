@@ -52,16 +52,20 @@ test("the list shows every call, newest first", async ({ page, request }) => {
     "India Bharat Voyager",
     "APP-0001",
     "0:00",
+    "Open file",
   ]);
   await expect(page.getByRole("row").nth(2)).toContainText("Not interested");
 
   await ring(request);
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByRole("row").nth(1)).toContainText("Waiting");
-  await page.getByRole("row").nth(2).getByRole("link").click();
+  await page.getByRole("row").nth(2).getByText("Open file").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Monday, January 11, 2027 at 10:00 AM India time",
   );
+  await expect(
+    page.getByRole("region", { name: "Application received" }),
+  ).toContainText("APP-0001");
 });
 
 test("a call shows everything that was said and saved", async ({

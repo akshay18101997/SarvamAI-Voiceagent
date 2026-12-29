@@ -1,8 +1,21 @@
 import type { CallSummary } from "../api";
 import { shortTime } from "../format";
+import { Mono } from "../Pairs";
 import { Title } from "../Title";
 import { howItEnded, howLong } from "./outcomes";
 import { useDesk } from "./useDesk";
+
+const COLUMNS = ["Time", "How it ended", "Card", "Reference", "Length"];
+
+function cells(call: CallSummary) {
+  return [
+    shortTime(call.created_at),
+    howItEnded(call),
+    call.card ?? "None",
+    <Mono text={call.references.join("\n") || "None"} />,
+    howLong(call),
+  ];
+}
 
 export function CallList({ passcode }: Readonly<{ passcode: string }>) {
   const {
@@ -30,25 +43,30 @@ export function CallList({ passcode }: Readonly<{ passcode: string }>) {
         <table>
           <thead>
             <tr>
-              <th scope="col">Time</th>
-              <th scope="col">How it ended</th>
-              <th scope="col">Card</th>
-              <th scope="col">Reference</th>
-              <th scope="col">Length</th>
+              {[...COLUMNS, "File"].map((name) => (
+                <th key={name} scope="col">
+                  {name}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {calls.map((call) => (
               <tr key={call.call_id}>
+                {cells(call).map((cell, place) => (
+                  <td key={COLUMNS[place]} data-label={COLUMNS[place]}>
+                    {cell}
+                  </td>
+                ))}
                 <td>
-                  <a href={`#/desk/calls/${call.call_id}`}>
-                    {shortTime(call.created_at)}
+                  <a
+                    className="button"
+                    href={`#/desk/calls/${call.call_id}`}
+                    aria-label={`Open file, ${shortTime(call.created_at)}`}
+                  >
+                    Open file
                   </a>
                 </td>
-                <td>{howItEnded(call)}</td>
-                <td>{call.card ?? "None"}</td>
-                <td className="mono">{call.references.join(" ") || "None"}</td>
-                <td>{howLong(call)}</td>
               </tr>
             ))}
           </tbody>

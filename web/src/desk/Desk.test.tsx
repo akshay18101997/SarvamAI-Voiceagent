@@ -140,10 +140,10 @@ it("lists the calls", async () => {
   await screen.findByRole("table");
   const rows = screen.getAllByRole("row").slice(1);
   expect(rows.map((row) => row.textContent)).toEqual([
-    "Jan 11, 10:00 AMWaiting for LakshmiNoneNoneNone",
-    "Jan 11, 10:00 AMStill goingNoneNoneStill going",
-    "Jan 11, 10:00 AMNever startedNoneNoneNone",
-    "Jan 11, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001 CB-00015:00",
+    "Jan 11, 10:00 AMWaiting for LakshmiNoneNoneNoneOpen file",
+    "Jan 11, 10:00 AMStill goingNoneNoneStill goingOpen file",
+    "Jan 11, 10:00 AMNever startedNoneNoneNoneOpen file",
+    "Jan 11, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001\nCB-00015:00Open file",
   ]);
   fireEvent.click(screen.getByText("Refresh"));
   expect(await screen.findByRole("table")).toBeTruthy();

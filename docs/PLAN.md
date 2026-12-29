@@ -292,7 +292,7 @@ The caller's page has the state and the conversation, with the card beside it, o
 - [ ] If Lakshmi doesn't join within 30 seconds, the page says so and what to do
 - [ ] After a call, the page keeps the reference, says what happens next and can start another call. An application is "received", never "approved"
 - [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one. The passcode is only ever in the header, and reloading the page forgets it
-- [ ] The team can open a call and see the conversation, the reply times, the eligibility check, the application or callback, and the words of consent
+- [ ] The team can open a call with its **Open file** button, and see the conversation, the reply times, the eligibility check, the application or callback, and the words of consent
 - [ ] Code in what a customer says shows as plain text
 - [ ] Playwright: the instructions page has no input or editable element
 - [ ] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages

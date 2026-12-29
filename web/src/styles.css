@@ -149,7 +149,8 @@ a {
   color: var(--lagoon-text);
 }
 
-button {
+button,
+.button {
   padding: 0.75rem 1.5rem;
   border: 0;
   border-radius: 999px;
@@ -158,6 +159,13 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 button.end {
@@ -339,15 +347,57 @@ table {
   width: 100%;
   margin-top: 1rem;
   border-collapse: collapse;
-  font-size: 0.8125rem;
-  overflow-wrap: normal;
 }
 
 th,
 td {
-  padding: 0.5rem 0.5rem 0.5rem 0;
+  padding: 0.5rem 0.75rem 0.5rem 0;
   text-align: left;
-  vertical-align: top;
+}
+
+/* Each reference is on a line of its own, and never split. */
+td .mono {
+  white-space: pre;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+/* A phone is too narrow for the table, so each call gets a block with labels. */
+@media (width < 48rem) {
+  thead {
+    display: none;
+  }
+
+  tbody,
+  tr {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--page);
+  }
+
+  td {
+    padding: 0;
+  }
+
+  td[data-label]::before {
+    display: block;
+    color: var(--quiet-ink);
+    content: attr(data-label);
+    font-size: 0.875rem;
+  }
+
+  td:last-child {
+    align-self: end;
+  }
 }
 
 @media (width >= 48rem) {
@@ -363,10 +413,6 @@ td {
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: 1rem;
-  }
-
-  table {
-    font-size: 1rem;
   }
 }
 
