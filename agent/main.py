@@ -14,7 +14,7 @@ from livekit.agents import (
     JobContext,
     inference,
 )
-from livekit.agents.llm import ChatContext, find_function_tools
+from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
 from livekit.plugins import anthropic
 from livekit.plugins.anthropic.models import Effort
 
@@ -54,6 +54,13 @@ class Lakshmi(Agent):
             chat_ctx=context,
             tools=[*find_function_tools(Tools(call))],
         )
+        self.call = call
+
+    async def on_user_turn_completed(
+        self, turn_ctx: ChatContext, new_message: ChatMessage
+    ) -> None:
+        """Do what comes between the customer's words and her reply."""
+        await self.call.warn_if_time_is_nearly_up()
 
 
 def claude(name: str) -> anthropic.LLM:

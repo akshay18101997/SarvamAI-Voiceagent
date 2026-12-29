@@ -183,15 +183,60 @@ async def test_a_caller_who_answers_is_asked_again_only_after_a_new_silence():
     assert questions == 2
 
 
-async def test_the_call_warns_and_then_ends_when_time_runs_out():
-    async with Line(warn_after_minutes=0.002, max_minutes=0.005) as line:
-        await ended(line)
+async def test_the_warning_comes_once_after_the_customer_has_spoken():
+    async with Line(warn_after_minutes=0) as line:
+        agent = line.session.current_agent
+        said = ChatMessage(role="user", content=["Yes."])
+        await asyncio.sleep(0.05)
+        assert line.transcript() == [("lakshmi", line.scripts["opening"])]
+        for _ in range(2):
+            await agent.on_user_turn_completed(agent.chat_ctx.copy(), said)
     assert line.transcript() == [
         ("lakshmi", line.scripts["opening"]),
         ("lakshmi", line.scripts["time_nearly_up"]),
+    ]
+
+
+async def test_no_warning_comes_before_the_time_is_nearly_up():
+    async with Line() as line:
+        agent = line.session.current_agent
+        said = ChatMessage(role="user", content=["Yes."])
+        await agent.on_user_turn_completed(agent.chat_ctx.copy(), said)
+    assert line.transcript() == [("lakshmi", line.scripts["opening"])]
+
+
+async def test_the_call_ends_when_time_runs_out():
+    async with Line(max_minutes=0.002) as line:
+        await ended(line)
+    assert line.transcript() == [
+        ("lakshmi", line.scripts["opening"]),
         ("lakshmi", line.scripts["goodbye"]),
     ]
     assert line.record()["status"] == "ended"
+
+
+async def test_the_goodbye_waits_for_a_reference_she_is_about_to_give(monkeypatch):
+    async with Line(
+        says(READ_BACK),
+        calls("schedule_callback", callback=CALLBACK),
+        says("It's booked, with the reference CB-0001."),
+        max_minutes=0.01,
+    ) as line:
+        post = line.backend.post
+
+        async def book_slowly(action, **details):
+            if action == "callback":
+                await asyncio.sleep(1)
+            return await post(action, **details)
+
+        monkeypatch.setattr(line.backend, "post", book_slowly)
+        await line.say("It's 98000 00102.")
+        await line.say("Yes, that's fine.")
+        await ended(line)
+    assert line.transcript()[-2:] == [
+        ("lakshmi", "It's booked, with the reference CB-0001."),
+        ("lakshmi", line.scripts["goodbye"]),
+    ]
 
 
 async def test_the_real_limits_come_from_the_records():
@@ -414,6 +459,23 @@ async def test_the_wait_is_saved_when_livekit_splits_a_question_in_two():
             ),
         )
     assert line.record()["turns"][-1]["wait_seconds"] == 2.5
+
+
+async def test_a_reply_after_the_time_warning_has_no_wait():
+    async with Line() as line:
+        line.call.heard_warning = True
+        heard(
+            line,
+            ChatMessage(
+                role="user", content=["Yes."], metrics={"stopped_speaking_at": 100.0}
+            ),
+            ChatMessage(
+                role="assistant",
+                content=["Thank you."],
+                metrics={"started_speaking_at": 109.0},
+            ),
+        )
+    assert line.record()["turns"][-1]["wait_seconds"] is None
 
 
 async def test_the_wait_for_the_key_facts_is_saved(monkeypatch):

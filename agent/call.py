@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from collections.abc import Coroutine
+from contextlib import suppress
 from typing import Any
 
 import httpx
@@ -25,6 +26,8 @@ APOLOGY = (
     "or carry on with this call. Please try again in a little while. Goodbye."
 )
 CUT_OFF = "[The customer interrupted before the end of this.]"
+# Long enough for the key facts, which are the longest thing she says.
+SECONDS_TO_FINISH = 60
 
 
 class LiveCall:
@@ -41,6 +44,9 @@ class LiveCall:
         self.ending = False
         self.backend_lost = False
         self.asked_if_there = False
+        self.time_nearly_up = False
+        self.heard_warning = False
+        self.listening = asyncio.Event()
         self.caller_stopped_at: float | None = None
         self.lakshmi_started_at: float | None = None
         self.saving: asyncio.Task[None] | None = None
@@ -66,14 +72,26 @@ class LiveCall:
         ]
 
     async def warn_after(self, seconds: float) -> None:
-        """Say the time is nearly up, once nobody is in the middle of something."""
+        """Note when the time is nearly up."""
         await asyncio.sleep(seconds)
-        await self.session.wait_for_idle()
-        self.session.say(self.scripts["time_nearly_up"])
+        self.time_nearly_up = True
+
+    async def warn_if_time_is_nearly_up(self) -> None:
+        """Say once that the time is nearly up, before replying to the customer.
+
+        Straight after one of her own questions, the customer's answer would cut it off.
+        """
+        if self.time_nearly_up:
+            self.time_nearly_up = False
+            self.heard_warning = True
+            await self.session.say(self.scripts["time_nearly_up"])
 
     async def end_after(self, seconds: float) -> None:
-        """End the call when its time is up."""
+        """End the call when its time is up, once she has answered the customer."""
         await asyncio.sleep(seconds)
+        with suppress(TimeoutError):
+            async with asyncio.timeout(SECONDS_TO_FINISH):
+                await self.listening.wait()
         await self.finish(self.scripts["goodbye"])
 
     def on_callers_state(self, event: UserStateChangedEvent) -> None:
@@ -92,7 +110,11 @@ class LiveCall:
         self.session.reset_away_timer()
 
     def on_lakshmis_state(self, event: AgentStateChangedEvent) -> None:
-        """Note when Lakshmi starts to speak."""
+        """Note when Lakshmi starts to speak, and whether she's waiting to hear more."""
+        if event.new_state == "listening":
+            self.listening.set()
+        else:
+            self.listening.clear()
         if event.new_state == "speaking":
             self.lakshmi_started_at = event.created_at
 
@@ -108,6 +130,9 @@ class LiveCall:
             self.caller_stopped_at = item.metrics.get(
                 "stopped_speaking_at", self.caller_stopped_at
             )
+            if self.heard_warning:
+                self.heard_warning = False
+                self.caller_stopped_at = None  # They aren't waiting in silence.
             self.save_turn("caller", item.text_content, None)
             return
         wait = self.wait_until(item.metrics.get("started_speaking_at"))

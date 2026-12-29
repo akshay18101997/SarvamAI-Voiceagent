@@ -133,7 +133,7 @@ Once a call has ended, nothing more can be saved on it. So Lakshmi saves the las
 
 - **Turns.** Each thing said is saved in order, with how long the customer waited to hear a reply. Anything said is saved before a tool runs, so the backend can check the customer's words.
 - **Silence.** After 15 seconds she asks once whether the customer is there. After 15 more she says the goodbye and ends the call. If the customer speaks, she can ask again later.
-- **Time.** At 7 minutes she says `time_nearly_up`, and at 8 she says the goodbye, which can't be interrupted, and ends the call. These limits are in `data/company.json` with the others.
+- **Time.** After 7 minutes she says `time_nearly_up` once, when the customer has next spoken and before she replies. Straight after her own question, their answer would cut it off. At 8 minutes she finishes what she's saying, says the goodbye, which can't be interrupted, and ends the call. These limits are in `data/company.json` with the others.
 - **A backend that stops answering.** She apologizes, says she can't save anything more, and ends the call. That sentence is in the code and not in `data/scripts.json`, because the scripts come from the backend.
 
 Typing to her in the terminal creates a call of its own, since there's no web page to do it, and has no silence limit.
@@ -262,7 +262,7 @@ This phase writes the full `backend/instructions.md`, builds the six tools in `a
 - [x] The first words of every call are the approved opening, with no request to Claude
 - [x] The cached part of the system prompt is identical for two calls started at different times
 - [x] After 15 seconds of silence Lakshmi asks once whether the caller is there. After 15 more she says the goodbye and ends the call
-- [x] At 7 minutes Lakshmi says `time_nearly_up` from the scripts, and at 8 minutes the call ends
+- [x] After 7 minutes Lakshmi says `time_nearly_up` from the scripts before her next reply, and at 8 minutes she finishes what she's saying and ends the call
 - [x] With real keys, `uv run -m agent console --text` takes a made-up customer from hello to a saved application. Four more get a callback, an honest no, no card while they're in debt, and "I don't have that" for a question the records don't answer
 - [ ] **(person)** Speak to Lakshmi and complete one application and one callback
 - [ ] `npm run check:python` passes with at least 80% coverage
