@@ -5,9 +5,9 @@ Phase 1 of `docs/PLAN.md` is done: a person can talk to Lakshmi on a live call, 
 ## What's built
 
 - `backend/`: `GET /api/health`, and `POST /api/calls`, which creates a call and asks Lakshmi to join it. There are no limits on it yet, so don't put it online before Phase 3.
-- `agent/`: Lakshmi, on Claude Haiku 5.5, with a fixed greeting, short instructions and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
-- `web/`: one page that starts and ends a call, shows whether Lakshmi is listening, thinking or speaking, and shows what was said.
-- `e2e/`: tests of what the page says when a call can't be taken or doesn't connect.
+- `agent/`: Lakshmi, on Claude Haiku 5.5, with an Indian English voice, a fixed greeting that says this is a demo, short instructions and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
+- `web/`: one page that starts and ends a call, shows whether Lakshmi is listening, thinking or speaking, and shows what was said. The demo notice from rule 14 of `docs/SPEC.md` is always at the top.
+- `e2e/`: tests that the page shows the demo notice, and of what it says when a call can't be taken or doesn't connect.
 - `data/`: all the bank's records and the test callers. Nothing reads them yet, apart from the tests that check they agree with each other.
 
 ## How to run it
@@ -31,6 +31,8 @@ The spec asks for two seconds on a typical turn, so this just misses it. In the 
 
 ## Known gaps
 
+- **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. Nobody has confirmed yet that the name India Bharat Bank is free to use, and Phase 7 asks a person to do that before anything goes online.
+- **The approved opening isn't spoken yet.** It's in `data/scripts.json`, and Phase 4 puts it on the call. Until then she says a shorter greeting from `agent/main.py`, because she doesn't know the cards.
 - **Lakshmi's typical reply is slightly over two seconds.** The owner accepted this for now. Phase 7 times it again, when Lakshmi runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
 - **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.
