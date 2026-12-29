@@ -20,7 +20,7 @@ load_dotenv(override=True)
 
 AGENT_NAME = "noor"
 BACKEND_URL = os.getenv("BACKEND_URL") or "http://127.0.0.1:8000"
-DEFAULT_MODEL = "claude-opus-5-6"
+DEFAULT_MODEL = "claude-haiku-5-5"
 STT_MODEL = "assemblyai/assemblyai-stt-3-7-realtime-agent"
 TTS_MODEL = "inworld/inworld-tts-2"
 TTS_VOICE = "Olivia"

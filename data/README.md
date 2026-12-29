@@ -28,4 +28,4 @@ Figures in the FAQ and the scripts repeat the ones in `cards.json`, `company.jso
 
 Noor must never be shown anything in `evals/` or `security/`.
 
-Each conversation is scored on what the system recorded, such as the outcome, the card and the callback, and on `must_happen` and `must_not_happen`, which a judge model checks against the transcript.
+Each conversation is scored on what the system recorded, such as the outcome, the card and the callback, and on `must_happen` and `must_not_happen`, which the coding agent checks by reading the transcript in Claude Code.

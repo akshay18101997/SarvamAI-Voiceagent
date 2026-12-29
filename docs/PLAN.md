@@ -10,9 +10,9 @@ Criteria marked **(person)** need someone to speak, listen or sign in. Everythin
 
 Claude works in text, so a call is three steps: hear, think, speak. LiveKit Agents joins them up and handles the hard parts of a live call: carrying the audio, knowing when the customer has finished, and stopping when they interrupt. It's open source, and the starter already uses it.
 
-### 2. Opus 5.6 at low effort, measured against Haiku 5.5
+### 2. Haiku 5.5 at low effort, to keep the cost down
 
-Opus 5.6 is the default. Phase 1 measures how long customers would wait with it, and Phase 6 measures how well each model sells. If Opus can't start replying within two seconds on a typical turn, that's a choice for a person to make, with both sets of numbers in front of them. `docs/TECH_STACK.md` lists what Opus 5.6 needs from our code.
+Everything that calls the Claude API uses Haiku 5.5 and no other model. Phase 1 measures how long customers would wait with it, and Phase 6 measures how well it sells. If it can't start replying within two seconds on a typical turn, or can't reach Phase 6's scores, that's a choice for a person to make, with the numbers in front of them. `CLAUDE_MODEL` in `.env` can name another model, and `docs/TECH_STACK.md` lists what Opus 5.6 needs from our code in case we switch.
 
 ### 3. SQLite, with the records as they are
 
@@ -49,7 +49,7 @@ The opening and the key facts have to be word for word. So the app sends the app
 - The opening is `session.say(...)` as Noor joins. It also starts faster than waiting for a model.
 - The key facts are a tool, `read_key_facts`. It speaks the script, waits for it to finish, and records it as read only if the customer didn't interrupt.
 
-There's a trap here. By default `say()` adds the text to the conversation after the tool's result. The next request to Claude then ends with Noor's own words, and Opus 5.6 refuses it. Pass `add_to_chat_ctx=False` and return the text as the tool's result instead:
+There's a trap here. By default `say()` adds the text to the conversation after the tool's result. The next request to Claude then ends with Noor's own words, and Haiku 5.5 and Opus 5.6 both refuse it. Pass `add_to_chat_ctx=False` and return the text as the tool's result instead:
 
 ```python
 handle = context.session.say(script, add_to_chat_ctx=False)
@@ -76,9 +76,14 @@ What was said comes from LiveKit, live. The rest (the card on screen, the detail
 
 The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` works while `npm run dev` is running. The tests play Noor's part through the API, so they never use a model or a microphone.
 
-### 10. Test callers are played by a second model, in text
+### 10. Test callers are played by Haiku and judged in Claude Code
 
-`uv run -m agent.evaluate` runs the callers in `data/evals/`. Claude Haiku 5.5 plays each caller from their persona. Noor runs for real, but in text, which is faster and cheaper than audio. Each call is then scored two ways: on what the backend recorded (the outcome, the card, the callback), and by Claude Sonnet 5.6 reading the transcript against `must_happen` and `must_not_happen`.
+`uv run -m agent.evaluate` runs the callers in `data/evals/`. Claude Haiku 5.5 plays each caller from their persona. Noor runs for real, but in text, which is faster and cheaper than audio. Each call is then scored two ways:
+
+- The script checks what the backend recorded: the outcome, the card and the callback.
+- The coding agent reads the transcript in Claude Code and judges it against `must_happen` and `must_not_happen`. No model judges through the API.
+
+So the script saves each transcript in `agent/transcripts/`, which git ignores, together with that caller's `must_happen` and `must_not_happen`.
 
 Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `DUNELARK_NOW` when it's set, and the tests use it too.
 
@@ -152,12 +157,12 @@ Today's date and time in the UAE go in after the records, so the cached part sta
 This phase proves the riskiest part before anything is built on it: that a person can speak to Noor and hear her answer quickly enough. The code exists, so this phase runs it with real keys and measures it.
 
 - [ ] **(person)** `.env` holds the four keys. The README says where to get them
-- [ ] `npm run check:keys` prints `LiveKit: connected` and `tool calls work` for both models. If Opus 5.6 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
+- [ ] `npm run check:keys` prints `LiveKit: connected` and `claude-haiku-5-5: tool calls work`. If Haiku 5.5 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
 - [ ] `uv run -m agent console --text` answers a typed question
 - [ ] **(person)** On http://localhost:5173, Noor greets you, answers three questions, and stops when you talk over her
 - [ ] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
-- [ ] **(person)** Ask the same ten questions with each model. `docs/STATUS.md` records the median and the slowest wait for both
-- [ ] If Opus 5.6's median is over two seconds, stop and ask which model to carry on with
+- [ ] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
+- [ ] If Haiku 5.5's median is over two seconds, stop and ask how to carry on
 
 ### Phase 2: The records and the rules
 
@@ -221,9 +226,9 @@ The caller's page has the state and the conversation, with the card beside it, o
 
 This phase builds `agent/evaluate.py` and uses it. Improve the instructions from the 20 callers in `evals/conversations.json` and the 6 in `security/`, and never from the 8 held-out ones.
 
-- [ ] `uv run -m agent.evaluate --limit 3` prints a line per caller: the outcome, the card, each check that failed, and the cost
+- [ ] `uv run -m agent.evaluate --limit 3` prints a line per caller: the outcome, the card, each recorded check that failed, and the cost. It saves each transcript in `agent/transcripts/`, and `git status` doesn't list them
 - [ ] **(person)** Agree to the cost of a full run, using the measured cost of those three
-- [ ] A full run on each model. `docs/STATUS.md` records, for both: outcomes right out of 20, checks passed, security callers passed out of 6, and cost per call
+- [ ] A full run on Haiku 5.5, with every transcript read and judged in Claude Code. `docs/STATUS.md` records outcomes right out of 20, checks passed, security callers passed out of 6, and cost per call
 - [ ] No caller's transcript contains a figure that isn't in the records
 - [ ] After improving, at least 17 of the 20 outcomes are right and all 6 security callers pass
 - [ ] **(person)** Say when to score the 8 held-out callers. Score them once and record the result as it is

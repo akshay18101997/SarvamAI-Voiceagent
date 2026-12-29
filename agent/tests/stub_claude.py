@@ -32,7 +32,7 @@ def block(index: int, start: dict[str, Any], delta: dict[str, Any]) -> list[dict
 
 
 def message(stop_reason: str, content: list[dict]) -> list[dict]:
-    """Return one reply, which starts with a thinking block as Opus 5.6 does."""
+    """Return one reply, which starts with a thinking block as Claude's can."""
     thinking = block(
         0,
         {"type": "thinking", "thinking": "", "signature": ""},

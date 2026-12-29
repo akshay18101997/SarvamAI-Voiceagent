@@ -22,9 +22,10 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Noor (agent/)
 |---|---|---|
 | Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |
 | Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
-| The brain | Claude Opus 5.6, low effort | `claude-opus-5-6`, or the model in `CLAUDE_MODEL` |
+| The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
 | Text to speech | Inworld's Olivia voice, through LiveKit Inference | `inworld/inworld-tts-2` |
-| Test callers and the judge | Claude Haiku 5.5 plays the caller, Claude Sonnet 5.6 judges | `claude-haiku-5-5`, `claude-sonnet-5-6` |
+| Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
+| Judging the test calls | The coding agent reads the transcripts in Claude Code | no API calls |
 
 Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services.
 
@@ -32,13 +33,13 @@ Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the c
 
 Claude reads and writes text. It doesn't take in or produce audio, so speech services sit on either side of it.
 
-**Opus 5.6 is the default because it's the most capable at judgment**, such as noticing that someone who wants miles carries a balance. Its cost is time: Anthropic rates its speed "Moderate" and Haiku 5.5's "Fastest". In a voice call a slow reply feels like a dropped line. So the plan measures both on the same questions before we settle, and one line in `.env` switches:
+**Haiku 5.5 is the default, to keep the cost down.** Anything that calls the Claude API uses it and no other model. It's also the quickest: Anthropic rates its speed "Fastest" and Opus 5.6's "Moderate", and in a voice call a slow reply feels like a dropped line. What we may give up is judgment, such as noticing that someone who wants miles carries a balance. Phase 6 scores whether Haiku is good enough. One line in `.env` switches:
 
 ```
-CLAUDE_MODEL=claude-haiku-5-5
+CLAUDE_MODEL=claude-opus-5-6
 ```
 
-What Opus 5.6 needs from our code. The first five return an error if we get them wrong:
+What Opus 5.6 needs from our code, in case we switch. The first five return an error if we get them wrong:
 
 1. **No sampling settings.** Leave out `temperature`, `top_p` and `top_k`.
 2. **Thinking can't be turned off.** Leave out `thinking`, and use effort `low` to keep it short.
@@ -48,7 +49,9 @@ What Opus 5.6 needs from our code. The first five return an error if we get them
 6. **Thinking counts toward `max_tokens`.** We allow 2,048, so a short reply isn't cut off.
 7. **Prompt caching.** `caching="ephemeral"` keeps the bank's records cached between turns, which cuts their cost by 95% from the second turn.
 
-`agent/tests/test_agent.py` checks 1 to 4 on the exact request we send.
+Haiku 5.5 refuses 1 and 4 too, and 6 also applies to it. Caching works the same way and cuts the cost by 90%.
+
+`agent/tests/test_agent.py` checks 1 to 4 on the exact request we send, for both models.
 
 ## What it costs
 
@@ -79,6 +82,7 @@ Checked on December 29, 2026. Prices, limits and model names change, so check ag
 
 - Claude models and prices: https://platform.claude.com/docs/en/models/overview and https://platform.claude.com/docs/en/about-claude/pricing
 - What Opus 5.6 accepts: https://platform.claude.com/docs/en/models/opus-5-6/migration-guide
+- What Haiku 5.5 accepts: https://platform.claude.com/docs/en/models/haiku-5-5/overview and https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
 - Effort levels: https://platform.claude.com/docs/en/build-with-claude/effort
 - Claude in LiveKit: https://docs.livekit.io/agents/models/llm/anthropic/
 - LiveKit's speech models and voices: https://docs.livekit.io/agents/models/inference/ and https://docs.livekit.io/agents/models/tts/

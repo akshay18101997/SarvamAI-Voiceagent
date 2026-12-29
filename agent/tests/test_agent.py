@@ -1,4 +1,5 @@
 import httpx
+import pytest
 from livekit.agents import AgentSession
 from livekit.plugins import anthropic
 
@@ -8,9 +9,9 @@ from agent.tests.stub_claude import StubClaude, calls, says
 from backend.main import app
 
 
-def opus(*replies):
+def stub(model, *replies):
     """Return a stub with the settings the real agent uses."""
-    options = main.claude("claude-opus-5-6")._opts
+    options = main.claude(model)._opts
     return StubClaude(
         *replies,
         model=options.model,
@@ -27,7 +28,8 @@ async def test_noor_answers_and_uses_her_tool(monkeypatch):
         "AsyncClient",
         lambda **options: client(transport=httpx.ASGITransport(app), **options),
     )
-    async with AgentSession(llm=opus(calls("check_backend"), says("It's up."))) as call:
+    llm = stub(main.DEFAULT_MODEL, calls("check_backend"), says("It's up."))
+    async with AgentSession(llm=llm) as call:
         await call.start(Noor())
         result = await call.run(user_input="Is the backend running?")
     result.expect.next_event().is_function_call(name="check_backend")
@@ -36,8 +38,9 @@ async def test_noor_answers_and_uses_her_tool(monkeypatch):
     result.expect.no_more_events()
 
 
-async def test_requests_follow_the_rules_of_opus_5_6():
-    llm = opus(says("Hello."), says("Still there?"))
+@pytest.mark.parametrize("model", ["claude-haiku-5-5", "claude-opus-5-6"])
+async def test_requests_follow_the_rules_of_opus_5_6(model):
+    llm = stub(model, says("Hello."), says("Still there?"))
     async with AgentSession(llm=llm) as call:
         await call.start(Noor())
         await call.say(main.OPENING)
@@ -45,7 +48,7 @@ async def test_requests_follow_the_rules_of_opus_5_6():
         await call.generate_reply(instructions="Ask if the caller is still there.")
     assert len(llm.requests) == 2
     for request in llm.requests:
-        assert request["model"] == "claude-opus-5-6"
+        assert request["model"] == model
         assert request["output_config"] == {"effort": "low"}
         assert request["messages"][-1]["role"] == "user"
         assert request.get("tool_choice", {"type": "auto"})["type"] == "auto"
@@ -60,6 +63,6 @@ def model_in_use() -> str:
 
 
 async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
-    assert model_in_use() == "claude-opus-5-6"
-    monkeypatch.setenv("CLAUDE_MODEL", "claude-haiku-5-5")
     assert model_in_use() == "claude-haiku-5-5"
+    monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-6")
+    assert model_in_use() == "claude-opus-5-6"

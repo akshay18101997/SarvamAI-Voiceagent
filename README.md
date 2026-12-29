@@ -28,7 +28,7 @@ You need four things on your computer. Check each one in a terminal:
 3. Get your keys and paste them into `.env`:
    - **Claude**: create an API key at https://platform.claude.com and add a little credit.
    - **LiveKit**: create a free project at https://cloud.livekit.io, then copy its URL, API key and secret from the project's settings.
-4. Run `npm run check:keys`. It says whether each key works and how quickly each Claude model answers.
+4. Run `npm run check:keys`. It says whether each key works and how quickly Claude answers.
 5. Save your starting point: `git add .` and then `git commit -m "Starter"`. The checks run first.
 
 ## Talk to her

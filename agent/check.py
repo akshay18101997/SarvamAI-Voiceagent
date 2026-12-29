@@ -11,7 +11,6 @@ from livekit.agents import APIConnectOptions, APIError, llm
 from agent.main import DEFAULT_MODEL, INSTRUCTIONS, Noor, claude
 
 KEYS = ["ANTHROPIC_API_KEY", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]
-MODELS = [DEFAULT_MODEL, "claude-haiku-5-5"]
 ROUNDS = 3
 
 
@@ -71,8 +70,7 @@ async def main() -> None:
         print("Missing from .env:", ", ".join(missing))
         return
     print(await check_livekit())
-    for name in MODELS:
-        print(await check_claude(name))
+    print(await check_claude(DEFAULT_MODEL))
 
 
 if __name__ == "__main__":

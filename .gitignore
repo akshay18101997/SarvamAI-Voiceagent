@@ -23,6 +23,9 @@ playwright-report/
 # Local databases
 *.db
 
+# What the test callers and Noor said
+agent/transcripts/
+
 # Claude Code's local settings
 .claude/settings.local.json
 
