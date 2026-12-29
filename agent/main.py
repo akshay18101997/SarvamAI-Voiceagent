@@ -33,6 +33,7 @@ TTS_SPEED = 1.1
 
 OPENING = (
     "Hello, I'm Lakshmi, the AI assistant for India Bharat Bank. "
+    "This is a demo, and the bank is made up. "
     "I don't know our cards yet, but I can hear you. What can I do for you?"
 )
 INSTRUCTIONS = """You are Lakshmi, the AI assistant for India Bharat Bank.

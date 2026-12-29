@@ -28,6 +28,10 @@ def test_the_backend_sends_for_the_name_she_answers_to():
     assert AGENT_NAME == main.AGENT_NAME == "lakshmi"
 
 
+def test_her_greeting_says_it_is_a_demo():
+    assert "This is a demo" in main.OPENING
+
+
 async def test_lakshmi_answers_and_uses_her_tool(monkeypatch):
     client = httpx.AsyncClient
     monkeypatch.setattr(

@@ -37,6 +37,14 @@ h1 {
   text-wrap: balance;
 }
 
+.demo {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #e8b04a;
+  color: #1b2a38;
+}
+
 .bank {
   margin: 0 0 0.5rem;
   color: var(--lagoon-text);

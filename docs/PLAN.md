@@ -218,6 +218,7 @@ The caller's page has the state and the conversation, with the card beside it, o
 - [ ] Playwright: a refused microphone, a busy line and a dropped call each show what happened and what to do
 - [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one
 - [ ] Playwright: the instructions page has no input or editable element
+- [ ] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
 - [ ] Browser check with the Playwright MCP server, in light and dark mode, at 390 and 1280 pixels wide: it matches `docs/BRAND.md`, and nothing scrolls sideways
 - [ ] The page works with a keyboard alone, and the state is announced to screen readers
 - [ ] `npm run check:ts` and `npm run e2e` pass
@@ -241,6 +242,7 @@ Lakshmi goes to LiveKit Cloud, and the backend and web app go to Render as one s
 - [ ] `npm run build` builds the web app into `web/dist`, and the backend serves it when it's there
 - [ ] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file
 - [ ] `docs/DEPLOY.md` gives the steps in order, with every setting and where each key goes
+- [ ] **(person)** Before anything goes online, confirm that no real bank uses the name India Bharat Bank. The closest found on December 29, 2026 is Bharat Co-operative Bank in Mumbai, a real bank known as Bharat Bank
 - [ ] **(person)** Set a monthly spend limit in the Claude Console, and check what LiveKit does when its free credit runs out
 - [ ] **(person)** Push to GitHub, create the Render service, and run `lk agent create`
 - [ ] `GET /api/health` on the public address returns ok, and Lakshmi's operations return 401 without the key

@@ -53,6 +53,7 @@ The team's pages hold customers' details, so they need a passcode.
 11. A call lasts at most 8 minutes. The page is open to the public, so the system also limits how many calls run at once and how many one visitor can make.
 12. The test callers in `data/evals/` and `data/security/` are for checking Lakshmi's work. Lakshmi must never see them.
 13. Amounts are in UAE dirhams.
+14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details." The approved opening says that it's a demo too.
 
 ## How it should feel
 

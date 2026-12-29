@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test("the page says that this is a demo", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByText(
+      "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details.",
+    ),
+  ).toBeVisible();
+});
+
 test("the visitor is told when a call can't be taken", async ({ page }) => {
   await page.route("/api/calls", (route) => route.fulfill({ status: 503 }));
   await page.goto("/");

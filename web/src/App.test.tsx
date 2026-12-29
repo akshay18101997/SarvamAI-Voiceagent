@@ -64,6 +64,17 @@ it("starts a call, shows who said what, and ends it", async () => {
   await waitFor(() => screen.getByText("Start call"));
 });
 
+it("shows that this is a demo before and during a call", async () => {
+  const notice =
+    "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details.";
+  stubBackend(200);
+  render(<App />);
+  expect(screen.getByText(notice)).toBeTruthy();
+  fireEvent.click(screen.getByText("Start call"));
+  await screen.findByRole("status");
+  expect(screen.getByText(notice)).toBeTruthy();
+});
+
 it("says so when the backend can't create a call", async () => {
   stubBackend(503);
   render(<App />);

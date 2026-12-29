@@ -51,6 +51,14 @@ def test_key_facts_give_the_cards_own_figures(card_id):
     assert read_out == expected
 
 
+def test_the_opening_gives_the_names_and_says_it_is_a_demo():
+    company = load("company.json")
+    opening = load("scripts.json")["opening"]
+    assert company["agent_name"] in opening
+    assert company["name"] in opening
+    assert "This is a demo" in opening
+
+
 def test_faq_figures_are_in_the_records():
     records = ["cards.json", "company.json", "eligibility.json"]
     known = set().union(
