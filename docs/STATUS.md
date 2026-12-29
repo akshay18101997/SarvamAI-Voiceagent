@@ -5,7 +5,7 @@ A starter with the voice pipeline wired up and every check in place. Noor can sa
 ## What's built
 
 - `backend/`: `GET /api/health`, and `POST /api/calls`, which creates a call and asks Noor to join it. There are no limits on it yet, so don't put it online before Phase 3.
-- `agent/`: Noor, on Claude Haiku 5.5, with a fixed greeting, short instructions and one tool that calls the health route. `agent/check.py` checks your keys and times Claude.
+- `agent/`: Noor, on Claude Haiku 5.5, with a fixed greeting, short instructions and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
 - `web/`: one page that starts and ends a call, shows whether Noor is listening, thinking or speaking, and shows what was said.
 - `e2e/`: tests of what the page says when a call can't be taken or doesn't connect.
 - `data/`: all the bank's records and the test callers. Nothing reads them yet, apart from the tests that check they agree with each other.
@@ -17,8 +17,20 @@ A starter with the voice pipeline wired up and every check in place. Noor can sa
 - `uv run -m agent console --text` lets you type to Noor in the terminal, with no microphone
 - `npm run check` runs every check
 
+## How quickly Noor replies
+
+One live call on December 29, 2026, with Haiku 5.5, from a laptop running everything with `npm run dev`. The wait is from the caller's last word to Noor's first, over 11 replies:
+
+| | Wait for Noor | Claude's first output |
+|---|---|---|
+| Median | 2.15 s | 0.78 s |
+| Slowest | 16.32 s | 11.71 s |
+| Fastest | 1.50 s | 0.55 s |
+
+The spec asks for two seconds on a typical turn, so this just misses it. In the slowest reply, a request to Claude stalled for 10 seconds and was sent again. Minutes after the call, the laptop was losing 8% of its internet traffic, which is the likely cause of the slow replies, but that isn't proven.
+
 ## Known gaps
 
-- **Nobody has spoken to Noor yet.** The starter was built and tested without real keys, using a scripted stand-in for Claude. The checks pass, but the first live call is still to come. That's Phase 1.
+- **The reply times need a decision.** The median is over two seconds, so Phase 1 is waiting for the project's owner to say how to carry on.
 - **Noor doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`.
-- **One question about Claude's thinking is open.** Anthropic's guides say to send it back unchanged after a tool call, and don't say what happens if it's left out altogether. LiveKit's plugin leaves it out. `npm run check:keys` answers this for Haiku 5.5 in one line: "tool calls work" or the error. Nothing we run tests Opus 5.6, so ask again if we switch to it.
+- **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.

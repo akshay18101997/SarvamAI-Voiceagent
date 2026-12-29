@@ -1,6 +1,9 @@
+import logging
+
 import httpx
 import pytest
-from livekit.agents import AgentSession
+from livekit.agents import AgentSession, ConversationItemAddedEvent, inference
+from livekit.agents.llm import ChatMessage, MetricsReport
 from livekit.plugins import anthropic
 
 from agent import main
@@ -66,3 +69,35 @@ async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
     assert model_in_use() == "claude-haiku-5-5"
     monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-6")
     assert model_in_use() == "claude-opus-5-6"
+
+
+async def test_noor_speaks_a_little_faster_than_normal():
+    tts = main.voice_session().tts
+    assert isinstance(tts, inference.TTS)
+    assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
+
+
+async def test_each_wait_is_logged_without_what_was_said(caplog):
+    caplog.set_level(logging.INFO, logger="noor")
+    session = main.voice_session()
+    waits: MetricsReport = {
+        "llm_metadata": {"model_name": "claude-haiku-5-5"},
+        "e2e_latency": 1.234,
+        "llm_node_ttft": 0.567,
+    }
+    for item in [
+        ChatMessage(role="user", content=["My name is Sara."]),
+        ChatMessage(role="assistant", content=["Hello, Sara."], metrics=waits),
+    ]:
+        session.emit("conversation_item_added", ConversationItemAddedEvent(item=item))
+    assert [
+        record.getMessage() for record in caplog.records if record.name == "noor"
+    ] == ["claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57"]
+
+
+def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
+    said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
+    logging.getLogger("livekit.agents").warning("skipping user input", extra=said)
+    [record] = caplog.records
+    assert vars(record)["language"] == "en"
+    assert "Sara" not in str(vars(record))

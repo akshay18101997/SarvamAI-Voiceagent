@@ -6,7 +6,7 @@
 - `e2e/`: Playwright tests.
 - `data/`: the business data the backend starts from. Noor never sees `data/evals/` or `data/security/`.
 
-Python 3.13 with uv, all in the root `pyproject.toml`. Node 26. Keys are in `.env`, listed in `.env.example`.
+Python 3.13 with uv, all in the root `pyproject.toml`. Node 26. Keys are in `.env`, and the README lists them.
 
 ## How a call works
 
@@ -23,7 +23,7 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Noor (agent/)
 | Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |
 | Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
-| Text to speech | Inworld's Olivia voice, through LiveKit Inference | `inworld/inworld-tts-2` |
+| Text to speech | Inworld's Olivia voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
 | Judging the test calls | The coding agent reads the transcripts in Claude Code | no API calls |
 

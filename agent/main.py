@@ -1,5 +1,6 @@
 """Noor, the Dunelark Bank voice agent."""
 
+import logging
 import os
 from typing import cast
 
@@ -9,14 +10,18 @@ from livekit.agents import (
     Agent,
     AgentServer,
     AgentSession,
+    ConversationItemAddedEvent,
     JobContext,
     function_tool,
     inference,
 )
+from livekit.agents.llm import ChatMessage
 from livekit.plugins import anthropic
 from livekit.plugins.anthropic.models import Effort
 
 load_dotenv(override=True)
+
+logger = logging.getLogger("noor")
 
 AGENT_NAME = "noor"
 BACKEND_URL = os.getenv("BACKEND_URL") or "http://127.0.0.1:8000"
@@ -24,6 +29,7 @@ DEFAULT_MODEL = "claude-haiku-5-5"
 STT_MODEL = "assemblyai/assemblyai-stt-3-7-realtime-agent"
 TTS_MODEL = "inworld/inworld-tts-2"
 TTS_VOICE = "Olivia"
+TTS_SPEED = 1.1
 
 OPENING = (
     "Hello, I'm Noor, the AI assistant for Dunelark Bank. "
@@ -59,14 +65,46 @@ def claude(name: str) -> anthropic.LLM:
     )
 
 
+def drop_what_was_said(record: logging.LogRecord) -> bool:
+    """Take the caller's and Noor's words out of LiveKit's own log lines."""
+    for field in [name for name in vars(record) if name.startswith("lk.pii.")]:
+        delattr(record, field)
+    return True
+
+
+logging.getLogger("livekit.agents").addFilter(drop_what_was_said)
+
+
+def log_wait(event: ConversationItemAddedEvent) -> None:
+    """Log how long the caller waited for a reply, and never what was said."""
+    if not isinstance(event.item, ChatMessage):
+        return
+    metrics = event.item.metrics
+    if (
+        "llm_metadata" in metrics
+        and "e2e_latency" in metrics
+        and "llm_node_ttft" in metrics
+    ):
+        logger.info(
+            "%s e2e_latency=%.2f llm_node_ttft=%.2f",
+            metrics["llm_metadata"].get("model_name"),
+            metrics["e2e_latency"],
+            metrics["llm_node_ttft"],
+        )
+
+
 def voice_session() -> AgentSession:
     """Return a session that listens, thinks with Claude and speaks."""
-    return AgentSession(
+    session = AgentSession(
         stt=inference.STT(STT_MODEL, language="en"),
         llm=claude(os.getenv("CLAUDE_MODEL") or DEFAULT_MODEL),
-        tts=inference.TTS(TTS_MODEL, voice=TTS_VOICE),
+        tts=inference.TTS(
+            TTS_MODEL, voice=TTS_VOICE, extra_kwargs={"speaking_rate": TTS_SPEED}
+        ),
         turn_handling={"turn_detection": inference.TurnDetector()},
     )
+    session.on("conversation_item_added", log_wait)
+    return session
 
 
 server = AgentServer()

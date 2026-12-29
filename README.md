@@ -22,10 +22,17 @@ You need four things on your computer. Check each one in a terminal:
    git init
    uv sync
    npm install
-   cp .env.example .env
    ```
 
-3. Get your keys and paste them into `.env`:
+3. Create a file called `.env` in this folder with these four lines, and put each key after its `=`:
+
+   ```
+   ANTHROPIC_API_KEY=
+   LIVEKIT_URL=
+   LIVEKIT_API_KEY=
+   LIVEKIT_API_SECRET=
+   ```
+
    - **Claude**: create an API key at https://platform.claude.com and add a little credit.
    - **LiveKit**: create a free project at https://cloud.livekit.io, then copy its URL, API key and secret from the project's settings.
 4. Run `npm run check:keys`. It says whether each key works and how quickly Claude answers.
