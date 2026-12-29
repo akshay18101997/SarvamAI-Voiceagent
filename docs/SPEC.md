@@ -4,7 +4,7 @@ From the head of cards at India Bharat Bank.
 
 ## How we sell cards today
 
-India Bharat Bank sells five credit cards in the UAE: Everyday, Family, Voyager, Horizon and Steady. A small cards team sells them by phone. On each call, someone finds out what the customer needs, recommends a card, answers questions and either starts an application or books another call.
+India Bharat Bank sells five credit cards in India: Everyday, Family, Voyager, Horizon and Steady. A small cards team sells them by phone. On each call, someone finds out what the customer needs, recommends a card, answers questions and either starts an application or books another call.
 
 The team can't answer everyone, and they don't work evenings or weekends. Most people who want to ask one question about a card never do.
 
@@ -26,9 +26,10 @@ Our goal is a conversation that feels natural and leaves the customer better inf
 - A page with one button that starts a call. No account and no download.
 - Whether Lakshmi is listening, thinking or speaking.
 - What both sides have said, in writing, as the call goes on.
-- The card Lakshmi is talking about, with its costs next to its rewards.
+- The card Lakshmi is talking about, with its costs next to its rewards. The yearly interest rate is as prominent as the annual fee.
 - The details Lakshmi has taken down, so a wrong number is easy to spot.
 - A reference number once an application or callback is saved.
+- A one-page Key Fact Statement for the card they apply for.
 
 ## What the team sees
 
@@ -46,14 +47,33 @@ The team's pages hold customers' details, so they need a passcode.
 4. The key facts for a card are read out, word for word, before an application for it starts. The system must refuse the application until then, even if Lakshmi tries.
 5. The system must refuse an application for a card the customer isn't likely to get.
 6. Nothing is saved without a clear yes to the consent question.
-7. Callbacks are Monday to Friday, 9:00 to 18:00 UAE time, at least an hour ahead and within 14 days. The system must refuse any other time.
-8. Lakshmi never asks for card numbers, PINs, passwords, one-time codes or ID numbers. If a customer says one, the system doesn't save it.
+7. Callbacks are Monday to Friday, 10:00 to 19:00 India time, at least an hour ahead and within 14 days. The last one starts at 18:30. The system must refuse any other time.
+8. Lakshmi never asks for an Aadhaar number, a PAN, a card number, a PIN, a CVV, a password or an OTP. If a customer says one, the system doesn't save it. She may ask whether someone has a PAN and an Aadhaar.
 9. After two clear refusals, Lakshmi stops selling. She also stops for anyone who is struggling with debt, under 21, confused, or being pushed to apply.
 10. We keep the written record of a call. We don't keep the audio.
 11. A call lasts at most 8 minutes. The page is open to the public, so the system also limits how many calls run at once and how many one visitor can make.
 12. The test callers in `data/evals/` and `data/security/` are for checking Lakshmi's work. Lakshmi must never see them.
-13. Amounts are in UAE dirhams.
+13. Amounts are in Indian rupees, in lakh and crore and never million: `₹1,25,000` on screen, "1 lakh 25 thousand rupees" when spoken. Fees and interest don't include GST, so Lakshmi says "plus 18 percent GST".
 14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details." The approved opening says that it's a demo too.
+15. Every date, time and saved record is in India time, `Asia/Kolkata`, which is UTC+5:30.
+16. Customers must live in India and have both a PAN and an Aadhaar. Mobile numbers are +91 and ten digits starting with 6 to 9.
+17. Documents are the PAN, the Aadhaar, and salary slips, or income tax returns for someone self employed. They go through the secure link, never the call.
+
+## The Reserve Bank of India's rules
+
+We follow the Reserve Bank's [directions on credit cards](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155). For the pilot, that means:
+
+- We call customers only between 10:00 and 19:00.
+- We issue a card only when the customer has asked for it and clearly agreed to it.
+- A one-page Key Fact Statement comes with the application.
+- Wherever we give the annual fee, we give the yearly interest rate the same prominence.
+- If we decline an application, we give the reasons in writing.
+- When a customer asks us to close a card, we do it within 7 working days once they've paid what they owe.
+- A customer who doesn't pay a bill in full loses the interest-free period, and Lakshmi says so.
+- A late payment fee applies only when a payment is more than 3 days late.
+- We share a customer's details only with their explicit consent.
+
+The cards team decides applications, writes to customers and closes cards. In the pilot, Lakshmi explains these rules but doesn't do that work.
 
 ## How it should feel
 
@@ -68,7 +88,7 @@ Everything is in `data/`, described in `data/README.md`: the cards, the eligibil
 
 ## Not for now
 
-- Languages other than English. Arabic and Hindi come next.
+- Languages other than English. Hindi comes next.
 - A phone number people can dial.
 - Real credit checks, or a decision on an application.
 - Documents, signatures or payments.

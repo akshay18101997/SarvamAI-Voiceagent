@@ -6,7 +6,7 @@
 - `e2e/`: Playwright tests.
 - `data/`: the business data the backend starts from. Lakshmi never sees `data/evals/` or `data/security/`.
 
-Python 3.13 with uv, all in the root `pyproject.toml`. Node 26. Keys are in `.env`, and the README lists them.
+Python 3.13 with uv, all in the root `pyproject.toml`. It includes `tzdata`, because Windows has no list of time zones for Python to use. Node 26. Keys are in `.env`, and the README lists them.
 
 ## How a call works
 
@@ -89,7 +89,9 @@ Checked on December 29, 2026. Prices, limits and model names change, so check ag
 - Lakshmi's voice: https://inworld.ai/voices/anjali
 - LiveKit's plans: https://livekit.com/pricing
 - Render's free services: https://render.com/docs/free
-- UAE Central Bank telemarketing rules, which the opening and the callback hours are modeled on: https://cms.law/en/are/legal-updates/new-telemarketing-rules-what-the-cbuae-s-latest-regulation-means-for-licensed-financial-institutions-in-the-uae
-- UAE Central Bank consumer protection standards, which the key facts are modeled on: https://rulebook.centralbank.ae/en/entiresection/44
+- Reserve Bank of India's directions on credit cards, updated October 1, 2026, which the callback hours, the key facts and the consent questions follow: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155
+- Reserve Bank of India's rules on identifying customers, which say an Aadhaar isn't mandatory. Asking for one is this bank's own choice: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141
+- GST on credit card interest: item 27 of https://cbic-gst.gov.in/hindi/pdf/central-tax-rate/Notification12-CGST.pdf leaves it out of the exemption for interest
+- GST at 9 percent central plus 9 percent state: item 15 of https://cbic-gst.gov.in/hindi/pdf/central-tax-rate/Notification11-CGST.pdf
 
 The project's structure follows Ed Donner's UnderCover: https://github.com/ed-donner/undercover

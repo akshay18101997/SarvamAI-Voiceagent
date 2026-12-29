@@ -5,20 +5,20 @@
     "in_short": "A free cashback card with one simple rate on everything.",
     "best_for": "A first credit card, mixed spending, or anyone who does not want an annual fee.",
     "not_for": "Frequent travelers, or anyone who carries a balance from month to month.",
-    "min_monthly_income": 5000.0,
+    "min_monthly_income": 25000.0,
     "annual_fee": 0.0,
     "annual_fee_waived_at_yearly_spend": null,
-    "monthly_interest_percent": 3.49,
-    "yearly_interest_percent": 41.88,
-    "interest_per_1000_a_month": 34.9,
-    "foreign_currency_fee_percent": 2.89,
+    "monthly_interest_percent": 3.75,
+    "yearly_interest_percent": 45.0,
+    "interest_per_1000_a_month": 37.5,
+    "foreign_currency_fee_percent": 3.5,
     "rewards": {
       "type": "cashback",
       "rates": [{ "on": "All spending", "percent": 1.0 }],
       "min_monthly_spend": 0.0,
-      "monthly_cap": 200.0
+      "monthly_cap": 1000.0
     },
-    "welcome_offer": "150 dirhams cashback after spending 2,000 dirhams in the first 30 days.",
+    "welcome_offer": "750 rupees cashback after spending 10,000 rupees in the first 30 days.",
     "benefits": ["Purchase protection for 90 days"],
     "balance_transfer": null,
     "free_additional_cards": 2
@@ -28,14 +28,14 @@
     "name": "India Bharat Family",
     "in_short": "Higher cashback on supermarkets, school fees and household bills.",
     "best_for": "Households with a big supermarket shop, school fees and utility bills.",
-    "not_for": "Anyone who spends less than 3,000 dirhams a month on the card, since the higher rates need it.",
-    "min_monthly_income": 8000.0,
-    "annual_fee": 315.0,
-    "annual_fee_waived_at_yearly_spend": 36000.0,
-    "monthly_interest_percent": 3.49,
-    "yearly_interest_percent": 41.88,
-    "interest_per_1000_a_month": 34.9,
-    "foreign_currency_fee_percent": 2.89,
+    "not_for": "Anyone who spends less than 15,000 rupees a month on the card, since the higher rates need it.",
+    "min_monthly_income": 40000.0,
+    "annual_fee": 999.0,
+    "annual_fee_waived_at_yearly_spend": 180000.0,
+    "monthly_interest_percent": 3.75,
+    "yearly_interest_percent": 45.0,
+    "interest_per_1000_a_month": 37.5,
+    "foreign_currency_fee_percent": 3.5,
     "rewards": {
       "type": "cashback",
       "rates": [
@@ -43,10 +43,10 @@
         { "on": "School fees and utility bills", "percent": 3.0 },
         { "on": "Everything else", "percent": 0.5 }
       ],
-      "min_monthly_spend": 3000.0,
-      "monthly_cap": 500.0
+      "min_monthly_spend": 15000.0,
+      "monthly_cap": 2500.0
     },
-    "welcome_offer": "500 dirhams cashback after spending 7,500 dirhams in the first 60 days.",
+    "welcome_offer": "2,500 rupees cashback after spending 37,500 rupees in the first 60 days.",
     "benefits": [
       "Purchase protection for 90 days",
       "Two cinema tickets for the price of one, twice a month"
@@ -60,23 +60,23 @@
     "in_short": "A travel card with miles on everything and a lower fee abroad.",
     "best_for": "People who take three or more trips a year.",
     "not_for": "Anyone who rarely travels, since the miles are worth the most on travel.",
-    "min_monthly_income": 15000.0,
-    "annual_fee": 735.0,
+    "min_monthly_income": 75000.0,
+    "annual_fee": 2999.0,
     "annual_fee_waived_at_yearly_spend": null,
-    "monthly_interest_percent": 3.39,
-    "yearly_interest_percent": 40.68,
-    "interest_per_1000_a_month": 33.9,
-    "foreign_currency_fee_percent": 1.99,
+    "monthly_interest_percent": 3.5,
+    "yearly_interest_percent": 42.0,
+    "interest_per_1000_a_month": 35.0,
+    "foreign_currency_fee_percent": 2.0,
     "rewards": {
       "type": "miles",
       "rates": [
-        { "on": "Spending in dirhams", "miles_per_dirham": 1.0 },
-        { "on": "Spending in a foreign currency", "miles_per_dirham": 2.0 }
+        { "on": "Spending in rupees", "miles_per_rupee": 1.0 },
+        { "on": "Spending in a foreign currency", "miles_per_rupee": 2.0 }
       ],
       "min_monthly_spend": 0.0,
       "monthly_cap": null
     },
-    "welcome_offer": "20,000 miles after spending 10,000 dirhams in the first 60 days.",
+    "welcome_offer": "50,000 miles after spending 50,000 rupees in the first 60 days.",
     "benefits": [
       "6 airport lounge visits a year",
       "Travel insurance on trips paid for with the card",
@@ -91,26 +91,26 @@
     "in_short": "The premium travel card, with the most miles and unlimited lounges.",
     "best_for": "People who travel most months and spend a lot abroad.",
     "not_for": "Anyone taking fewer than six trips a year, who would do better on Voyager.",
-    "min_monthly_income": 30000.0,
-    "annual_fee": 1575.0,
-    "annual_fee_waived_at_yearly_spend": 250000.0,
+    "min_monthly_income": 150000.0,
+    "annual_fee": 9999.0,
+    "annual_fee_waived_at_yearly_spend": 1250000.0,
     "monthly_interest_percent": 2.99,
     "yearly_interest_percent": 35.88,
     "interest_per_1000_a_month": 29.9,
-    "foreign_currency_fee_percent": 0.99,
+    "foreign_currency_fee_percent": 1.5,
     "rewards": {
       "type": "miles",
       "rates": [
-        { "on": "Spending in dirhams", "miles_per_dirham": 1.5 },
-        { "on": "Spending in a foreign currency", "miles_per_dirham": 3.0 }
+        { "on": "Spending in rupees", "miles_per_rupee": 1.5 },
+        { "on": "Spending in a foreign currency", "miles_per_rupee": 3.0 }
       ],
       "min_monthly_spend": 0.0,
       "monthly_cap": null
     },
-    "welcome_offer": "75,000 miles after spending 25,000 dirhams in the first 90 days.",
+    "welcome_offer": "2 lakh miles after spending 1 lakh 25 thousand rupees in the first 90 days.",
     "benefits": [
       "Unlimited airport lounge visits for you and one guest",
-      "4 airport transfers a year in the UAE",
+      "4 airport transfers a year in India",
       "Travel insurance on trips paid for with the card",
       "Purchase protection for 180 days"
     ],
@@ -123,13 +123,13 @@
     "in_short": "A low interest card with no rewards, for paying a balance down.",
     "best_for": "Anyone who carries a balance most months, or wants to move one from another bank.",
     "not_for": "Anyone who pays in full every month, who would earn more on a rewards card.",
-    "min_monthly_income": 5000.0,
-    "annual_fee": 210.0,
+    "min_monthly_income": 25000.0,
+    "annual_fee": 499.0,
     "annual_fee_waived_at_yearly_spend": null,
     "monthly_interest_percent": 1.99,
     "yearly_interest_percent": 23.88,
     "interest_per_1000_a_month": 19.9,
-    "foreign_currency_fee_percent": 2.89,
+    "foreign_currency_fee_percent": 3.5,
     "rewards": {
       "type": "none",
       "rates": [],

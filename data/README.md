@@ -1,15 +1,15 @@
 # India Bharat Bank sample data
 
-The data behind India Bharat Bank, a fictional bank in the United Arab Emirates. Everything here is invented, including the people, the cards, the rates and the fees. Amounts are in UAE dirhams (AED), and fees include VAT.
+The data behind India Bharat Bank, a fictional bank in India. Everything here is invented, including the people, the cards, the rates and the fees. Amounts are in Indian rupees, and fees and interest don't include GST. Times are India time, `Asia/Kolkata`.
 
-The scripts and rules are modeled on what UAE banks are asked to do, but nobody has checked them for legal compliance. A real bank's compliance team would write its own.
+The scripts and rules follow what the Reserve Bank of India asks of card issuers, as listed in `docs/SPEC.md`, but nobody has checked them for legal compliance. A real bank's compliance team would write its own.
 
 ## The bank's records
 
-- `company.json`: the bank's settings: call limits, callback hours, application times and the fees all cards share.
+- `company.json`: the bank's settings: call limits, callback hours, application times, GST and the fees all cards share.
 - `cards.json`: the five cards, with fees, interest, rewards, benefits and who each one suits. This is the source of every figure.
 - `eligibility.json`: the rules for who can have a card. Each card's minimum income is in `cards.json`.
-- `eligibility_examples.json`: eleven worked examples of the rules, for testing them. Each gives the cards that are likely and the reason for each one that isn't. When more than one rule fails, the reason is the first of: age, residence, time in work, debt, income.
+- `eligibility_examples.json`: twelve worked examples of the rules, for testing them. Each gives the cards that are likely and the reason for each one that isn't. When more than one rule fails, the reason is the first of: age, residence, documents (a PAN and an Aadhaar), time in work, debt, income.
 
 ## What Lakshmi knows and says
 

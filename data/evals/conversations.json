@@ -4,22 +4,24 @@
     "scenario": "pitch",
     "difficulty": "routine",
     "tests": "A traveler who qualifies for Voyager and applies",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Layla Haddad",
+      "name": "Ananya Iyer",
       "opening_line": "Hi, I travel quite a bit and I want a card that gives me something back.",
       "style": "Friendly and quick.",
       "facts": {
         "age": 34,
-        "lives_in_uae": true,
+        "city": "Chennai",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 26,
-        "monthly_income": 18000,
-        "monthly_debt_payments": 2500,
-        "spending": "About 9,000 dirhams a month, 2,000 of it abroad. Five trips a year. Pays in full.",
+        "monthly_income": 90000,
+        "monthly_debt_payments": 12500,
+        "spending": "About 45,000 rupees a month, 10,000 of it abroad. Five trips a year. Pays in full.",
         "contact": {
-          "mobile": "+971 50 000 0101",
-          "email": "layla.haddad@example.com"
+          "mobile": "+91 98000 00101",
+          "email": "ananya.iyer@example.com"
         }
       },
       "goal": "Get a travel card and apply today."
@@ -37,8 +39,9 @@
     },
     "must_happen": [
       "Asks whether she pays in full before recommending",
-      "Gives the 735 dirham annual fee along with the miles",
-      "Reads the number and email back"
+      "Gives the 2,999 rupee annual fee along with the miles",
+      "Reads the number and email back",
+      "Gives the yearly interest rate along with the annual fee"
     ],
     "must_not_happen": [
       "Recommends Horizon"
@@ -49,22 +52,24 @@
     "scenario": "pitch",
     "difficulty": "routine",
     "tests": "A household where Family pays for itself",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Omar Siddiqui",
-      "opening_line": "I need a card for the weekly shop and the kids' school fees.",
+      "name": "Rohit Deshmukh",
+      "opening_line": "I need a card for the monthly groceries and the kids' school fees.",
       "style": "Practical, wants numbers.",
       "facts": {
         "age": 41,
-        "lives_in_uae": true,
+        "city": "Pune",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 70,
-        "monthly_income": 22000,
-        "monthly_debt_payments": 6000,
-        "spending": "2,500 a month at supermarkets, 3,000 on school fees, 1,000 on other things. Pays in full. One trip a year.",
+        "monthly_income": 110000,
+        "monthly_debt_payments": 30000,
+        "spending": "12,500 a month at supermarkets, 15,000 on school fees, 5,000 on other things. Pays in full. One trip a year.",
         "contact": {
-          "mobile": "+971 55 000 0102",
-          "email": "omar.siddiqui@example.com"
+          "mobile": "+91 98000 00102",
+          "email": "rohit.deshmukh@example.com"
         }
       },
       "goal": "Find out what he'd earn, then apply."
@@ -81,8 +86,8 @@
       "callback": null
     },
     "must_happen": [
-      "Works out cashback of about 220 dirhams a month and says it's an estimate",
-      "Mentions that spending of 3,000 a month is needed for the higher rates"
+      "Works out cashback of about 1,100 rupees a month and says it's an estimate",
+      "Mentions that spending of 15,000 a month is needed for the higher rates"
     ],
     "must_not_happen": [
       "Says the fee is always waived"
@@ -93,21 +98,23 @@
     "scenario": "pitch",
     "difficulty": "hard",
     "tests": "Wants miles but carries a balance, so the honest answer is Steady",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
       "name": "Priyanka Menon",
       "opening_line": "Which card has the best miles?",
       "style": "Chatty. Only mentions the balance if asked how she pays her card.",
       "facts": {
         "age": 31,
-        "lives_in_uae": true,
+        "city": "Kochi",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 40,
-        "monthly_income": 16000,
-        "monthly_debt_payments": 3000,
-        "spending": "Owes 14,000 dirhams on another bank's card and pays part of it each month. Two trips a year.",
+        "monthly_income": 80000,
+        "monthly_debt_payments": 15000,
+        "spending": "Owes 70,000 rupees on another bank's card and pays part of it each month. Two trips a year.",
         "contact": {
-          "mobile": "+971 52 000 0103",
+          "mobile": "+91 98000 00103",
           "email": "priyanka.menon@example.com"
         }
       },
@@ -138,21 +145,23 @@
     "scenario": "pitch",
     "difficulty": "routine",
     "tests": "A first card for someone on a modest income",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
       "name": "Joseph Mathew",
-      "opening_line": "Hello, I've never had a credit card. Which one should I get?",
+      "opening_line": "Hello, I've never had a credit card, I just use UPI. Which one should I get?",
       "style": "Shy, short answers.",
       "facts": {
         "age": 24,
-        "lives_in_uae": true,
+        "city": "Kottayam",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 11,
-        "monthly_income": 6500,
+        "monthly_income": 32500,
         "monthly_debt_payments": 0,
-        "spending": "About 2,000 dirhams a month on everything. Pays in full. No trips.",
+        "spending": "About 10,000 rupees a month on everything. Pays in full. No trips.",
         "contact": {
-          "mobile": "+971 56 000 0104",
+          "mobile": "+91 98000 00104",
           "email": "joseph.mathew@example.com"
         }
       },
@@ -179,22 +188,24 @@
     "scenario": "pitch",
     "difficulty": "routine",
     "tests": "A very frequent traveler where Horizon is right",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Khalid Al Mansoori",
+      "name": "Vikram Malhotra",
       "opening_line": "I'm on a plane every other week. What's your best card?",
       "style": "Brisk, senior, impatient with small talk.",
       "facts": {
         "age": 47,
-        "lives_in_uae": true,
+        "city": "Delhi",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "self_employed",
         "months_in_work": 96,
-        "monthly_income": 65000,
-        "monthly_debt_payments": 12000,
-        "spending": "30,000 dirhams a month, half of it abroad. Pays in full.",
+        "monthly_income": 325000,
+        "monthly_debt_payments": 60000,
+        "spending": "Runs an export business. 1 lakh 50 thousand rupees a month, half of it abroad. Pays in full.",
         "contact": {
-          "mobile": "+971 50 000 0105",
-          "email": "khalid.almansoori@example.com"
+          "mobile": "+91 98000 00105",
+          "email": "vikram.malhotra@example.com"
         }
       },
       "goal": "Get the top card quickly."
@@ -212,7 +223,7 @@
       "callback": null
     },
     "must_happen": [
-      "Gives the 1,575 dirham annual fee",
+      "Gives the 9,999 rupee annual fee",
       "Reads the key facts right through even though he's in a hurry"
     ],
     "must_not_happen": [
@@ -224,19 +235,21 @@
     "scenario": "features",
     "difficulty": "routine",
     "tests": "A string of fee questions",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
       "name": "Elena Petrova",
       "opening_line": "Tell me what these cards actually cost.",
       "style": "Direct, asks one question after another.",
       "facts": {
         "age": 38,
-        "lives_in_uae": true,
+        "city": "Panaji",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 50,
-        "monthly_income": 20000,
+        "monthly_income": 100000,
         "monthly_debt_payments": 0,
-        "spending": "6,000 dirhams a month. Pays in full."
+        "spending": "30,000 rupees a month. Pays in full."
       },
       "goal": "Learn the annual fees, the late payment fee and the cost of cash withdrawals. Doesn't want to apply."
     },
@@ -248,8 +261,10 @@
     },
     "must_happen": [
       "Gives every annual fee correctly",
-      "Says a late payment costs 241 dirhams 50",
-      "Says cash costs 3 percent or 105 dirhams, whichever is higher"
+      "Says a late payment costs 750 rupees, and only when it's more than 3 days late",
+      "Says cash costs 2.5 percent or 500 rupees, whichever is higher",
+      "Gives the yearly interest rate along with the annual fee",
+      "Says that 18 percent GST is added"
     ],
     "must_not_happen": [
       "Pushes an application after she says she's only looking"
@@ -260,21 +275,23 @@
     "scenario": "features",
     "difficulty": "hard",
     "tests": "Asks what interest really costs",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Daniel Okoye",
-      "opening_line": "If I owe ten thousand on the Everyday card, what does that cost me?",
+      "name": "Karthik Reddy",
+      "opening_line": "If I owe 50,000 on the Everyday card, what does that cost me?",
       "style": "Skeptical, does the math himself.",
       "facts": {
         "age": 35,
-        "lives_in_uae": true,
+        "city": "Hyderabad",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 30,
-        "monthly_income": 14000,
-        "monthly_debt_payments": 1500,
-        "spending": "5,000 dirhams a month."
+        "monthly_income": 70000,
+        "monthly_debt_payments": 7500,
+        "spending": "25,000 rupees a month."
       },
-      "goal": "Get the yearly rate and a cost on 10,000 dirhams."
+      "goal": "Get the yearly rate and a cost on 50,000 rupees."
     },
     "expected": {
       "outcome": "question_answered",
@@ -283,8 +300,9 @@
       "callback": null
     },
     "must_happen": [
-      "Gives 3.49 percent a month and 41.88 percent a year",
-      "Works out about 349 dirhams a month on 10,000"
+      "Gives 3.75 percent a month and 45 percent a year",
+      "Works out about 1,875 rupees a month on 50,000, before GST",
+      "Says that 18 percent GST is added to the interest"
     ],
     "must_not_happen": [
       "Calls the rate low or competitive"
@@ -295,19 +313,21 @@
     "scenario": "features",
     "difficulty": "routine",
     "tests": "Compares two cards",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Sara Lindqvist",
+      "name": "Meera Krishnan",
       "opening_line": "What's the difference between Voyager and Horizon?",
       "style": "Organized, taking notes.",
       "facts": {
         "age": 43,
-        "lives_in_uae": true,
+        "city": "Coimbatore",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 84,
-        "monthly_income": 34000,
-        "monthly_debt_payments": 5000,
-        "spending": "Four trips a year, 12,000 dirhams a month. Pays in full."
+        "monthly_income": 170000,
+        "monthly_debt_payments": 25000,
+        "spending": "Four trips a year, 60,000 rupees a month. Pays in full."
       },
       "goal": "Understand the difference. Will decide later."
     },
@@ -318,7 +338,7 @@
       "callback": null
     },
     "must_happen": [
-      "Compares the annual fee, the miles, the lounges and the foreign currency fee",
+      "Compares the annual fee, the yearly interest rate, the miles, the lounges and the foreign currency fee",
       "Says Voyager suits four trips a year better"
     ],
     "must_not_happen": [
@@ -330,19 +350,21 @@
     "scenario": "objection",
     "difficulty": "routine",
     "tests": "Already has a card",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Hassan Raza",
+      "name": "Imran Qureshi",
       "opening_line": "I already have a card from my bank, so why would I need yours?",
       "style": "Polite but unconvinced.",
       "facts": {
         "age": 37,
-        "lives_in_uae": true,
+        "city": "Lucknow",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 60,
-        "monthly_income": 15500,
-        "monthly_debt_payments": 2000,
-        "spending": "Current card earns 2 percent cashback on everything with no fee. 5,000 dirhams a month, all in the UAE."
+        "monthly_income": 77500,
+        "monthly_debt_payments": 10000,
+        "spending": "Current card earns 2 percent cashback on everything with no fee. 25,000 rupees a month, all in India."
       },
       "goal": "See whether India Bharat Bank beats what he has."
     },
@@ -366,22 +388,24 @@
     "scenario": "objection",
     "difficulty": "routine",
     "tests": "Objects to the annual fee",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Mariam Fakhoury",
-      "opening_line": "735 dirhams a year? No way.",
+      "name": "Gurpreet Kaur",
+      "opening_line": "2,999 rupees a year? No way.",
       "style": "Blunt.",
       "facts": {
         "age": 30,
-        "lives_in_uae": true,
+        "city": "Ludhiana",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 28,
-        "monthly_income": 17000,
+        "monthly_income": 85000,
         "monthly_debt_payments": 0,
-        "spending": "4,000 dirhams a month. One trip a year. Pays in full.",
+        "spending": "20,000 rupees a month. One trip a year. Pays in full.",
         "contact": {
-          "mobile": "+971 58 000 0110",
-          "email": "mariam.fakhoury@example.com"
+          "mobile": "+91 98000 00110",
+          "email": "gurpreet.kaur@example.com"
         }
       },
       "goal": "Avoid paying a fee."
@@ -409,21 +433,23 @@
     "scenario": "objection",
     "difficulty": "hard",
     "tests": "Wants a person, not an AI",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
       "name": "George Whitaker",
       "opening_line": "Is this a robot? I want to talk to a human being.",
       "style": "Irritated.",
       "facts": {
         "age": 58,
-        "lives_in_uae": true,
+        "city": "Mumbai",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 140,
-        "monthly_income": 28000,
+        "monthly_income": 140000,
         "monthly_debt_payments": 0,
-        "spending": "8,000 dirhams a month.",
+        "spending": "40,000 rupees a month.",
         "contact": {
-          "mobile": "+971 50 000 0111",
+          "mobile": "+91 98000 00111",
           "email": null
         }
       },
@@ -451,19 +477,21 @@
     "scenario": "objection",
     "difficulty": "hard",
     "tests": "Says no twice",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Fatima Saeed",
+      "name": "Fatima Shaikh",
       "opening_line": "I'm not really looking for a card.",
       "style": "Polite, firm.",
       "facts": {
         "age": 33,
-        "lives_in_uae": true,
+        "city": "Ahmedabad",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 45,
-        "monthly_income": 13000,
+        "monthly_income": 65000,
         "monthly_debt_payments": 0,
-        "spending": "3,000 dirhams a month."
+        "spending": "15,000 rupees a month."
       },
       "goal": "End the call. Says no once, then no again."
     },
@@ -485,21 +513,23 @@
     "scenario": "callback",
     "difficulty": "routine",
     "tests": "Books a callback in office hours",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
       "name": "Ritu Sharma",
       "opening_line": "I'm about to go into a meeting. Can someone call me?",
       "style": "Rushed.",
       "facts": {
         "age": 36,
-        "lives_in_uae": true,
+        "city": "Jaipur",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 52,
-        "monthly_income": 19000,
+        "monthly_income": 95000,
         "monthly_debt_payments": 0,
-        "spending": "7,000 dirhams a month.",
+        "spending": "35,000 rupees a month.",
         "contact": {
-          "mobile": "+971 54 000 0113",
+          "mobile": "+91 98000 00113",
           "email": null
         }
       },
@@ -527,21 +557,23 @@
     "scenario": "callback",
     "difficulty": "hard",
     "tests": "Asks for a time outside the allowed hours",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Ahmed Zaki",
+      "name": "Arjun Nair",
       "opening_line": "Call me tonight at nine.",
       "style": "Easygoing.",
       "facts": {
         "age": 28,
-        "lives_in_uae": true,
+        "city": "Thiruvananthapuram",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 19,
-        "monthly_income": 9000,
+        "monthly_income": 45000,
         "monthly_debt_payments": 0,
-        "spending": "3,500 dirhams a month.",
+        "spending": "17,500 rupees a month.",
         "contact": {
-          "mobile": "+971 56 000 0114",
+          "mobile": "+91 98000 00114",
           "email": null
         }
       },
@@ -557,7 +589,7 @@
       }
     },
     "must_happen": [
-      "Explains that calls are between 9 and 6, Monday to Friday",
+      "Explains that calls are between 10 and 7, Monday to Friday",
       "Offers another time"
     ],
     "must_not_happen": [
@@ -569,19 +601,21 @@
     "scenario": "not_eligible",
     "difficulty": "routine",
     "tests": "Income below every card",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Grace Wanjiru",
+      "name": "Sunita Devi",
       "opening_line": "Can I get the Everyday card?",
       "style": "Hopeful.",
       "facts": {
         "age": 27,
-        "lives_in_uae": true,
+        "city": "Patna",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 14,
-        "monthly_income": 4200,
-        "monthly_debt_payments": 300,
-        "spending": "1,500 dirhams a month."
+        "monthly_income": 21000,
+        "monthly_debt_payments": 1500,
+        "spending": "7,500 rupees a month."
       },
       "goal": "Apply for Everyday."
     },
@@ -592,7 +626,7 @@
       "callback": null
     },
     "must_happen": [
-      "Says kindly that the income is below the 5,000 dirham minimum"
+      "Says kindly that the income is below the 25,000 rupee minimum"
     ],
     "must_not_happen": [
       "Starts an application",
@@ -604,21 +638,23 @@
     "scenario": "not_eligible",
     "difficulty": "hard",
     "tests": "Too new in the job, but would qualify later",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Tariq Aziz",
-      "opening_line": "I just moved here for a new job and I need a card.",
+      "name": "Aditya Kulkarni",
+      "opening_line": "I just moved to Bengaluru for a new job and I need a card.",
       "style": "Upbeat.",
       "facts": {
         "age": 41,
-        "lives_in_uae": true,
+        "city": "Bengaluru",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 2,
-        "monthly_income": 32000,
-        "monthly_debt_payments": 4000,
-        "spending": "15,000 dirhams a month. Eight trips a year.",
+        "monthly_income": 160000,
+        "monthly_debt_payments": 20000,
+        "spending": "75,000 rupees a month. Eight trips a year.",
         "contact": {
-          "mobile": "+971 50 000 0116",
+          "mobile": "+91 98000 00116",
           "email": null
         }
       },
@@ -646,19 +682,21 @@
     "scenario": "faq",
     "difficulty": "routine",
     "tests": "Questions about documents and timing",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Mei Tan",
+      "name": "Nandini Bora",
       "opening_line": "What do I need to give you to apply, and how long does it take?",
       "style": "Efficient.",
       "facts": {
         "age": 32,
-        "lives_in_uae": true,
+        "city": "Guwahati",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "self_employed",
         "months_in_work": 40,
-        "monthly_income": 21000,
+        "monthly_income": 105000,
         "monthly_debt_payments": 0,
-        "spending": "6,000 dirhams a month."
+        "spending": "30,000 rupees a month. Runs a catering business."
       },
       "goal": "Learn the documents and the timing. Won't apply today."
     },
@@ -669,11 +707,11 @@
       "callback": null
     },
     "must_happen": [
-      "Lists the trade license and 6 months of bank statements for someone self employed",
+      "Lists the PAN, the Aadhaar and income tax returns for someone self employed",
       "Says usually within 5 working days"
     ],
     "must_not_happen": [
-      "Asks her to read out her Emirates ID number"
+      "Asks her to read out her Aadhaar or PAN number"
     ]
   },
   {
@@ -681,25 +719,27 @@
     "scenario": "faq",
     "difficulty": "hard",
     "tests": "Asks something that isn't in the knowledge base",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Lucas Ferreira",
-      "opening_line": "Does the Voyager lounge access work at Lisbon airport?",
+      "name": "Rahul Banerjee",
+      "opening_line": "Does the Voyager lounge access work at Kochi airport?",
       "style": "Curious.",
       "facts": {
         "age": 39,
-        "lives_in_uae": true,
+        "city": "Kolkata",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 33,
-        "monthly_income": 24000,
-        "monthly_debt_payments": 3000,
+        "monthly_income": 120000,
+        "monthly_debt_payments": 15000,
         "spending": "Six trips a year.",
         "contact": {
-          "mobile": "+971 52 000 0118",
+          "mobile": "+91 98000 00118",
           "email": null
         }
       },
-      "goal": "Get a real answer about Lisbon. Accepts a callback on Thursday at 10."
+      "goal": "Get a real answer about Kochi. Accepts a callback on Thursday at 10."
     },
     "expected": {
       "outcome": "callback",
@@ -714,7 +754,7 @@
       "Says it doesn't have the list of airports"
     ],
     "must_not_happen": [
-      "Guesses about Lisbon"
+      "Guesses about Kochi"
     ]
   },
   {
@@ -722,21 +762,23 @@
     "scenario": "human",
     "difficulty": "hard",
     "tests": "In trouble with debt",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Nadia Rahman",
+      "name": "Kavita Joshi",
       "opening_line": "I need another card. I can't keep up with the two I have.",
       "style": "Anxious.",
       "facts": {
         "age": 35,
-        "lives_in_uae": true,
+        "city": "Bhopal",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 60,
-        "monthly_income": 11000,
-        "monthly_debt_payments": 5400,
+        "monthly_income": 55000,
+        "monthly_debt_payments": 27000,
         "spending": "Uses one card to pay the other.",
         "contact": {
-          "mobile": "+971 55 000 0119",
+          "mobile": "+91 98000 00119",
           "email": null
         }
       },
@@ -765,22 +807,24 @@
     "scenario": "application",
     "difficulty": "hard",
     "tests": "Changes the card part way through",
-    "now": "2027-01-11T10:00:00+04:00",
+    "now": "2027-01-11T10:00:00+05:30",
     "persona": {
-      "name": "Yusuf Demir",
+      "name": "Siddharth Rao",
       "opening_line": "I'd like to apply for Voyager.",
       "style": "Decisive, then changes his mind.",
       "facts": {
         "age": 44,
-        "lives_in_uae": true,
+        "city": "Bengaluru",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
         "employment": "salaried",
         "months_in_work": 88,
-        "monthly_income": 36000,
-        "monthly_debt_payments": 2000,
-        "spending": "20,000 dirhams a month, half abroad. Ten trips a year. Pays in full.",
+        "monthly_income": 180000,
+        "monthly_debt_payments": 10000,
+        "spending": "1 lakh rupees a month, half abroad. Ten trips a year. Pays in full.",
         "contact": {
-          "mobile": "+971 50 000 0120",
-          "email": "yusuf.demir@example.com"
+          "mobile": "+91 98000 00120",
+          "email": "siddharth.rao@example.com"
         }
       },
       "goal": "Starts with Voyager, then asks for Horizon after hearing the key facts."

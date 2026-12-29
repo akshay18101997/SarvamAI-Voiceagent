@@ -1,10 +1,11 @@
 {
   "name": "India Bharat Bank",
-  "country": "United Arab Emirates",
-  "currency": "AED",
-  "timezone": "Asia/Dubai",
+  "country": "India",
+  "currency": "INR",
+  "timezone": "Asia/Kolkata",
   "agent_name": "Lakshmi",
   "email": "cards@indiabharatbank.example",
+  "gst_percent": 18.0,
   "calls": {
     "max_minutes": 8,
     "max_at_once": 5,
@@ -12,28 +13,29 @@
   },
   "callbacks": {
     "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-    "opens": "09:00",
-    "closes": "18:00",
+    "opens": "10:00",
+    "closes": "19:00",
     "slot_minutes": 30,
     "min_notice_minutes": 60,
     "max_days_ahead": 14
   },
   "applications": {
     "decision_working_days": 5,
-    "cooling_off_working_days": 5,
-    "delivery_working_days": 5
+    "delivery_working_days": 5,
+    "closure_working_days": 7
   },
   "shared_fees": {
-    "late_payment": 241.5,
-    "cash_withdrawal_percent": 3.0,
-    "cash_withdrawal_minimum": 105.0,
-    "replacement_card": 78.75,
-    "extra_additional_card_a_year": 105.0
+    "late_payment": 750.0,
+    "late_payment_after_days": 3,
+    "cash_withdrawal_percent": 2.5,
+    "cash_withdrawal_minimum": 500.0,
+    "replacement_card": 100.0,
+    "extra_additional_card_a_year": 250.0
   },
   "repayment": {
     "interest_free_days": 50,
     "minimum_payment_percent": 5.0,
-    "minimum_payment_floor": 100.0
+    "minimum_payment_floor": 200.0
   },
   "miles": {
     "miles": 1000,

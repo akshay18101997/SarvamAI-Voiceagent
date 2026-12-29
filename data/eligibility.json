@@ -2,7 +2,8 @@
   "version": "2026.1",
   "min_age": 21,
   "max_age": 65,
-  "must_live_in_uae": true,
+  "must_live_in_india": true,
+  "must_have_pan_and_aadhaar": true,
   "min_months_in_work": {
     "salaried": 3,
     "self_employed": 24
@@ -11,7 +12,8 @@
   "min_monthly_income": "Set per card, in cards.json",
   "reasons": {
     "age": "Our cards are for people aged 21 to 65.",
-    "residence": "Our cards are for people who live in the UAE and have an Emirates ID.",
+    "residence": "Our cards are for people who live in India.",
+    "documents": "You need both a PAN and an Aadhaar for our cards.",
     "time_in_work_salaried": "We ask for at least 3 months in your current job.",
     "time_in_work_self_employed": "We ask for at least 24 months of running your business.",
     "debt": "Your monthly loan and card payments need to be half of your income or less.",

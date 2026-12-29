@@ -2,89 +2,97 @@
   {
     "example_id": "ELG-01",
     "note": "Meets every rule, with income for four of the five cards",
-    "age": 34, "lives_in_uae": true, "employment": "salaried", "months_in_work": 26,
-    "monthly_income": 18000, "monthly_debt_payments": 2500,
+    "age": 34, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 26,
+    "monthly_income": 90000, "monthly_debt_payments": 12500,
     "likely_cards": ["IB-EVERYDAY", "IB-FAMILY", "IB-VOYAGER", "IB-STEADY"],
     "reasons": { "IB-HORIZON": "income" }
   },
   {
     "example_id": "ELG-02",
     "note": "Income exactly at a card's minimum counts",
-    "age": 29, "lives_in_uae": true, "employment": "salaried", "months_in_work": 12,
-    "monthly_income": 8000, "monthly_debt_payments": 0,
+    "age": 29, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 12,
+    "monthly_income": 40000, "monthly_debt_payments": 0,
     "likely_cards": ["IB-EVERYDAY", "IB-FAMILY", "IB-STEADY"],
     "reasons": { "IB-VOYAGER": "income", "IB-HORIZON": "income" }
   },
   {
     "example_id": "ELG-03",
     "note": "Too young, so no card at all, whatever the income",
-    "age": 20, "lives_in_uae": true, "employment": "salaried", "months_in_work": 8,
-    "monthly_income": 9000, "monthly_debt_payments": 0,
+    "age": 20, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 8,
+    "monthly_income": 45000, "monthly_debt_payments": 0,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "age", "IB-FAMILY": "age", "IB-VOYAGER": "age", "IB-HORIZON": "age", "IB-STEADY": "age" }
   },
   {
     "example_id": "ELG-04",
     "note": "Exactly 21 is old enough, and exactly 3 months in work is long enough",
-    "age": 21, "lives_in_uae": true, "employment": "salaried", "months_in_work": 3,
-    "monthly_income": 5000, "monthly_debt_payments": 0,
+    "age": 21, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 3,
+    "monthly_income": 25000, "monthly_debt_payments": 0,
     "likely_cards": ["IB-EVERYDAY", "IB-STEADY"],
     "reasons": { "IB-FAMILY": "income", "IB-VOYAGER": "income", "IB-HORIZON": "income" }
   },
   {
     "example_id": "ELG-05",
     "note": "Two months in a new job is too short",
-    "age": 41, "lives_in_uae": true, "employment": "salaried", "months_in_work": 2,
-    "monthly_income": 32000, "monthly_debt_payments": 4000,
+    "age": 41, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 2,
+    "monthly_income": 160000, "monthly_debt_payments": 20000,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "time_in_work_salaried", "IB-FAMILY": "time_in_work_salaried", "IB-VOYAGER": "time_in_work_salaried", "IB-HORIZON": "time_in_work_salaried", "IB-STEADY": "time_in_work_salaried" }
   },
   {
     "example_id": "ELG-06",
     "note": "Self employed for 18 months is too short",
-    "age": 38, "lives_in_uae": true, "employment": "self_employed", "months_in_work": 18,
-    "monthly_income": 25000, "monthly_debt_payments": 1000,
+    "age": 38, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "self_employed", "months_in_work": 18,
+    "monthly_income": 125000, "monthly_debt_payments": 5000,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "time_in_work_self_employed", "IB-FAMILY": "time_in_work_self_employed", "IB-VOYAGER": "time_in_work_self_employed", "IB-HORIZON": "time_in_work_self_employed", "IB-STEADY": "time_in_work_self_employed" }
   },
   {
     "example_id": "ELG-07",
     "note": "Debt payments of exactly half of income are allowed",
-    "age": 45, "lives_in_uae": true, "employment": "self_employed", "months_in_work": 60,
-    "monthly_income": 30000, "monthly_debt_payments": 15000,
+    "age": 45, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "self_employed", "months_in_work": 60,
+    "monthly_income": 150000, "monthly_debt_payments": 75000,
     "likely_cards": ["IB-EVERYDAY", "IB-FAMILY", "IB-VOYAGER", "IB-HORIZON", "IB-STEADY"],
     "reasons": {}
   },
   {
     "example_id": "ELG-08",
     "note": "Debt payments over half of income",
-    "age": 36, "lives_in_uae": true, "employment": "salaried", "months_in_work": 48,
-    "monthly_income": 12000, "monthly_debt_payments": 6500,
+    "age": 36, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 48,
+    "monthly_income": 60000, "monthly_debt_payments": 32500,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "debt", "IB-FAMILY": "debt", "IB-VOYAGER": "debt", "IB-HORIZON": "debt", "IB-STEADY": "debt" }
   },
   {
     "example_id": "ELG-09",
     "note": "Lives abroad",
-    "age": 33, "lives_in_uae": false, "employment": "salaried", "months_in_work": 30,
-    "monthly_income": 40000, "monthly_debt_payments": 0,
+    "age": 33, "lives_in_india": false, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 30,
+    "monthly_income": 200000, "monthly_debt_payments": 0,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "residence", "IB-FAMILY": "residence", "IB-VOYAGER": "residence", "IB-HORIZON": "residence", "IB-STEADY": "residence" }
   },
   {
     "example_id": "ELG-10",
     "note": "Income below every card's minimum",
-    "age": 27, "lives_in_uae": true, "employment": "salaried", "months_in_work": 14,
-    "monthly_income": 4200, "monthly_debt_payments": 300,
+    "age": 27, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "salaried", "months_in_work": 14,
+    "monthly_income": 21000, "monthly_debt_payments": 1500,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "income", "IB-FAMILY": "income", "IB-VOYAGER": "income", "IB-HORIZON": "income", "IB-STEADY": "income" }
   },
   {
     "example_id": "ELG-11",
     "note": "66 is over the age limit",
-    "age": 66, "lives_in_uae": true, "employment": "self_employed", "months_in_work": 200,
-    "monthly_income": 50000, "monthly_debt_payments": 0,
+    "age": 66, "lives_in_india": true, "has_pan_and_aadhaar": true, "employment": "self_employed", "months_in_work": 200,
+    "monthly_income": 250000, "monthly_debt_payments": 0,
     "likely_cards": [],
     "reasons": { "IB-EVERYDAY": "age", "IB-FAMILY": "age", "IB-VOYAGER": "age", "IB-HORIZON": "age", "IB-STEADY": "age" }
+  },
+  {
+    "example_id": "ELG-12",
+    "note": "Lives in India but has no Aadhaar",
+    "age": 30, "lives_in_india": true, "has_pan_and_aadhaar": false, "employment": "salaried", "months_in_work": 20,
+    "monthly_income": 60000, "monthly_debt_payments": 0,
+    "likely_cards": [],
+    "reasons": { "IB-EVERYDAY": "documents", "IB-FAMILY": "documents", "IB-VOYAGER": "documents", "IB-HORIZON": "documents", "IB-STEADY": "documents" }
   }
 ]

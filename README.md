@@ -1,6 +1,6 @@
 # Lakshmi, a voice agent for India Bharat Bank
 
-Lakshmi is an AI assistant that helps people choose a credit card by talking to them. India Bharat Bank is fictional, and so is everything in `data/`.
+Lakshmi is an AI assistant that helps people choose a credit card by talking to them. India Bharat Bank is a made-up bank in India, for customers in India, and everything in `data/` is invented too.
 
 This folder is a starter: the documents, the data, a small working voice pipeline and a plan. Your coding agent builds the rest from `docs/PLAN.md`.
 
