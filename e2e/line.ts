@@ -21,6 +21,8 @@ const CONSENT = { consent: true, consent_words: "yes, please go ahead" };
 
 /** Plays Lakshmi's part, and the caller's, through the API. */
 export class Line {
+  private turns = 0;
+
   constructor(
     private readonly request: APIRequestContext,
     readonly callId: string,
@@ -36,7 +38,8 @@ export class Line {
 
   async says(speaker: "lakshmi" | "caller", text: string, wait?: number) {
     const turn = { speaker, text, wait_seconds: wait ?? null };
-    await this.lakshmi("turns", turn);
+    await this.lakshmi("turns", { place: this.turns, ...turn });
+    this.turns += 1;
   }
 
   /** Everything up to the customer's yes. */

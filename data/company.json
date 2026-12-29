@@ -38,6 +38,7 @@
   },
   "repayment": {
     "interest_free_days": 50,
+    "interest_on_cash_starts": "the same day",
     "minimum_payment_percent": 5.0,
     "minimum_payment_floor": 200.0
   },

@@ -44,6 +44,13 @@ export default defineConfig(
       reactRefresh.configs.vite,
     ],
     languageOptions: { globals: globals.browser },
+    rules: {
+      // A region that scrolls has to take the focus, or a keyboard can't scroll it.
+      "jsx-a11y-x/no-noninteractive-tabindex": [
+        "error",
+        { roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+    },
   },
   {
     files: ["web/src/**/*.test.{ts,tsx}"],

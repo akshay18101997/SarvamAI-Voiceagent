@@ -53,7 +53,12 @@ export function Conversation({ onAlone, onHangUp }: Readonly<Props>) {
           End call
         </button>
       </div>
-      <div className="lines">
+      <div
+        className="lines"
+        role="region"
+        aria-label="Conversation"
+        tabIndex={0}
+      >
         <ol aria-label="What you've both said">
           {lines.map(({ text, streamInfo, participantInfo }) => {
             const hers = participantInfo.identity === agent?.identity;

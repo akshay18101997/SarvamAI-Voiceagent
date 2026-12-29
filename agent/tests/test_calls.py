@@ -11,20 +11,13 @@ from fastapi.testclient import TestClient
 from livekit.agents import AgentStateChangedEvent, ConversationItemAddedEvent
 from livekit.agents.llm import ChatMessage, MetricsReport
 
+from agent import call
 from agent.call import APOLOGY, CUT_OFF
-from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line
+from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
 from agent.tests.stub_claude import calls, loses, says
 from backend.main import app
 
 pytestmark = pytest.mark.usefixtures("backend")
-
-
-async def ended(line: Line) -> None:
-    """Wait until Lakshmi has hung up."""
-    async with asyncio.timeout(5):
-        while not line.session._closing_task:
-            await asyncio.sleep(0.01)
-        await line.session._closing_task
 
 
 async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
@@ -207,14 +200,90 @@ async def test_no_warning_comes_before_the_time_is_nearly_up():
     assert line.transcript() == [("lakshmi", line.scripts["opening"])]
 
 
-async def test_the_call_ends_when_time_runs_out():
+async def test_when_time_runs_out_she_says_that_nothing_was_saved():
     async with Line(max_minutes=0.002) as line:
         await ended(line)
     assert line.transcript() == [
         ("lakshmi", line.scripts["opening"]),
-        ("lakshmi", line.scripts["goodbye"]),
+        ("lakshmi", line.scripts["time_up_nothing_saved"]),
     ]
+    for says_so in ["haven't saved an application", "please call again"]:
+        assert says_so in line.scripts["time_up_nothing_saved"]
     assert line.record()["status"] == "ended"
+
+
+@pytest.mark.parametrize(
+    ("in_the_middle_of", "replies"),
+    [
+        ("a reply", [says("Voyager suits you.")]),
+        ("the key facts", [calls("read_key_facts", card_id="IB-STEADY")]),
+        ("the goodbye", [calls("end_call", outcome="stopped")]),
+        ("the apology for a lost reply", [loses(""), loses("")]),
+    ],
+)
+async def test_her_words_are_saved_when_the_caller_hangs_up(in_the_middle_of, replies):
+    async with Line(*replies) as line:
+        line.session.output.audio = line.speaker
+        line.session.generate_reply(user_input="Yes, please.")
+        await line.hang_up()
+    said = {
+        "a reply": "Voyager suits you.",
+        "the key facts": f"{CUT_OFF} {line.scripts['key_facts']['IB-STEADY']}",
+        "the goodbye": f"{CUT_OFF} {line.scripts['goodbye']}",
+        "the apology for a lost reply": f"{CUT_OFF} {line.scripts['reply_lost']}",
+    }
+    assert line.transcript()[1:] == [
+        ("caller", "Yes, please."),
+        ("lakshmi", said[in_the_middle_of]),
+    ]
+
+
+async def test_words_said_while_the_backend_was_away_are_saved_at_the_end(monkeypatch):
+    async with Line(says("It's free."), says("You're welcome.")) as line:
+        send = line.backend.client.post
+        tries, heard = [], []
+        line.session.on(
+            "conversation_item_added",
+            lambda event: heard.append(event.item.text_content),
+        )
+
+        async def away(path, **options):
+            tries.append(path)
+            if len(tries) < 3:
+                raise httpx.ConnectError("away")
+            return await send(path, **options)
+
+        await line.say("What does Everyday cost?")
+        assert line.call.saving
+        await line.call.saving
+        monkeypatch.setattr(line.backend.client, "post", away)
+        await line.say("Thank you.")
+        await ended(line)
+    assert heard[2] == "Thank you."
+    assert heard[-1] == APOLOGY
+    assert [text for _, text in line.transcript()[1:]] == heard
+    assert line.record()["status"] == "ended"
+
+
+async def test_words_are_saved_once_when_only_the_answer_is_lost(monkeypatch):
+    async with Line(says("Hello.")) as line:
+        send = line.backend.client.post
+        lost = []
+
+        async def lose_the_first_answer(path, **options):
+            answer = await send(path, **options)
+            if not lost:
+                lost.append(path)
+                raise httpx.ReadTimeout("lost")
+            return answer
+
+        assert line.call.saving
+        await line.call.saving
+        monkeypatch.setattr(line.backend.client, "post", lose_the_first_answer)
+        line.session.shutdown()
+        line.call.save_turn("caller", "Bye.", None)
+        line.call.ending = True
+    assert line.transcript()[1:] == [("caller", "Bye.")]
 
 
 async def test_the_goodbye_waits_for_a_reference_she_is_about_to_give(monkeypatch):
@@ -235,7 +304,9 @@ async def test_the_goodbye_waits_for_a_reference_she_is_about_to_give(monkeypatc
         await line.say("It's 98000 00102.")
         await line.say("Yes, that's fine.")
         await ended(line)
-    assert line.transcript()[-2:] == [
+    assert line.transcript()[
+        -2:
+    ] == [  # Something was saved, so it's the usual goodbye.
         ("lakshmi", "It's booked, with the reference CB-0001."),
         ("lakshmi", line.scripts["goodbye"]),
     ]
@@ -335,6 +406,7 @@ async def test_she_apologizes_and_ends_when_the_backend_stops(monkeypatch, failu
                 return httpx.Response(failure, request=httpx.Request("POST", "/"))
             raise failure
 
+        monkeypatch.setattr(call, "SECONDS_TO_SAVE", 0.1)
         heard = []
         line.session.on(
             "conversation_item_added",
@@ -427,6 +499,7 @@ async def test_she_never_says_booked_when_the_backend_stops_as_she_saves(monkeyp
     assert line.transcript() == [
         ("lakshmi", line.scripts["opening"]),
         ("caller", "Yes, that's fine."),
+        ("lakshmi", APOLOGY),
     ]
     assert len(line.claude.requests) == 1
     assert (line.record()["status"], line.record()["callback"]) == ("ended", None)
@@ -500,14 +573,16 @@ async def test_each_wait_is_saved_and_logged_without_what_was_said(caplog):
         "llm_metadata": {"model_name": "claude-haiku-5-5"},
         "started_speaking_at": 101.234,
         "llm_node_ttft": 0.567,
+        "tts_node_ttfb": 0.2,
     }
     async with Line() as line:
+        line.call.turn_ended_at = 100.41
         heard(
             line,
             ChatMessage(
                 role="user",
                 content=["My name is Sara."],
-                metrics={"stopped_speaking_at": 100.0},
+                metrics={"stopped_speaking_at": 100.0, "transcription_delay": 0.4},
             ),
             ChatMessage(role="assistant", content=["Hello, Sara."], metrics=reply),
             ChatMessage(role="assistant", content=["Anything else?"], metrics=reply),
@@ -515,8 +590,24 @@ async def test_each_wait_is_saved_and_logged_without_what_was_said(caplog):
     waits = [turn["wait_seconds"] for turn in line.record()["turns"]]
     assert waits == [None, None, 1.23, None]
     assert [each.getMessage() for each in caplog.records if each.name == "lakshmi"] == [
-        "claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57"
+        "claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57 "
+        "words=0.40 turn_end=0.01 claude=0.62 tools=0.00 voice=0.20"
     ]
+
+
+async def test_what_she_says_before_using_a_tool_is_saved_in_order():
+    async with Line(
+        calls("check_eligibility", first="Let me check that.", customer=ASHA),
+        says("You're likely to get Voyager."),
+    ) as line:
+        line.session.output.audio = line.speaker
+        await line.say("I pay 12,500 a month on loans.")
+    [first, second] = line.record()["turns"][2:]
+    assert (first["text"], second["text"]) == (
+        "Let me check that.",
+        "You're likely to get Voyager.",
+    )
+    assert line.record()["eligibility_checks"]
 
 
 async def test_the_wait_is_saved_when_livekit_splits_a_question_in_two():

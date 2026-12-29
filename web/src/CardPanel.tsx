@@ -11,8 +11,8 @@ export function CardPanel({
   return (
     <section className="panel card" aria-labelledby="card-name">
       <h2 id="card-name">{card.name}</h2>
-      <p>{card.in_short}</p>
       <Figures card={card} bank={bank} />
+      <p>{card.in_short}</p>
       <ul>
         {rewards && <li>{rewards}</li>}
         <li>{feeTerms(card)}</li>

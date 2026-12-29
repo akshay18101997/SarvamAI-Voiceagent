@@ -47,7 +47,7 @@ test("the list shows every call, newest first", async ({ page, request }) => {
   await openDesk(page);
   const cells = page.getByRole("row").nth(1).getByRole("cell");
   await expect(cells).toHaveText([
-    "Jan 11, 10:00 AM",
+    "11 Jan, 10:00 AM",
     "Application received",
     "India Bharat Voyager",
     "APP-0001",
@@ -61,7 +61,7 @@ test("the list shows every call, newest first", async ({ page, request }) => {
   await expect(page.getByRole("row").nth(1)).toContainText("Waiting");
   await page.getByRole("row").nth(2).getByText("Open file").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Monday, January 11, 2027 at 10:00 AM India time",
+    "Monday, 11 January 2027, 10:00 AM",
   );
   await expect(
     page.getByRole("region", { name: "Application received" }),

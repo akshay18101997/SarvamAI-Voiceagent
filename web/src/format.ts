@@ -1,19 +1,14 @@
-const time = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", ...options });
+const inIndia = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Kolkata", ...options });
 
-const SHORT = time({
-  month: "short",
+const WEEKDAY = inIndia("en-GB", { weekday: "long" });
+const DAY = inIndia("en-GB", {
   day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-const DAY = time({
-  weekday: "long",
   month: "long",
-  day: "numeric",
   year: "numeric",
 });
-const CLOCK = time({ hour: "numeric", minute: "2-digit" });
+const SHORT_DAY = inIndia("en-GB", { day: "numeric", month: "short" });
+const CLOCK = inIndia("en-US", { hour: "numeric", minute: "2-digit" });
 
 export function rupees(amount: number) {
   return new Intl.NumberFormat("en-IN", {
@@ -36,8 +31,21 @@ export function plural(amount: number, word: string) {
   return `${count(amount)} ${word}${amount === 1 ? "" : "s"}`;
 }
 
+/** Turn the amounts in a sentence written for the voice into figures. */
+export function inFigures(spoken: string) {
+  return spoken
+    .replace(
+      /\b(\d{1,2}) lakh(?: (\d{1,2}) thousand)?/g,
+      (_, lakh: string, thousand = "0") =>
+        count(Number(lakh) * 100_000 + Number(thousand) * 1000),
+    )
+    .replace(/\b([\d,]{1,12}) rupees/g, (_, amount: string) =>
+      rupees(Number(amount.replaceAll(",", ""))),
+    );
+}
+
 export function shortTime(at: string) {
-  return SHORT.format(new Date(at));
+  return `${SHORT_DAY.format(new Date(at))}, ${clock(at)}`;
 }
 
 export function clock(at: string) {
@@ -45,7 +53,8 @@ export function clock(at: string) {
 }
 
 export function fullTime(at: string) {
-  return `${DAY.format(new Date(at))} at ${clock(at)} India time`;
+  const day = new Date(at);
+  return `${WEEKDAY.format(day)}, ${DAY.format(day)}, ${clock(at)}`;
 }
 
 export function length(from: string, to: string) {

@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { ASHA, pickUp, ring, startCall, test } from "./line";
+import { show, standIn, TALK } from "./livekit";
 
 const alert = '[role="alert"]';
 
@@ -82,7 +83,7 @@ test("after a call, the page says what happens next", async ({ page }) => {
   ).toBeFocused();
   await expect(
     page.getByRole("region", { name: "Callback booked" }),
-  ).toContainText("Tuesday, January 12, 2027 at 11:00 AM India time");
+  ).toContainText("Tuesday, 12 January 2027, 11:00 AM, India time");
   await expect(page.locator(alert)).toBeHidden();
   await line.end();
   await page.getByRole("button", { name: "Start another call" }).click();
@@ -118,6 +119,40 @@ test("the page keeps its shape from the start of a call to the end", async ({
   await looksTheSame();
   await expect(page.getByText("Tell Lakshmi")).toBeHidden();
   await expect(page.getByText("₹2,999")).toHaveCount(1);
+});
+
+test("on a phone, the conversation and a card's costs fit on one screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await pickUp(page);
+  await standIn(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  const card = page.getByRole("region", { name: "India Bharat Family" });
+  const inView = async () => {
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    for (const shown of [
+      page.getByRole("status"),
+      page.getByRole("button", { name: "End call" }),
+      page.locator(".lines li").last(),
+      card.getByRole("heading"),
+      card.getByText("Annual fee", { exact: true }),
+      card.getByText("₹999", { exact: true }),
+      card.getByText("Yearly interest"),
+      card.getByText("45%"),
+    ])
+      await expect(shown).toBeInViewport({ ratio: 1 });
+  };
+  await line.lakshmi("card", { card_id: "IB-FAMILY" });
+  await expect(card).toBeVisible();
+  await inView();
+
+  await line.upToYes("IB-FAMILY");
+  await show(page, "listening", [...TALK, ["You", "Yes, please go ahead."]]);
+  await expect(page.getByText("asha.menon@example.com")).toBeInViewport();
+  await expect(page.getByText("Yes, please go ahead.")).toBeVisible();
+  await inView();
 });
 
 test("the latest line stays in view", async ({ page }) => {
@@ -201,21 +236,5 @@ test("the visitor is told when a call doesn't connect", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start call" }).click();
   await expect(page.locator(alert)).toContainText("didn't connect");
-  await expect(page.getByRole("button", { name: "Start call" })).toBeVisible();
-});
-
-test("a call can be made with only a keyboard", async ({ page }) => {
-  await pickUp(page);
-  await page.goto("/");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Start call" })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("heading", { name: "Your call with Lakshmi" }),
-  ).toBeFocused();
-  await expect(page.getByRole("status")).toHaveText("Connecting");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "End call" })).toBeFocused();
-  await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Start call" })).toBeVisible();
 });

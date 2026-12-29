@@ -26,6 +26,7 @@ export function CallRecordPage({ callId, passcode }: Readonly<Props>) {
     <>
       <section className="panel">
         <Title>{fullTime(call.created_at)}</Title>
+        <p className="note">Times are India time.</p>
         <Pairs
           pairs={[
             ["How it ended", howItEnded(call)],
@@ -43,7 +44,13 @@ export function CallRecordPage({ callId, passcode }: Readonly<Props>) {
       <Checks call={call} />
       <section className="panel" aria-labelledby="said-title">
         <h2 id="said-title">Conversation</h2>
-        {call.turns.length === 0 && <p>Nothing was said.</p>}
+        {call.turns.length === 0 && (
+          <p>
+            {call.status === "ended"
+              ? "The call ended before Lakshmi or the customer said anything, so there are no words to show."
+              : "Nothing has been said yet."}
+          </p>
+        )}
         <ol className="said">
           {call.turns.map((turn, place) => (
             <li
@@ -109,7 +116,7 @@ function Booked({ callback }: Readonly<{ callback: Callback }>) {
       <Pairs
         pairs={[
           ["Reference", <Mono text={callback.reference} />],
-          ["Call them on", fullTime(callback.starts_at)],
+          ["Booked for", fullTime(callback.starts_at)],
           ["Name", callback.full_name],
           ["Mobile", <Mono text={callback.mobile} />],
           ["About", callback.topic],

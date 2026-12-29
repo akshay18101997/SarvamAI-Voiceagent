@@ -88,7 +88,7 @@ await self.backend.post("key-facts", card_id=card_id)
 return f"You have just read this aloud: {script}"
 ```
 
-LiveKit doesn't report text spoken this way, so `agent/call.py` saves it as a turn itself. The goodbye is spoken the same way, from inside `end_call`.
+LiveKit doesn't report text spoken this way, so `agent/call.py` saves it as a turn itself, with "[This was cut short before the end.]" in front when it was. The goodbye is spoken the same way, from inside `end_call`.
 
 This was tried against `livekit-agents` 1.9.7 while planning. The tool waits for the last word, notices an interruption, and the next request ends on the caller's side.
 
@@ -131,13 +131,16 @@ waiting --Lakshmi joins--> in_progress --the call ends--> ended
 
 A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi gives the outcome when she ends the call. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
 
-Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call.
+Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call. What the backend misses is kept in order and sent again for up to 45 seconds after the call, so a connection that drops at the end loses nothing. Each turn has its place in the call, so one whose answer got lost isn't saved twice.
+
+A caller can also leave before Lakshmi joins, or lose their connection. LiveKit ends a call only when the caller's page says goodbye. So Lakshmi checks for herself, and once nobody has been there for 15 seconds she ends the call and frees the line. If nothing was said, the team's page says so.
 
 `agent/call.py` looks after the call while Claude does the talking:
 
 - **Turns.** Each thing said is saved in order, with how long the customer waited to hear a reply. Anything said is saved before a tool runs, so the backend can check the customer's words.
 - **Silence.** After 15 seconds she asks once whether the customer is there. After 15 more she says the goodbye and ends the call. If the customer speaks, she can ask again later.
-- **Time.** After 7 minutes she says `time_nearly_up` once, when the customer has next spoken and before she replies. Straight after her own question, their answer would cut it off. At 8 minutes she finishes what she's saying, says the goodbye, which can't be interrupted, and ends the call. These limits are in `data/company.json` with the others.
+- **Time.** After 7 minutes she says `time_nearly_up` once, when the customer has next spoken and before she replies. Straight after her own question, their answer would cut it off. At 8 minutes she finishes what she's saying, says the goodbye, which can't be interrupted, and ends the call. If nothing was saved on the call, she says `time_up_nothing_saved` instead, which tells the customer so and invites them to call again. These limits are in `data/company.json` with the others.
+- **Tools.** A tool needs a second reply from Claude, so the customer waits longer. Her instructions don't ask her to say something first. We tried it on December 30, 2026, and in 14 of 91 tries Haiku then only said it was showing a card, or read the tool's name aloud, without using the tool. With the instructions as they are, that was 1 in 91.
 - **A reply from Claude that's lost.** If nothing arrives for 5 seconds before her first word, the request is sent once more. If that's lost too, or the connection drops in the middle of a reply, she says `reply_lost` and asks the customer to say it again. After three lost in a row she says the sentence for a backend that stops answering, and ends the call.
 - **A backend that stops answering.** She apologizes, says she can't save anything more, and ends the call. That sentence is in the code and not in `data/scripts.json`, because the scripts come from the backend.
 
@@ -154,7 +157,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card and the details on screen, the application or callback, and the bank's settings |
 | `GET /api/knowledge` | `get_knowledge` | Lakshmi | The instructions, cards, FAQ, objections, settings and scripts, and the time in India |
 | `POST /api/calls/{call_id}/start` | `start_call` | Lakshmi | Mark the call in progress |
-| `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: who, the text, and how long the customer waited |
+| `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: its place in the call, who, the text, and how long the customer waited |
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
 | `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
@@ -267,6 +270,11 @@ This phase writes the full `backend/instructions.md`, builds the tools in `agent
 - [x] When the backend stops answering, at the start or during the call, Lakshmi apologizes, never says anything was saved, and ends the call
 - [x] When a reply from Claude is lost, before its first word or in the middle, she apologizes and asks the customer to say it again. What a tool has saved isn't saved twice. After three lost in a row the call ends
 - [x] Every turn is saved with its reply time, and every call ends with an outcome, also when the caller hangs up
+- [x] Everything said is saved when the caller hangs up while she's speaking, and when the backend is away as the call ends. Nothing is saved twice
+- [x] When the caller leaves before Lakshmi joins, or their connection drops, the call ends once nobody has been there for 15 seconds
+- [x] The Claude key stays out of the log. The HTTP/2 library would write it there otherwise
+- [x] When 8 minutes are up and nothing was saved, the goodbye says so and invites the customer to call again
+- [x] The log splits each wait into speech to text, judging that the customer has finished, Claude, tools and the voice
 - [x] No figure is typed into `backend/instructions.md`
 - [x] The first words of every call are the approved opening, with no request to Claude
 - [x] The cached part of the system prompt is identical for two calls started at different times
@@ -297,7 +305,13 @@ The caller's page has the state and the conversation, with the card beside it, o
 - [x] Playwright: the instructions page has no input or editable element
 - [x] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
 - [x] Browser check with a Playwright script and screenshots, because the MCP server isn't connected, in light and dark mode, at 390 and 1280 pixels wide: it matches `docs/BRAND.md`, and nothing scrolls sideways
-- [x] The caller's page works with a keyboard alone, and the state is marked so that screen readers announce it. Nobody has tried a real screen reader yet
+- [ ] The page works with a keyboard alone, and the state is announced to screen readers
+- [x] Playwright: every page works with only a keyboard, including the team's pages, and an automated accessibility check (axe) finds no problems on any of them, in light and dark, at both widths
+- [ ] **(person)** Make a call and open it on the team's pages with a real screen reader, such as Narrator on Windows or VoiceOver on a Mac or an iPhone. The page should say each change of state. Then tick this and the first of these three
+- [x] Playwright: at 390 by 844, the conversation's latest line and the card's name, annual fee and yearly interest rate are all in view without scrolling, also once the customer's details are shown
+- [x] The Key Fact Statement says when interest on cash starts and its yearly rate, when miles expire, the welcome offer and how to complain, all from `data/`
+- [x] Wherever a page says that someone will call or send a link, it adds that nobody will, because this is a demo
+- [x] Dates read "Tuesday, 12 January 2027, 11:00 AM"
 - [x] **(person)** Make a call that ends in an application, open it on the team's pages, and read the message for a blocked microphone
 - [x] `npm run check:ts` and `npm run e2e` pass
 
@@ -322,10 +336,11 @@ Lakshmi goes to LiveKit Cloud, and the backend and web app go to Render as one s
 - [ ] `docs/DEPLOY.md` gives the steps in order, with every setting and where each key goes
 - [ ] **(person)** Before anything goes online, confirm that no real bank uses the name India Bharat Bank. The closest found on December 29, 2026 is Bharat Co-operative Bank in Mumbai, a real bank known as Bharat Bank
 - [ ] **(person)** Set a monthly spend limit in the Claude Console, and check what LiveKit does when its free credit runs out
-- [ ] **(person)** Push to GitHub, create the Render service, and run `lk agent create`
+- [ ] **(person)** Push to GitHub, create the Render service in the region closest to Mumbai, and run `lk agent create --region ap-south`, which is Mumbai. An agent's region can't be changed later
+- [ ] **(person)** Decide whether to pay for a LiveKit plan. On the free one Lakshmi goes to sleep between calls, and LiveKit says that waking her adds 10 to 20 seconds before she joins
 - [ ] `GET /api/health` on the public address returns ok, and Lakshmi's operations return 401 without the key
 - [ ] **(person)** Complete a call on the public address from a phone on mobile data, and another from a laptop
-- [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait. If the median is still over two seconds, stop and ask how to carry on
+- [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait, split into the parts the log gives. If the median is still over two seconds, stop and ask how to carry on
 - [ ] Five calls at once all work, and a sixth is told the line is busy
 - [ ] The limit per visitor works behind Render. Render passes calls on, so the backend may see Render's address for everyone, and then all visitors would share 20 calls an hour. Two people on different networks must count separately, and a visitor who sends a false `X-Forwarded-For` header mustn't get a fresh count
 - [ ] The server's log doesn't keep visitors' internet addresses. Uvicorn writes them unless it runs with `--no-access-log`

@@ -1,5 +1,18 @@
+import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { DEMO, openDesk, pickUp, ring, startCall, test } from "./line";
+import { show, standIn, TALK } from "./livekit";
+
+/** A call in full swing, with a card on the screen. */
+async function talk(page: Page) {
+  await pickUp(page);
+  await standIn(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  await line.lakshmi("card", { card_id: "IB-VOYAGER" });
+  await expect(page.getByText("₹2,999")).toBeVisible();
+  return line;
+}
 
 const PAGES: Record<string, (page: Page) => Promise<void>> = {
   "1-start": async (page) => {
@@ -11,18 +24,34 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await startCall(page);
     await expect(page.getByText("When Lakshmi recommends")).toBeVisible();
   },
-  "4-call-saved": async (page) => {
-    await pickUp(page);
-    await page.goto("/");
-    await (await startCall(page)).apply("IB-VOYAGER");
-    await expect(page.getByText("APP-0001").first()).toBeVisible();
+  "3-call-listening": async (page) => {
+    await talk(page);
+    await expect(page.getByRole("status")).toHaveText("Listening");
   },
-  "3-call-details": async (page) => {
-    await pickUp(page);
-    await page.goto("/");
-    const line = await startCall(page);
-    await line.upToYes("IB-VOYAGER");
-    await expect(page.getByText("asha.menon@example.com")).toBeVisible();
+  "3-call-thinking": async (page) => {
+    await talk(page);
+    await show(page, "thinking", [
+      ...TALK,
+      ["You", "What does it cost if I don't pay in full?"],
+    ]);
+    await expect(page.getByRole("status")).toHaveText("Thinking");
+  },
+  "3-call-speaking": async (page) => {
+    await (await talk(page)).upToYes("IB-VOYAGER");
+    await show(page, "speaking", [
+      ...TALK,
+      ["You", "It's Asha Menon, 98000 00101."],
+      [
+        "Lakshmi",
+        "I have Asha Menon, on 98000 00101, and asha.menon@example.com. Is that right?",
+      ],
+    ]);
+    await expect(page.getByText("asha.menon@example.com")).toHaveCount(2);
+    await expect(page.getByRole("status")).toHaveText("Lakshmi is speaking");
+  },
+  "4-call-saved": async (page) => {
+    await (await talk(page)).apply("IB-VOYAGER");
+    await expect(page.getByText("APP-0001").first()).toBeVisible();
   },
   "5-ended": async (page) => {
     await pickUp(page);
@@ -66,7 +95,7 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
 };
 
 for (const [name, open] of Object.entries(PAGES))
-  test(`${name} fits a phone and a computer, and says it's a demo`, async ({
+  test(`${name} fits a phone and a computer, says it's a demo and is accessible`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -83,6 +112,8 @@ for (const [name, open] of Object.entries(PAGES))
       expect(across).toBeLessThanOrEqual(width);
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations).toEqual([]);
         await page.screenshot({
           path: `e2e/screenshots/${name}-${String(width)}-${colorScheme}.png`,
           fullPage: true,

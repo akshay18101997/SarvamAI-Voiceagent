@@ -1,6 +1,7 @@
 import type { CallView, Details } from "./api";
 import { fullTime, plural } from "./format";
 import { Mono, type Pair, Pairs } from "./Pairs";
+import { NOBODY } from "./terms";
 
 function DetailPairs({ details }: Readonly<{ details: Details }>) {
   const { full_name, mobile, email } = details;
@@ -40,7 +41,7 @@ export function SavedPanels({ view }: Readonly<{ view: CallView }>) {
           <DetailPairs details={application} />
           <h3>What happens next</h3>
           <ol className="steps">
-            <li>Our team sends you a secure link.</li>
+            <li>Our team sends you a secure link. {NOBODY}</li>
             <li>
               Read the Key Fact Statement, then add your PAN, your Aadhaar and
               your proof of income there. Never give them on a call.
@@ -59,7 +60,8 @@ export function SavedPanels({ view }: Readonly<{ view: CallView }>) {
           <h3>What happens next</h3>
           <p>
             A person from our cards team will call {callback.full_name} on{" "}
-            <Mono text={callback.mobile} /> on {fullTime(callback.starts_at)}.
+            <Mono text={callback.mobile} /> on {fullTime(callback.starts_at)},
+            India time. {NOBODY}
           </p>
         </section>
       )}

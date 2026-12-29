@@ -1,15 +1,22 @@
 """Put Lakshmi on a call where Claude is scripted and the caller types."""
 
+import asyncio
 import os
 from typing import Any
 
 from fastapi.testclient import TestClient
-from livekit.agents import AgentSession, APIConnectOptions, SessionConnectOptions
+from livekit.agents import (
+    AgentSession,
+    APIConnectOptions,
+    CloseReason,
+    SessionConnectOptions,
+)
 
 from agent import main
 from agent.api import Backend
 from agent.call import LiveCall
 from agent.main import Lakshmi
+from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
 from backend.main import app
 
@@ -70,6 +77,7 @@ class Line:
         self.scripts = known["scripts"]
         self.session = AgentSession(
             llm=self.claude,
+            tts=Voice(),
             user_away_timeout=self.limits.get("silence_seconds"),
             conn_options=SessionConnectOptions(
                 llm_conn_options=APIConnectOptions(max_retry=1)
@@ -79,6 +87,7 @@ class Line:
         await self.session.start(Lakshmi(self.call))
         await self.session.say(self.scripts["opening"])
         self.call.start_clock()
+        self.speaker = Speaker()
         return self
 
     async def __aexit__(self, *_: object) -> None:
@@ -88,6 +97,13 @@ class Line:
     async def say(self, text: str) -> None:
         """Say something to Lakshmi, and wait until she has answered."""
         await self.session.run(user_input=text)
+
+    async def hang_up(self) -> None:
+        """Leave while Lakshmi is in the middle of saying something."""
+        async with asyncio.timeout(5):
+            await self.speaker.playing.wait()
+        self.session._close_soon(reason=CloseReason.PARTICIPANT_DISCONNECTED)
+        await ended(self)
 
     def tool_result(self) -> str:
         """Return what the last tool told Claude."""
@@ -104,3 +120,11 @@ class Line:
     def transcript(self) -> list[tuple[str, str]]:
         """Return who said what, as it was saved."""
         return [(turn["speaker"], turn["text"]) for turn in self.record()["turns"]]
+
+
+async def ended(line: Line) -> None:
+    """Wait until the call is over."""
+    async with asyncio.timeout(5):
+        while not line.session._closing_task:
+            await asyncio.sleep(0.01)
+        await line.session._closing_task

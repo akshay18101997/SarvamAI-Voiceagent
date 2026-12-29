@@ -1,19 +1,23 @@
 """Check how Lakshmi is set up."""
 
+import asyncio
 import logging
 import os
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
+import hpack
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
+from livekit import rtc
 from livekit.agents import AgentSession, inference
-from livekit.agents.types import NOT_GIVEN
 from livekit.plugins import anthropic
 
 from agent import main
 from agent.call import APOLOGY
+from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
 from backend.main import AGENT_NAME, app
 
@@ -66,12 +70,62 @@ async def test_a_lost_connection_to_claude_is_noticed_within_seconds():
     assert (connection.timeout, connection.max_retry) == (5, 1)
 
 
+async def test_a_stuck_connection_to_claude_is_given_up_on_and_tried_again(monkeypatch):
+    monkeypatch.setattr(main, "SECONDS_TO_CONNECT", 0.05)
+    connections = []
+
+    async def never_answer(reader, writer):
+        connections.append(writer)
+        await reader.read()
+        await asyncio.sleep(5)
+
+    server = await asyncio.start_server(never_answer, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    async with httpx2.AsyncClient(transport=main.ClaudeTransport()) as client:
+        with pytest.raises(httpx2.ConnectTimeout):
+            await client.get(f"https://127.0.0.1:{port}", timeout=5)
+    server.close()
+    assert len(connections) == 1 + main.CONNECTION_RETRIES
+
+
+async def test_connecting_counts_toward_the_time_limit(monkeypatch):
+    async def stuck(self, request):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", stuck)
+    async with httpx2.AsyncClient(transport=main.ClaudeTransport()) as client:
+        with pytest.raises(httpx2.ReadTimeout):
+            await client.get("https://claude.example", timeout=0.05)
+
+
+async def test_lakshmi_talks_to_claude_over_one_connection():
+    llm = main.voice_session(15).llm
+    assert isinstance(llm, anthropic.LLM)
+    transport = llm._client._client._transport
+    assert isinstance(transport, main.ClaudeTransport)
+    assert transport._pool._http2
+
+
+def test_the_claude_key_stays_out_of_the_log(caplog):
+    with caplog.at_level(logging.DEBUG):
+        hpack.Encoder().encode([("x-api-key", "a-made-up-key")])
+    assert caplog.text == ""
+
+
 def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
     said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
     logging.getLogger("livekit.agents").warning("skipping user input", extra=said)
     [record] = caplog.records
     assert vars(record)["language"] == "en"
     assert "Sara" not in str(vars(record))
+
+
+class NobodyListening(Speaker):
+    """LiveKit's speaker while there's nobody in the room: it waits for somebody."""
+
+    async def capture_frame(self, frame: rtc.AudioFrame) -> None:
+        """Wait to play a piece of sound."""
+        await asyncio.Event().wait()
 
 
 class Job:
@@ -81,13 +135,14 @@ class Job:
         self.api = TestClient(app)
         self.call_id = self.api.post("/api/calls").json()["call_id"]
         self.claude = StubClaude()
-        self.session = AgentSession(llm=self.claude)
+        self.session = AgentSession(llm=self.claude, tts=Voice())
         self.heard: list[str] = []
         self.session.on(
             "conversation_item_added",
             lambda event: self.heard.append(event.item.text_content),
         )
-        self.ctx = Mock(room=NOT_GIVEN, delete_room=AsyncMock())
+        self.ctx = Mock(delete_room=AsyncMock())
+        self.ctx.room.remote_participants = {"caller": Mock()}
         self.ctx.job.room.name = self.call_id
         self.ctx.is_fake_job.return_value = in_terminal
         self.silence: list[float | None] = []
@@ -97,6 +152,22 @@ class Job:
             return self.session
 
         monkeypatch.setattr(main, "voice_session", voice_session)
+        start = self.session.start
+        monkeypatch.setattr(
+            self.session,
+            "start",
+            lambda agent, room, record: start(agent, record=record),
+        )
+
+    async def hung_up(self) -> dict:
+        """Wait for Lakshmi to hang up, and return the call as the team sees it."""
+        async with asyncio.timeout(5):
+            while not self.ctx.shutdown.called:
+                await asyncio.sleep(0.01)
+        [hang_up] = self.ctx.add_shutdown_callback.call_args.args
+        await hang_up()
+        [call] = self.calls()
+        return call
 
     def calls(self) -> list[dict]:
         """Return the calls the team sees, newest first."""
@@ -122,6 +193,31 @@ async def test_she_answers_a_call_and_records_how_it_ends(monkeypatch):
     job.ctx.delete_room.assert_awaited_once()
     [call] = job.calls()
     assert (call["status"], call["outcome"]) == ("ended", "no_outcome")
+
+
+@pytest.mark.usefixtures("backend")
+async def test_a_call_ends_at_once_when_the_caller_left_before_she_joined(monkeypatch):
+    monkeypatch.setattr(main, "SECONDS_ALONE", 0.05)
+    job = Job(monkeypatch)
+    job.session.output.audio = NobodyListening()
+    job.ctx.room.remote_participants = {}
+    await main.answer(job.ctx)
+    call = await job.hung_up()
+    assert job.heard == []
+    assert (call["status"], call["outcome"]) == ("ended", "no_outcome")
+
+
+@pytest.mark.usefixtures("backend")
+async def test_a_call_ends_when_the_callers_connection_drops(monkeypatch):
+    monkeypatch.setattr(main, "SECONDS_ALONE", 0.8)
+    job = Job(monkeypatch)
+    await main.answer(job.ctx)
+    await asyncio.sleep(1.5)
+    assert not job.ctx.shutdown.called  # They're still here.
+    job.ctx.room.remote_participants = {}
+    call = await job.hung_up()
+    assert (call["status"], call["outcome"]) == ("ended", "no_outcome")
+    assert len(job.heard) == 1
 
 
 @pytest.mark.usefixtures("backend")

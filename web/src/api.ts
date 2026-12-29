@@ -22,6 +22,7 @@ export interface Card {
   annual_fee_waived_at_yearly_spend: number | null;
   monthly_interest_percent: number;
   yearly_interest_percent: number;
+  yearly_interest_on_cash_percent: number;
   interest_per_1000_a_month: number;
   foreign_currency_fee_percent: number;
   rewards: {
@@ -29,6 +30,7 @@ export interface Card {
     min_monthly_spend: number;
     monthly_cap: number | null;
   };
+  welcome_offer: string | null;
   benefits: string[];
   balance_transfer: {
     interest_free_months: number;
@@ -52,10 +54,11 @@ export interface Bank {
   };
   repayment: {
     interest_free_days: number;
+    interest_on_cash_starts: string;
     minimum_payment_percent: number;
     minimum_payment_floor: number;
   };
-  miles: { miles: number; worth: number };
+  miles: { miles: number; worth: number; expire_after_years: number };
 }
 
 export interface Details {

@@ -217,11 +217,34 @@ it("shows the reference and the Key Fact Statement", async () => {
   expect(received).toContain("within 5 working days");
   expect(received).not.toMatch(/approved/i);
   expect((await region("Callback booked")).textContent).toContain(
-    "Tuesday, January 12, 2027 at 11:00 AM India time",
+    "Tuesday, 12 January 2027, 11:00 AM, India time. This is a demo, so nobody will contact you.",
   );
   const facts = (await region(/Key Fact Statement/)).textContent;
   for (const fact of ["₹9,999", "35.88%", "₹750", "₹29.90", "7 working days"])
     expect(facts).toContain(fact);
+  for (const fact of [
+    "Interest starts the same day, at 35.88% a year.",
+    "They expire 3 years after you earn them.",
+    "2,00,000 miles after spending ₹1,25,000 in the first 90 days.",
+    "Write to cards@indiabharatbank.example",
+  ])
+    expect(facts).toContain(fact);
+});
+
+it("says that nobody will be in touch wherever it mentions a call or a link", async () => {
+  const nobody = "This is a demo, so nobody will contact you.";
+  render(<App />);
+  expect(
+    screen.getByText(/booking a call from a person/).textContent,
+  ).toContain(nobody);
+  cleanup();
+  await startCall({ ...saved, callback });
+  for (const name of [
+    "Application received",
+    "Callback booked",
+    /Key Fact Statement/,
+  ])
+    expect((await region(name)).textContent).toContain(nobody);
 });
 
 it("keeps the reference after a call, and can start another", async () => {

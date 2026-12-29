@@ -54,8 +54,12 @@ Quote = Annotated[str, AfterValidator(rules.mask)]
 
 
 class Turn(BaseModel):
-    """One thing said, and how long the customer waited to hear it."""
+    """One thing said, and how long the customer waited to hear it.
 
+    Its place is how many things were said before it.
+    """
+
+    place: int
     speaker: Literal["caller", "lakshmi"]
     text: FreeText
     wait_seconds: float | None
@@ -424,6 +428,8 @@ def add_turn(call_id: str, turn: Turn) -> None:
             "ORDER BY turn_id",
             [call_id],
         ).fetchall()
+        if turn.place < len(earlier):
+            return  # It's here already, and Lakshmi never got the answer.
         *hidden, text = rules.mask_split(
             [(each["speaker"], each["text"]) for each in earlier]
             + [(turn.speaker, turn.text)]

@@ -1,12 +1,15 @@
 import type { Bank, Card } from "./api";
 import { percent, plural, rupees } from "./format";
 
+/** Goes wherever a page says that someone will call or send something. */
+export const NOBODY = "This is a demo, so nobody will contact you.";
+
 export function rewardTerms(card: Card, bank: Bank) {
   const { rates, min_monthly_spend, monthly_cap } = card.rewards;
   const terms = [];
   if (rates.some((rate) => "miles_per_rupee" in rate))
     terms.push(
-      `${plural(bank.miles.miles, "mile")} take ${rupees(bank.miles.worth)} off travel booked with us.`,
+      `${plural(bank.miles.miles, "mile")} take ${rupees(bank.miles.worth)} off travel booked with us. They expire ${plural(bank.miles.expire_after_years, "year")} after you earn them.`,
     );
   if (min_monthly_spend)
     terms.push(

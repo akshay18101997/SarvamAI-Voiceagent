@@ -226,7 +226,7 @@ def test_starting_twice_keeps_the_first_time(monkeypatch):
 
 
 SAVES = {
-    "turns": {"speaker": "caller", "text": "Hello", "wait_seconds": None},
+    "turns": {"place": 3, "speaker": "caller", "text": "Hello", "wait_seconds": None},
     "card": {"card_id": "IB-STEADY"},
     "details": {"full_name": "Asha Menon", "mobile": "9800000101", "email": None},
     "eligibility": ASHA,

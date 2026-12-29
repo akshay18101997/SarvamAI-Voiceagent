@@ -3,9 +3,12 @@
 import asyncio
 import logging
 import os
+import time
 from typing import cast
 
 import httpx
+import httpx2
+from anthropic import AsyncClient
 from dotenv import load_dotenv
 from livekit.agents import (
     Agent,
@@ -22,7 +25,7 @@ from livekit.plugins.anthropic.models import Effort
 
 from agent import prompt
 from agent.api import Backend, Refused
-from agent.call import APOLOGY, LiveCall
+from agent.call import APOLOGY, SECONDS_TO_SAVE, LiveCall
 from agent.speech import spell_out
 from agent.tools import Tools
 
@@ -44,6 +47,12 @@ TTS_SPEED = 1.1
 # LiveKit waits 10 seconds and tries 4 times, which can leave a caller in silence for
 # 40. In live calls, every reply that came at the first try started within 5.
 CLAUDE_CONNECTION = APIConnectOptions(timeout=5, max_retry=1)
+# A new connection normally takes a fraction of a second, so one that's stuck is worth
+# giving up on.
+SECONDS_TO_CONNECT = 1
+CONNECTION_RETRIES = 3
+# How long to wait for a caller who isn't here yet, or whose connection has dropped.
+SECONDS_ALONE = 15
 
 
 class Lakshmi(Agent):
@@ -65,13 +74,43 @@ class Lakshmi(Agent):
         self, turn_ctx: ChatContext, new_message: ChatMessage
     ) -> None:
         """Do what comes between the customer's words and her reply."""
-        await self.call.warn_if_time_is_nearly_up()
+        await self.call.on_turn_ended()
+
+
+class ClaudeTransport(httpx2.AsyncHTTPTransport):
+    """One connection to Claude for the whole call.
+
+    LiveKit drops a request when the customer goes on talking. With HTTP/1.1 that closes
+    the connection, and the reply then waits for a new one.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            http2=True,
+            retries=CONNECTION_RETRIES,
+            limits=httpx2.Limits(keepalive_expiry=120),
+        )
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        """Send a request, giving up quickly on a new connection that's stuck.
+
+        The time limit covers connecting and waiting for an answer together.
+        """
+        timeout = request.extensions["timeout"]
+        request.extensions["timeout"] = {**timeout, "connect": SECONDS_TO_CONNECT}
+        try:
+            async with asyncio.timeout(timeout["read"]):
+                return await super().handle_async_request(request)
+        except TimeoutError:
+            raise httpx2.ReadTimeout("Claude didn't answer in time") from None
 
 
 def claude(name: str) -> anthropic.LLM:
     """Return a Claude model set up for voice, where the first word matters most."""
+    http = httpx2.AsyncClient(transport=ClaudeTransport(), follow_redirects=True)
     return anthropic.LLM(
         model=name,
+        client=AsyncClient(http_client=http, max_retries=0),
         effort=cast(Effort, os.getenv("CLAUDE_EFFORT") or "low"),
         max_tokens=2048,
         caching="ephemeral",
@@ -86,6 +125,8 @@ def drop_what_was_said(record: logging.LogRecord) -> bool:
 
 
 logging.getLogger("livekit.agents").addFilter(drop_what_was_said)
+# HTTP/2's own log lines show every header, and one of them is the Claude key.
+logging.getLogger("hpack").setLevel(logging.WARNING)
 
 
 def voice_session(silence_seconds: float | None) -> AgentSession:
@@ -115,7 +156,22 @@ async def apologize(ctx: JobContext) -> None:
     session.shutdown()
 
 
-server = AgentServer()
+async def hang_up_when_alone(ctx: JobContext, session: AgentSession) -> None:
+    """End the call once there's been nobody to talk to for a while.
+
+    LiveKit ends it when the caller's page says goodbye, but not when they left before
+    Lakshmi joined or their connection dropped.
+    """
+    last_here = time.time()
+    while time.time() - last_here < SECONDS_ALONE:
+        await asyncio.sleep(0.5)
+        if ctx.room.remote_participants:
+            last_here = time.time()
+    logger.info("nobody is on the call")
+    session.shutdown(drain=False)
+
+
+server = AgentServer(shutdown_process_timeout=SECONDS_TO_SAVE + 15)
 
 
 @server.rtc_session(agent_name=AGENT_NAME)
@@ -139,11 +195,12 @@ async def answer(ctx: JobContext) -> None:
     call = LiveCall(session, backend, known)
 
     async def hang_up() -> None:
-        await call.wrap_up()
-        await ctx.delete_room()
+        await asyncio.gather(ctx.delete_room(), call.wrap_up())
 
     ctx.add_shutdown_callback(hang_up)
     session.on("close", lambda event: ctx.shutdown(event.reason.value))
     await session.start(Lakshmi(call), room=ctx.room, record=False)
     session.say(known["scripts"]["opening"])
     call.start_clock()
+    if not in_terminal:
+        call.timers.append(call.soon(hang_up_when_alone(ctx, session)))

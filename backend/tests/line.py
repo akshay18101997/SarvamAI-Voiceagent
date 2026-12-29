@@ -46,6 +46,7 @@ class Line:
 
     def __init__(self, visitor: str = "203.0.113.1") -> None:
         self.client = TestClient(app)
+        self.turns = 0
         self.call_id = ring(visitor).json()["call_id"]
         self.lakshmi("start")
         for details in [APPLICATION, CALLBACK]:
@@ -55,7 +56,9 @@ class Line:
 
     def said(self, text: str, speaker: str = "caller") -> None:
         """Save something said on the call."""
-        self.lakshmi("turns", speaker=speaker, text=text, wait_seconds=None)
+        turn = {"speaker": speaker, "text": text, "wait_seconds": None}
+        self.lakshmi("turns", place=self.turns, **turn)
+        self.turns += 1
 
     def transcript(self) -> list[str]:
         """Return what was saved after the customer's first yes."""

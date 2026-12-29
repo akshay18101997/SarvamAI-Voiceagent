@@ -1,8 +1,8 @@
 import type { CallView } from "./api";
 import { Figures } from "./Figures";
-import { percent, plural, rupees } from "./format";
+import { inFigures, percent, plural, rupees } from "./format";
 import { Mono, type Pair, Pairs } from "./Pairs";
-import { feeTerms, rewardTerms } from "./terms";
+import { feeTerms, NOBODY, rewardTerms } from "./terms";
 
 /** The one-page Key Fact Statement for the card that was applied for. */
 export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
@@ -38,7 +38,7 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
     ],
     [
       "Cash withdrawal",
-      `${percent(fees.cash_withdrawal_percent)} of the amount, or ${rupees(fees.cash_withdrawal_minimum)} if that's higher.`,
+      `${percent(fees.cash_withdrawal_percent)} of the amount, or ${rupees(fees.cash_withdrawal_minimum)} if that's higher. Interest starts ${repayment.interest_on_cash_starts}, at ${percent(card.yearly_interest_on_cash_percent)} a year.`,
     ],
     [
       "Foreign currency",
@@ -52,6 +52,12 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
     ],
     ["Rewards", rewardTerms(card, bank) || "This card has no rewards."],
     [
+      "Welcome offer",
+      card.welcome_offer
+        ? inFigures(card.welcome_offer)
+        : "This card has no welcome offer.",
+    ],
+    [
       "Closing the card",
       `At any time. We do it within ${plural(bank.applications.closure_working_days, "working day")} once you've paid what you owe.`,
     ],
@@ -60,6 +66,10 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
       "The bank decides every application, and no card is issued unless you agree to it. If the bank says no, it gives the reasons in writing.",
     ],
     ["Your details", "We share them only if you clearly agree."],
+    [
+      "Complaints",
+      `Write to ${bank.email}, or ask Lakshmi to book you a call from a person on our team. ${NOBODY}`,
+    ],
   ];
 
   return (
@@ -71,9 +81,7 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
       </p>
       <Figures card={card} bank={bank} />
       <Pairs pairs={rows} />
-      <p className="note">
-        {bank.name}, {bank.email}
-      </p>
+      <p className="note">{bank.name}</p>
       <button
         className="quiet"
         onClick={() => {

@@ -36,6 +36,15 @@ def test_interest_figures_agree(card_id):
     monthly = card["monthly_interest_percent"]
     assert card["yearly_interest_percent"] == pytest.approx(monthly * 12)
     assert card["interest_per_1000_a_month"] == pytest.approx(monthly * 10)
+    assert card["yearly_interest_on_cash_percent"] == card["yearly_interest_percent"]
+
+
+def test_the_faq_agrees_about_interest_on_cash():
+    [answer] = [
+        e["answer"] for e in load("faq.json") if "withdraw cash" in e["question"]
+    ]
+    starts = load("company.json")["repayment"]["interest_on_cash_starts"]
+    assert f"Interest on cash starts {starts}, at your card's usual yearly" in answer
 
 
 @pytest.mark.parametrize("card_id", CARDS)

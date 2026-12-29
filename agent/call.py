@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 from collections.abc import Coroutine
 from contextlib import suppress
 from typing import Any
@@ -15,7 +16,7 @@ from livekit.agents import (
     ToolError,
     UserStateChangedEvent,
 )
-from livekit.agents.llm import ChatMessage, LLMError, StopResponse
+from livekit.agents.llm import ChatMessage, LLMError, MetricsReport, StopResponse
 
 from agent.api import Backend, Refused
 
@@ -26,11 +27,13 @@ APOLOGY = (
     "I'm sorry, our system has stopped answering, so I can't save anything more "
     "or carry on with this call. Please try again in a little while. Goodbye."
 )
-CUT_OFF = "[The customer interrupted before the end of this.]"
+CUT_OFF = "[This was cut short before the end.]"
 # Long enough for the key facts, which are the longest thing she says.
 SECONDS_TO_FINISH = 60
 # After this many in a row, asking the customer to say it again won't help.
 LOST_REPLIES_TO_END = 3
+# How long to go on trying to save the end of a call.
+SECONDS_TO_SAVE = 45
 
 
 class LiveCall:
@@ -54,6 +57,12 @@ class LiveCall:
         self.listening = asyncio.Event()
         self.caller_stopped_at: float | None = None
         self.lakshmi_started_at: float | None = None
+        self.words_took = 0.0
+        self.turn_ended_at = 0.0
+        self.tools_took = 0.0
+        self.something_saved = False
+        self.unsaved: list[dict[str, Any]] = []
+        self.turns_saved = 0
         self.saving: asyncio.Task[None] | None = None
         self.tasks: set[asyncio.Task[None]] = set()
         self.timers: list[asyncio.Task[None]] = []
@@ -82,11 +91,12 @@ class LiveCall:
         await asyncio.sleep(seconds)
         self.time_nearly_up = True
 
-    async def warn_if_time_is_nearly_up(self) -> None:
+    async def on_turn_ended(self) -> None:
         """Say once that the time is nearly up, before replying to the customer.
 
         Straight after one of her own questions, the customer's answer would cut it off.
         """
+        self.turn_ended_at = time.time()
         if self.time_nearly_up:
             self.time_nearly_up = False
             self.heard_warning = True
@@ -98,7 +108,8 @@ class LiveCall:
         with suppress(TimeoutError):
             async with asyncio.timeout(SECONDS_TO_FINISH):
                 await self.listening.wait()
-        await self.finish(self.scripts["goodbye"])
+        last_words = "goodbye" if self.something_saved else "time_up_nothing_saved"
+        await self.finish(self.scripts[last_words])
 
     def on_callers_state(self, event: UserStateChangedEvent) -> None:
         """Ask a silent caller once whether they're there, then end the call."""
@@ -156,6 +167,8 @@ class LiveCall:
             self.caller_stopped_at = item.metrics.get(
                 "stopped_speaking_at", self.caller_stopped_at
             )
+            self.words_took = item.metrics.get("transcription_delay", self.words_took)
+            self.tools_took = 0.0
             if self.heard_warning:
                 self.heard_warning = False
                 self.caller_stopped_at = None  # They aren't waiting in silence.
@@ -164,15 +177,27 @@ class LiveCall:
         # The first words of a lost reply come here too.
         if "llm_node_ttft" in item.metrics and not self.reply_lost:
             self.lost_replies = 0
+        stopped_at = self.caller_stopped_at
         wait = self.wait_until(item.metrics.get("started_speaking_at"))
-        if wait is not None and "llm_node_ttft" in item.metrics:
-            logger.info(
-                "%s e2e_latency=%.2f llm_node_ttft=%.2f",
-                item.metrics.get("llm_metadata", {}).get("model_name"),
-                wait,
-                item.metrics["llm_node_ttft"],
-            )
+        if wait is not None and stopped_at and "llm_node_ttft" in item.metrics:
+            self.log_wait(item.metrics, wait, self.turn_ended_at - stopped_at)
         self.save_turn("lakshmi", item.text_content, wait)
+
+    def log_wait(self, metrics: MetricsReport, wait: float, turn_took: float) -> None:
+        """Log where the time went. Whatever no other part accounts for was Claude."""
+        voice = metrics.get("tts_node_ttfb", 0.0) + metrics.get("playback_latency", 0.0)
+        logger.info(
+            "%s e2e_latency=%.2f llm_node_ttft=%.2f "
+            "words=%.2f turn_end=%.2f claude=%.2f tools=%.2f voice=%.2f",
+            metrics.get("llm_metadata", {}).get("model_name"),
+            wait,
+            metrics.get("llm_node_ttft", 0.0),
+            self.words_took,
+            turn_took - self.words_took,
+            wait - turn_took - self.tools_took - voice,
+            self.tools_took,
+            voice,
+        )
 
     def wait_until(self, started_at: float | None) -> float | None:
         """Return how long the caller has waited, or None if this isn't a reply."""
@@ -184,26 +209,38 @@ class LiveCall:
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
         """Save one thing said, after everything said before it."""
-        turn = {"speaker": speaker, "text": text, "wait_seconds": wait}
-        self.saving = self.soon(self.save(self.saving, turn))
+        self.unsaved.append({"speaker": speaker, "text": text, "wait_seconds": wait})
+        self.saving = self.soon(self.save(self.saving))
 
-    async def save(
-        self, before: asyncio.Task[None] | None, turn: dict[str, Any]
-    ) -> None:
-        """Send one turn to the backend once the one before has gone."""
+    async def save(self, before: asyncio.Task[None] | None) -> None:
+        """Save what's been said, once everything before it has gone."""
         if before:
             await before
         if self.backend_lost:
             return
         try:
-            await self.backend.post("turns", **turn)
-        except Refused:
-            logger.warning("the backend refused to save something said")
+            await self.send_unsaved()
         except httpx.HTTPError:
             self.lose_backend()
 
+    async def send_unsaved(self) -> None:
+        """Send everything that isn't saved yet, oldest first.
+
+        When only the backend's answer is lost, the turn is sent again, and its place
+        tells the backend that it already has it.
+        """
+        while self.unsaved:
+            try:
+                await self.backend.post(
+                    "turns", place=self.turns_saved, **self.unsaved[0]
+                )
+                self.turns_saved += 1
+            except Refused:
+                logger.warning("the backend refused to save something said")
+            self.unsaved.pop(0)
+
     def lose_backend(self) -> None:
-        """Apologize and end the call, because nothing can be saved any more."""
+        """Apologize and end the call, because she can't do anything more on it."""
         self.backend_lost = True
         logger.error("the backend stopped answering")
         self.soon(self.finish(APOLOGY))
@@ -214,8 +251,9 @@ class LiveCall:
             await self.saving
         if self.backend_lost:
             raise StopResponse
+        started_at = time.time()
         try:
-            return await self.backend.post(action, **details)
+            answer = await self.backend.post(action, **details)
         except Refused as refusal:
             raise ToolError(
                 "Refused, and nothing was saved. Tell the customer why, "
@@ -224,6 +262,9 @@ class LiveCall:
         except httpx.HTTPError:
             self.lose_backend()
             raise StopResponse from None
+        self.tools_took += time.time() - started_at
+        self.something_saved |= action in ("application", "callback")
+        return answer
 
     async def read_out(self, script: str) -> bool:
         """Say approved words Claude doesn't see, and return whether all were heard.
@@ -270,7 +311,20 @@ class LiveCall:
         if self.saving:
             await self.saving
         try:
-            await self.backend.post("end", outcome=self.outcome)
-        except (Refused, httpx.HTTPError):
-            logger.error("how the call ended wasn't saved")
+            async with asyncio.timeout(SECONDS_TO_SAVE):
+                while not await self.save_the_end():
+                    await asyncio.sleep(1)
+        except TimeoutError:
+            logger.error("the end of the call wasn't saved")
         await self.backend.client.aclose()
+
+    async def save_the_end(self) -> bool:
+        """Return whether the backend answered, and so has everything said."""
+        try:
+            await self.send_unsaved()
+            await self.backend.post("end", outcome=self.outcome)
+        except Refused:
+            logger.error("the backend refused to end the call")
+        except httpx.HTTPError:
+            return False
+        return True

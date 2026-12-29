@@ -25,6 +25,7 @@ Our goal is a conversation that feels natural and leaves the customer better inf
 
 - A page with one button that starts a call. No account and no download.
 - Whether Lakshmi is listening, thinking or speaking.
+- On a phone, the conversation and the card's name, annual fee and yearly interest rate together, without scrolling.
 - What both sides have said, in writing, as the call goes on.
 - The card Lakshmi is talking about, with its costs next to its rewards. The yearly interest rate is as prominent as the annual fee.
 - The details Lakshmi has taken down, so a wrong number is easy to spot.
@@ -54,8 +55,8 @@ The team's pages hold customers' details, so they need a passcode.
 11. A call lasts at most 8 minutes. The page is open to the public, so the system also limits how many calls run at once and how many one visitor can make.
 12. The test callers in `data/evals/` and `data/security/` are for checking Lakshmi's work. Lakshmi must never see them.
 13. Amounts are in Indian rupees, in lakh and crore and never million: `₹1,25,000` on screen, "1 lakh 25 thousand rupees" when spoken. Fees and interest don't include GST, so Lakshmi says "plus 18 percent GST".
-14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details." The approved opening says that it's a demo too.
-15. Every date, time and saved record is in India time, `Asia/Kolkata`, which is UTC+5:30.
+14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details." The approved opening says that it's a demo too. Wherever a page says that someone will call or send a link, it adds: "This is a demo, so nobody will contact you."
+15. Every date, time and saved record is in India time, `Asia/Kolkata`, which is UTC+5:30. Pages write them the Indian way: Tuesday, 12 January 2027, 11:00 AM.
 16. Customers must live in India and have both a PAN and an Aadhaar. Mobile numbers are +91 and ten digits starting with 6 to 9.
 17. Documents are the PAN, the Aadhaar, and salary slips, or income tax returns for someone self employed. They go through the secure link, never the call.
 
@@ -65,7 +66,7 @@ We follow the Reserve Bank's [directions on credit cards](https://www.rbi.org.in
 
 - We call customers only between 10:00 and 19:00.
 - We issue a card only when the customer has asked for it and clearly agreed to it.
-- A one-page Key Fact Statement comes with the application.
+- A one-page Key Fact Statement comes with the application. It includes the interest on cash, when miles expire, the welcome offer and how to complain.
 - Wherever we give the annual fee, we give the yearly interest rate the same prominence.
 - If we decline an application, we give the reasons in writing.
 - When a customer asks us to close a card, we do it within 7 working days once they've paid what they owe.

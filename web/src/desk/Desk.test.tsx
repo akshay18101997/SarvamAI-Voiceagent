@@ -140,10 +140,10 @@ it("lists the calls", async () => {
   await screen.findByRole("table");
   const rows = screen.getAllByRole("row").slice(1);
   expect(rows.map((row) => row.textContent)).toEqual([
-    "Jan 11, 10:00 AMWaiting for LakshmiNoneNoneNoneOpen file",
-    "Jan 11, 10:00 AMStill goingNoneNoneStill goingOpen file",
-    "Jan 11, 10:00 AMNever startedNoneNoneNoneOpen file",
-    "Jan 11, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001\nCB-00015:00Open file",
+    "11 Jan, 10:00 AMWaiting for LakshmiNoneNoneNoneOpen file",
+    "11 Jan, 10:00 AMStill goingNoneNoneStill goingOpen file",
+    "11 Jan, 10:00 AMNever startedNoneNoneNoneOpen file",
+    "11 Jan, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001\nCB-00015:00Open file",
   ]);
   fireEvent.click(screen.getByText("Refresh"));
   expect(await screen.findByRole("table")).toBeTruthy();
@@ -163,7 +163,7 @@ it("shows a call in full", async () => {
     "India Bharat HorizonNot at the moment. Income is too low.",
     "India Bharat Voyager at 10:03 AM",
     "“yes, please go ahead”",
-    "Tuesday, January 12, 2027 at 11:00 AM India time",
+    "Tuesday, 12 January 2027, 11:00 AM",
     "Customer 10:01 AMHi",
     "replied in 1.5 s",
   ])
@@ -173,9 +173,20 @@ it("shows a call in full", async () => {
 it("shows a call where nothing happened", async () => {
   stubDesk({ calls: [], "calls/1": { ...RECORD, ...EMPTY } });
   open("#/desk/calls/1");
-  expect(await screen.findByText("Nothing was said.")).toBeTruthy();
+  expect(
+    await screen.findByText(
+      /ended before Lakshmi or the customer said anything/,
+    ),
+  ).toBeTruthy();
   expect(screen.getByText("There was no check on this call.")).toBeTruthy();
   expect(screen.getByText("None measured")).toBeTruthy();
+});
+
+it("doesn't say a call has ended while it's still going", async () => {
+  const going = { ...RECORD, ...EMPTY, status: "in_progress", ended_at: null };
+  stubDesk({ calls: [], "calls/1": going });
+  open("#/desk/calls/1");
+  expect(await screen.findByText("Nothing has been said yet.")).toBeTruthy();
 });
 
 it("says so when a call isn't there", async () => {

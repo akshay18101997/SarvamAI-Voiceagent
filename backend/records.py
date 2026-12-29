@@ -61,6 +61,7 @@ class Card(Record):
     annual_fee_waived_at_yearly_spend: float | None
     monthly_interest_percent: float
     yearly_interest_percent: float
+    yearly_interest_on_cash_percent: float
     interest_per_1000_a_month: float
     foreign_currency_fee_percent: float
     rewards: Rewards
@@ -136,6 +137,7 @@ class Repayment(Record):
     """How customers pay a card back."""
 
     interest_free_days: int
+    interest_on_cash_starts: str
     minimum_payment_percent: float
     minimum_payment_floor: float
 
@@ -191,6 +193,7 @@ class Scripts(Record):
     callback_consent: str
     private_details_warning: str
     time_nearly_up: str
+    time_up_nothing_saved: str
     still_there: str
     reply_lost: str
     goodbye: str

@@ -66,12 +66,13 @@ def loses(text: str) -> list[dict]:
     return [*says(text)[:-3], LOST]
 
 
-def calls(tool: str, **arguments: Any) -> list[dict]:
-    """Return a reply that calls a tool."""
+def calls(tool: str, first: str = "", **arguments: Any) -> list[dict]:
+    """Return a reply that calls a tool, perhaps after a few words."""
     tool_id = f"toolu_{next(TOOL_CALLS)}"
     start = {"type": "tool_use", "id": tool_id, "name": tool, "input": {}}
     delta = {"type": "input_json_delta", "partial_json": json.dumps(arguments)}
-    return message("tool_use", block(1, start, delta))
+    words = says(first)[4:-2] if first else []
+    return message("tool_use", [*words, *block(2, start, delta)])
 
 
 async def stream(events: list[dict]) -> AsyncIterator[bytes]:

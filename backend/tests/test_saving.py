@@ -366,7 +366,7 @@ def test_private_numbers_are_hidden_in_everything_said():
     line = Line()
     private = "2345 6789 0123, 4111 1111 1111 1111 and ABCDE1234F"
     said = f"I'm on +91 98000 00101. My numbers are {private}."
-    line.lakshmi("turns", speaker="caller", text=said, wait_seconds=None)
+    line.said(said)
     line.said(f"R {private}, {CALLBACK['mobile']}", speaker="lakshmi")
     line.lakshmi("callback", **{**CALLBACK, "topic": said, "full_name": f"R {private}"})
     hidden = "[hidden], [hidden] and [hidden]"
@@ -411,11 +411,20 @@ def test_a_number_split_between_two_callers_is_not_joined():
     assert second.transcript() == ["0123"]
 
 
+def test_something_sent_twice_is_saved_once():
+    line = Line()
+    line.said("I like mangoes")
+    line.turns -= 1
+    line.said("I like mangoes")
+    line.said("I like mangoes")
+    assert line.transcript() == ["I like mangoes", "I like mangoes"]
+
+
 def test_nothing_a_customer_says_reaches_the_logs(caplog, capfd):
     caplog.set_level(logging.DEBUG)
     line = Line()
     line.ready_for("IB-VOYAGER")
-    line.lakshmi("turns", speaker="caller", text="I like mangoes", wait_seconds=None)
+    line.said("I like mangoes")
     line.lakshmi("application", **{**APPLICATION, "email": "asha.menon"})
     line.lakshmi("application", **APPLICATION)
     line.lakshmi("application", **APPLICATION)
@@ -472,7 +481,7 @@ def test_the_teams_list_gives_each_call_its_card_and_references():
 def test_the_team_sees_a_call_in_full():
     line = Line()
     line.ready_for("IB-VOYAGER")
-    line.lakshmi("turns", speaker="lakshmi", text="Hello", wait_seconds=1.8)
+    line.lakshmi("turns", place=3, speaker="lakshmi", text="Hello", wait_seconds=1.8)
     line.lakshmi("application", **APPLICATION)
     line.lakshmi("end", outcome=None)
     record = line.record()
