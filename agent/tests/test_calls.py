@@ -341,8 +341,9 @@ async def test_she_apologizes_when_the_connection_drops_in_the_middle_of_a_reply
         await line.say("What does Voyager cost?")
         await line.session.wait_for_idle()
         await line.say("What does Voyager cost?")
-        last = line.claude.requests[-1]["messages"][-1]
-    assert last["role"] == "user"
+        sent = line.claude.requests[-1]["messages"]
+    assert sent[-1]["role"] == "user"
+    assert "lost my connection" not in str(sent)
     assert line.transcript()[1:] == [
         ("caller", "What does Voyager cost?"),
         ("lakshmi", "The Voyager card has"),

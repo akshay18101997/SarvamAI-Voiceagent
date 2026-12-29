@@ -2,6 +2,7 @@
 
 import logging
 import os
+from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import httpx
@@ -46,6 +47,18 @@ async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
     assert isinstance(tts, inference.TTS)
     assert tts._opts.voice == "Anjali"
     assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
+
+
+def test_the_tech_stack_names_the_models_in_use():
+    text = (Path(__file__).parents[2] / "docs/TECH_STACK.md").read_text(
+        encoding="utf-8"
+    )
+    speech_to_text = (
+        f"`{main.STT_MODEL}`, set to Indian English (`{main.STT_LANGUAGE}`)"
+    )
+    text_to_speech = f"`{main.TTS_MODEL}`, at {main.TTS_SPEED} times normal speed"
+    for used in [main.DEFAULT_MODEL, speech_to_text, text_to_speech, main.TTS_VOICE]:
+        assert used in text
 
 
 async def test_a_lost_connection_to_claude_is_noticed_within_seconds():

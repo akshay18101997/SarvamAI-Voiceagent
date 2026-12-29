@@ -137,8 +137,11 @@ class LiveCall:
             self.soon(self.ask_to_say_it_again())
 
     async def ask_to_say_it_again(self) -> None:
-        """Apologize for a lost reply, after whatever was heard of it."""
-        await self.session.say(self.scripts["reply_lost"])
+        """Apologize for a lost reply, after whatever was heard of it.
+
+        If Claude sees the apology, it can take it for a mistake and take it back.
+        """
+        await self.read_out(self.scripts["reply_lost"])
         self.reply_lost = False
 
     def on_item(self, event: ConversationItemAddedEvent) -> None:
@@ -223,10 +226,10 @@ class LiveCall:
             raise StopResponse from None
 
     async def read_out(self, script: str) -> bool:
-        """Say approved words from inside a tool, and return whether all were heard.
+        """Say approved words Claude doesn't see, and return whether all were heard.
 
-        Claude refuses a request that ends with Lakshmi's own words, so they stay out
-        of the conversation it sees. The tool's result tells it what was said.
+        Claude refuses a request that ends with Lakshmi's own words. After a tool, its
+        result tells Claude what was said.
         """
         self.lakshmi_started_at = None
         handle = self.session.say(script, add_to_chat_ctx=False)

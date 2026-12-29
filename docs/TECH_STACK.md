@@ -27,6 +27,8 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
 | Judging the test calls | The coding agent reads the transcripts in Claude Code | no API calls |
 
+If Inworld fails, LiveKit switches to another company's voice on its own, first Cartesia and then Deepgram, and Lakshmi sounds different until the call reconnects. We've never seen it happen.
+
 Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services.
 
 ## Claude in a voice call
