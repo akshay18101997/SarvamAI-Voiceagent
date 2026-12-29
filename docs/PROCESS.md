@@ -1,6 +1,6 @@
 # Process
 
-`uv sync` and `npm install` at the repo root install everything, including a git pre-commit hook. `npm run dev` starts the backend, Noor and the web app.
+`uv sync` and `npm install` at the repo root install everything, including a git pre-commit hook. `npm run dev` starts the backend, Lakshmi and the web app.
 
 `npm run check` runs every check:
 
@@ -16,7 +16,7 @@ The plan for the pilot is in `docs/PLAN.md`. When asked to plan something new, w
 
 - Split the work into phases, usually 5 to 7, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.
-- Mark the criteria that need a person, such as speaking to Noor or creating an account, with **(person)**.
+- Mark the criteria that need a person, such as speaking to Lakshmi or creating an account, with **(person)**.
 - Then stop and wait until you are asked to implement the plan.
 
 ## Implementing
@@ -42,6 +42,6 @@ When the last phase is done, run `npm run check` and report the results.
 - Never lower a threshold, turn off a rule or exclude a file to get a green run. If a rule looks wrong, stop and ask.
 - Keep `docs/STATUS.md` up to date.
 - Never push, and never deploy or spend money on a service, unless you're asked to.
-- Don't open `data/evals/held_out.json` unless you're asked to score it. Never write Noor's instructions from anything in `data/evals/` or `data/security/`.
+- Don't open `data/evals/held_out.json` unless you're asked to score it. Never write Lakshmi's instructions from anything in `data/evals/` or `data/security/`.
 - Everything must work on Windows: write `package.json` scripts as `uv run` commands or `.mjs` files.
 - Say plainly what you couldn't check. A call nobody has listened to hasn't been tested.

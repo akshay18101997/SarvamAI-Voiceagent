@@ -7,9 +7,9 @@ from livekit.agents.llm import ChatMessage, MetricsReport
 from livekit.plugins import anthropic
 
 from agent import main
-from agent.main import Noor
+from agent.main import Lakshmi
 from agent.tests.stub_claude import StubClaude, calls, says
-from backend.main import app
+from backend.main import AGENT_NAME, app
 
 
 def stub(model, *replies):
@@ -24,7 +24,11 @@ def stub(model, *replies):
     )
 
 
-async def test_noor_answers_and_uses_her_tool(monkeypatch):
+def test_the_backend_sends_for_the_name_she_answers_to():
+    assert AGENT_NAME == main.AGENT_NAME == "lakshmi"
+
+
+async def test_lakshmi_answers_and_uses_her_tool(monkeypatch):
     client = httpx.AsyncClient
     monkeypatch.setattr(
         httpx,
@@ -33,7 +37,7 @@ async def test_noor_answers_and_uses_her_tool(monkeypatch):
     )
     llm = stub(main.DEFAULT_MODEL, calls("check_backend"), says("It's up."))
     async with AgentSession(llm=llm) as call:
-        await call.start(Noor())
+        await call.start(Lakshmi())
         result = await call.run(user_input="Is the backend running?")
     result.expect.next_event().is_function_call(name="check_backend")
     result.expect.next_event().is_function_call_output(output="ok")
@@ -45,7 +49,7 @@ async def test_noor_answers_and_uses_her_tool(monkeypatch):
 async def test_requests_follow_the_rules_of_opus_5_6(model):
     llm = stub(model, says("Hello."), says("Still there?"))
     async with AgentSession(llm=llm) as call:
-        await call.start(Noor())
+        await call.start(Lakshmi())
         await call.say(main.OPENING)
         await call.run(user_input="Hi")
         await call.generate_reply(instructions="Ask if the caller is still there.")
@@ -71,14 +75,15 @@ async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
     assert model_in_use() == "claude-opus-5-6"
 
 
-async def test_noor_speaks_a_little_faster_than_normal():
+async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
     tts = main.voice_session().tts
     assert isinstance(tts, inference.TTS)
+    assert tts._opts.voice == "Anjali"
     assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
 
 
 async def test_each_wait_is_logged_without_what_was_said(caplog):
-    caplog.set_level(logging.INFO, logger="noor")
+    caplog.set_level(logging.INFO, logger="lakshmi")
     session = main.voice_session()
     waits: MetricsReport = {
         "llm_metadata": {"model_name": "claude-haiku-5-5"},
@@ -91,7 +96,7 @@ async def test_each_wait_is_logged_without_what_was_said(caplog):
     ]:
         session.emit("conversation_item_added", ConversationItemAddedEvent(item=item))
     assert [
-        record.getMessage() for record in caplog.records if record.name == "noor"
+        record.getMessage() for record in caplog.records if record.name == "lakshmi"
     ] == ["claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57"]
 
 

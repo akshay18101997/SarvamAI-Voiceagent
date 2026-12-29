@@ -20,7 +20,7 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
-def test_create_call_lets_the_caller_in_and_sends_for_noor():
+def test_create_call_lets_the_caller_in_and_sends_for_lakshmi():
     call = client.post("/api/calls").json()
     claims = api.TokenVerifier().verify(call["participant_token"])
     assert call["server_url"] == "wss://test.livekit.cloud"

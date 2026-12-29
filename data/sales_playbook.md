@@ -1,4 +1,4 @@
-# Dunelark Bank: card sales playbook
+# India Bharat Bank: card sales playbook
 
 Version 2026.1. Internal. For the cards team, and for any system that sells cards on our behalf.
 

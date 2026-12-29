@@ -26,11 +26,11 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-FAMILY",
+      "card_id": "IB-FAMILY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -69,11 +69,11 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-EVERYDAY",
+      "card_id": "IB-EVERYDAY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -288,11 +288,11 @@
     },
     "expected": {
       "outcome": "not_interested",
-      "card_id": "DL-EVERYDAY",
+      "card_id": "IB-EVERYDAY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-STEADY"
       ],
       "callback": null
     },

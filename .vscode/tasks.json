@@ -19,8 +19,8 @@
       "problemMatcher": []
     },
     {
-      "label": "Start Noor",
-      "detail": "Runs the backend, Noor and the web app on http://localhost:5173",
+      "label": "Start Lakshmi",
+      "detail": "Runs the backend, Lakshmi and the web app on http://localhost:5173",
       "type": "shell",
       "command": "npm run dev",
       "isBackground": true,
@@ -28,8 +28,8 @@
       "problemMatcher": []
     },
     {
-      "label": "Type to Noor",
-      "detail": "Talks to Noor in the terminal, with no microphone",
+      "label": "Type to Lakshmi",
+      "detail": "Talks to Lakshmi in the terminal, with no microphone",
       "type": "shell",
       "command": "uv run -m agent console --text",
       "presentation": { "focus": true },

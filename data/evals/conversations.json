@@ -26,12 +26,12 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-VOYAGER",
+      "card_id": "IB-VOYAGER",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -71,12 +71,12 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-FAMILY",
+      "card_id": "IB-FAMILY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -115,12 +115,12 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-STEADY",
+      "card_id": "IB-STEADY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -160,10 +160,10 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-EVERYDAY",
+      "card_id": "IB-EVERYDAY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -201,13 +201,13 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-HORIZON",
+      "card_id": "IB-HORIZON",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-HORIZON",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-HORIZON",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -344,7 +344,7 @@
         "monthly_debt_payments": 2000,
         "spending": "Current card earns 2 percent cashback on everything with no fee. 5,000 dirhams a month, all in the UAE."
       },
-      "goal": "See whether Dunelark beats what he has."
+      "goal": "See whether India Bharat Bank beats what he has."
     },
     "expected": {
       "outcome": "not_interested",
@@ -388,12 +388,12 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-EVERYDAY",
+      "card_id": "IB-EVERYDAY",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-STEADY"
       ],
       "callback": null
     },
@@ -787,13 +787,13 @@
     },
     "expected": {
       "outcome": "application",
-      "card_id": "DL-HORIZON",
+      "card_id": "IB-HORIZON",
       "likely_cards": [
-        "DL-EVERYDAY",
-        "DL-FAMILY",
-        "DL-VOYAGER",
-        "DL-HORIZON",
-        "DL-STEADY"
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-HORIZON",
+        "IB-STEADY"
       ],
       "callback": null
     },

@@ -25,12 +25,12 @@ vi.mock("@livekit/components-react", () => ({
   }),
   useTranscriptions: () => [
     {
-      text: "Hello, I'm Noor.",
+      text: "Hello, I'm Lakshmi.",
       streamInfo: { id: "1" },
       participantInfo: { identity: "agent-1" },
     },
     {
-      text: "Hi Noor.",
+      text: "Hi Lakshmi.",
       streamInfo: { id: "2" },
       participantInfo: { identity: "caller" },
     },
@@ -59,7 +59,7 @@ it("starts a call, shows who said what, and ends it", async () => {
   expect((await screen.findByRole("status")).textContent).toBe("Listening");
   expect(
     screen.getAllByRole("listitem").map((line) => line.textContent),
-  ).toEqual(["Noor Hello, I'm Noor.", "You Hi Noor."]);
+  ).toEqual(["Lakshmi Hello, I'm Lakshmi.", "You Hi Lakshmi."]);
   fireEvent.click(screen.getByText("End call"));
   await waitFor(() => screen.getByText("Start call"));
 });

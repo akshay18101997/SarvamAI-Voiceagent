@@ -1,4 +1,4 @@
-"""Noor, the Dunelark Bank voice agent."""
+"""Lakshmi, the India Bharat Bank voice agent."""
 
 import logging
 import os
@@ -21,27 +21,28 @@ from livekit.plugins.anthropic.models import Effort
 
 load_dotenv(override=True)
 
-logger = logging.getLogger("noor")
+logger = logging.getLogger("lakshmi")
 
-AGENT_NAME = "noor"
+AGENT_NAME = "lakshmi"
 BACKEND_URL = os.getenv("BACKEND_URL") or "http://127.0.0.1:8000"
 DEFAULT_MODEL = "claude-haiku-5-5"
 STT_MODEL = "assemblyai/assemblyai-stt-3-7-realtime-agent"
 TTS_MODEL = "inworld/inworld-tts-2"
-TTS_VOICE = "Olivia"
+TTS_VOICE = "Anjali"
 TTS_SPEED = 1.1
 
 OPENING = (
-    "Hello, I'm Noor, the AI assistant for Dunelark Bank. "
+    "Hello, I'm Lakshmi, the AI assistant for India Bharat Bank. "
     "I don't know our cards yet, but I can hear you. What can I do for you?"
 )
-INSTRUCTIONS = """You are Noor, the AI assistant for Dunelark Bank, on a voice call.
-You haven't been given the bank's cards yet, so say so if anyone asks about them.
+INSTRUCTIONS = """You are Lakshmi, the AI assistant for India Bharat Bank.
+You are on a voice call. You haven't been given the bank's cards yet, so say so if
+anyone asks about them.
 Reply in one or two short spoken sentences, with no lists and no symbols.
 If the caller asks whether the backend is running, check it with your tool."""
 
 
-class Noor(Agent):
+class Lakshmi(Agent):
     """The assistant that talks to the caller."""
 
     def __init__(self) -> None:
@@ -49,7 +50,7 @@ class Noor(Agent):
 
     @function_tool
     async def check_backend(self) -> str:
-        """Check whether the Dunelark backend is running."""
+        """Check whether the bank's backend is running."""
         async with httpx.AsyncClient(base_url=BACKEND_URL, timeout=5) as client:
             response = await client.get("/api/health")
         return response.json()["status"]
@@ -66,7 +67,7 @@ def claude(name: str) -> anthropic.LLM:
 
 
 def drop_what_was_said(record: logging.LogRecord) -> bool:
-    """Take the caller's and Noor's words out of LiveKit's own log lines."""
+    """Take the caller's and Lakshmi's words out of LiveKit's own log lines."""
     for field in [name for name in vars(record) if name.startswith("lk.pii.")]:
         delattr(record, field)
     return True
@@ -114,5 +115,5 @@ server = AgentServer()
 async def answer(ctx: JobContext) -> None:
     """Answer one call."""
     session = voice_session()
-    await session.start(Noor(), room=ctx.room, record=False)
+    await session.start(Lakshmi(), room=ctx.room, record=False)
     session.say(OPENING)

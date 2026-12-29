@@ -1,27 +1,27 @@
 # Status
 
-Phase 1 of `docs/PLAN.md` is done: a person can talk to Noor on a live call, and she stops when they talk over her. She doesn't know the bank's cards yet. Phase 2 is next.
+Phase 1 of `docs/PLAN.md` is done: a person can talk to Lakshmi on a live call, and she stops when they talk over her. She doesn't know the bank's cards yet. Phase 2 is next.
 
 ## What's built
 
-- `backend/`: `GET /api/health`, and `POST /api/calls`, which creates a call and asks Noor to join it. There are no limits on it yet, so don't put it online before Phase 3.
-- `agent/`: Noor, on Claude Haiku 5.5, with a fixed greeting, short instructions and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
-- `web/`: one page that starts and ends a call, shows whether Noor is listening, thinking or speaking, and shows what was said.
+- `backend/`: `GET /api/health`, and `POST /api/calls`, which creates a call and asks Lakshmi to join it. There are no limits on it yet, so don't put it online before Phase 3.
+- `agent/`: Lakshmi, on Claude Haiku 5.5, with a fixed greeting, short instructions and one tool that calls the health route. It logs how long each reply took, and keeps what was said out of LiveKit's log lines. `agent/check.py` checks your keys and times Claude.
+- `web/`: one page that starts and ends a call, shows whether Lakshmi is listening, thinking or speaking, and shows what was said.
 - `e2e/`: tests of what the page says when a call can't be taken or doesn't connect.
 - `data/`: all the bank's records and the test callers. Nothing reads them yet, apart from the tests that check they agree with each other.
 
 ## How to run it
 
 - `npm run check:keys` checks the keys in `.env` and times Haiku 5.5
-- `npm run dev` starts the backend on port 8000, Noor, and the web app on http://localhost:5173
-- `uv run -m agent console --text` lets you type to Noor in the terminal, with no microphone
+- `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173
+- `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone
 - `npm run check` runs every check
 
-## How quickly Noor replies
+## How quickly Lakshmi replies
 
-One live call on December 29, 2026, with Haiku 5.5, from a laptop running everything with `npm run dev`. The wait is from the caller's last word to Noor's first, over 11 replies:
+One live call on December 29, 2026, with Haiku 5.5, from a laptop running everything with `npm run dev`. The wait is from the caller's last word to Lakshmi's first, over 11 replies. She had her earlier voice, Olivia, on that call:
 
-| | Wait for Noor | Claude's first output |
+| | Wait for Lakshmi | Claude's first output |
 |---|---|---|
 | Median | 2.15 s | 0.78 s |
 | Slowest | 16.32 s | 11.71 s |
@@ -31,6 +31,6 @@ The spec asks for two seconds on a typical turn, so this just misses it. In the 
 
 ## Known gaps
 
-- **Noor's typical reply is slightly over two seconds.** The owner accepted this for now. Phase 7 times it again, when Noor runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
-- **Noor doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`.
+- **Lakshmi's typical reply is slightly over two seconds.** The owner accepted this for now. Phase 7 times it again, when Lakshmi runs on LiveKit Cloud and no longer reaches Claude through a laptop's connection.
+- **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.

@@ -1,10 +1,10 @@
 {
-  "name": "Dunelark Bank",
+  "name": "India Bharat Bank",
   "country": "United Arab Emirates",
   "currency": "AED",
   "timezone": "Asia/Dubai",
-  "agent_name": "Noor",
-  "email": "cards@dunelark.example",
+  "agent_name": "Lakshmi",
+  "email": "cards@indiabharatbank.example",
   "calls": {
     "max_minutes": 8,
     "max_at_once": 5,

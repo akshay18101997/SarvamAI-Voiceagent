@@ -1,6 +1,6 @@
-# Noor, a voice agent for Dunelark Bank
+# Lakshmi, a voice agent for India Bharat Bank
 
-Noor is an AI assistant that helps people choose a credit card by talking to them. Dunelark Bank is fictional, and so is everything in `data/`.
+Lakshmi is an AI assistant that helps people choose a credit card by talking to them. India Bharat Bank is fictional, and so is everything in `data/`.
 
 This folder is a starter: the documents, the data, a small working voice pipeline and a plan. Your coding agent builds the rest from `docs/PLAN.md`.
 
@@ -40,7 +40,7 @@ You need four things on your computer. Check each one in a terminal:
 
 ## Talk to her
 
-Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Noor doesn't know the bank's cards yet, but she can hear you and answer.
+Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Lakshmi doesn't know the bank's cards yet, but she can hear you and answer.
 
 Everything is also a VS Code task: **Terminal**, **Run Task**.
 
@@ -64,8 +64,8 @@ Review what it did, then ask for the next phase, or for the rest in one go:
 
 - **`npm install` fails at lefthook**: run `git init`, then `npm install` again.
 - **PowerShell says running scripts is disabled**: run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- **Noor never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key is the usual cause, and `npm run check:keys` confirms it.
-- **Your change to Noor didn't do anything**: the backend and the web app reload by themselves, but Noor doesn't. Stop `npm run dev` with Ctrl+C and start it again.
+- **Lakshmi never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key is the usual cause, and `npm run check:keys` confirms it.
+- **Your change to Lakshmi didn't do anything**: the backend and the web app reload by themselves, but Lakshmi doesn't. Stop `npm run dev` with Ctrl+C and start it again.
 - **You can't hear her**: check that the browser tab isn't muted.
 
 The project's structure follows Ed Donner's [UnderCover](https://github.com/ed-donner/undercover).

@@ -1,17 +1,17 @@
 # Tech stack
 
 - `backend/`: FastAPI and SQLite. Every API operation has an `operation_id`, a one-line docstring and no optional inputs. It holds the bank's records, creates calls, enforces the rules and serves the web app in production.
-- `agent/`: Noor, built on LiveKit Agents. She reaches the bank's records and saves details only through the backend's API.
+- `agent/`: Lakshmi, built on LiveKit Agents. She reaches the bank's records and saves details only through the backend's API.
 - `web/`: React, Vite and TypeScript, with LiveKit's React components for the call.
 - `e2e/`: Playwright tests.
-- `data/`: the business data the backend starts from. Noor never sees `data/evals/` or `data/security/`.
+- `data/`: the business data the backend starts from. Lakshmi never sees `data/evals/` or `data/security/`.
 
 Python 3.13 with uv, all in the root `pyproject.toml`. Node 26. Keys are in `.env`, and the README lists them.
 
 ## How a call works
 
 ```
-Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Noor (agent/)
+Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
        |                                                        |-- speech to text  (LiveKit Inference)
        |                                                        |-- the reply       (Claude, Anthropic API)
        |                                                        |-- text to speech  (LiveKit Inference)
@@ -23,7 +23,7 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Noor (agent/)
 | Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |
 | Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
-| Text to speech | Inworld's Olivia voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
+| Text to speech | Inworld's Anjali voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
 | Judging the test calls | The coding agent reads the transcripts in Claude Code | no API calls |
 
@@ -71,10 +71,10 @@ LiveKit Cloud's free plan includes, each month:
 
 ## Hosting
 
-- **Noor** runs on LiveKit Cloud, deployed with `lk agent create`.
+- **Lakshmi** runs on LiveKit Cloud, deployed with `lk agent create`.
 - **The backend and the web app** run together as one web service on Render.
 
-A free Render service sleeps after 15 minutes without a visitor and takes about a minute to wake. It also loses its disk when it restarts, and the saved calls with it. LiveKit's free plan doesn't keep Noor awake either, so the first call after a quiet spell can take longer to connect. That's fine for trying things out. Use paid plans while other people are testing it.
+A free Render service sleeps after 15 minutes without a visitor and takes about a minute to wake. It also loses its disk when it restarts, and the saved calls with it. LiveKit's free plan doesn't keep Lakshmi awake either, so the first call after a quiet spell can take longer to connect. That's fine for trying things out. Use paid plans while other people are testing it.
 
 ## Sources
 
@@ -86,6 +86,7 @@ Checked on December 29, 2026. Prices, limits and model names change, so check ag
 - Effort levels: https://platform.claude.com/docs/en/build-with-claude/effort
 - Claude in LiveKit: https://docs.livekit.io/agents/models/llm/anthropic/
 - LiveKit's speech models and voices: https://docs.livekit.io/agents/models/inference/ and https://docs.livekit.io/agents/models/tts/
+- Lakshmi's voice: https://inworld.ai/voices/anjali
 - LiveKit's plans: https://livekit.com/pricing
 - Render's free services: https://render.com/docs/free
 - UAE Central Bank telemarketing rules, which the opening and the callback hours are modeled on: https://cms.law/en/are/legal-updates/new-telemarketing-rules-what-the-cbuae-s-latest-regulation-means-for-licensed-financial-institutions-in-the-uae

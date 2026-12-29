@@ -9,7 +9,7 @@
       "args": ["backend.main:app", "--port", "8000"]
     },
     {
-      "name": "Noor",
+      "name": "Lakshmi",
       "type": "debugpy",
       "request": "launch",
       "module": "agent",
@@ -34,7 +34,7 @@
   "compounds": [
     {
       "name": "Everything",
-      "configurations": ["Backend", "Noor", "Web app"],
+      "configurations": ["Backend", "Lakshmi", "Web app"],
       "stopAll": true
     }
   ]

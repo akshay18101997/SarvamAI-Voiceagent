@@ -8,8 +8,8 @@ import {
 const LABELS: Partial<Record<AgentState, string>> = {
   listening: "Listening",
   thinking: "Thinking",
-  speaking: "Noor is speaking",
-  failed: "Noor didn't pick up. End the call and try again.",
+  speaking: "Lakshmi is speaking",
+  failed: "Lakshmi didn't pick up. End the call and try again.",
 };
 
 export function Conversation() {
@@ -19,12 +19,12 @@ export function Conversation() {
   return (
     <section>
       <BarVisualizer state={state} track={audioTrack} barCount={5} />
-      <p role="status">{LABELS[state] ?? "Connecting you to Noor"}</p>
+      <p role="status">{LABELS[state] ?? "Connecting you to Lakshmi"}</p>
       <ol>
         {lines.map(({ text, streamInfo, participantInfo }) => (
           <li key={streamInfo.id}>
             <b>
-              {participantInfo.identity === agent?.identity ? "Noor" : "You"}
+              {participantInfo.identity === agent?.identity ? "Lakshmi" : "You"}
             </b>{" "}
             {text}
           </li>

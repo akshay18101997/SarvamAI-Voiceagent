@@ -1,7 +1,7 @@
 [project]
-name = "dunelark-voice-agent"
+name = "india-bharat-voice-agent"
 version = "0.1.0"
-description = "Noor, a voice agent that helps people choose a Dunelark Bank credit card"
+description = "Lakshmi, a voice agent that helps people choose an India Bharat Bank credit card"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.170.1",

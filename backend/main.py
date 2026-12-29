@@ -1,4 +1,4 @@
-"""The Dunelark Bank backend."""
+"""The India Bharat Bank backend."""
 
 import os
 from datetime import timedelta
@@ -11,9 +11,9 @@ from pydantic import BaseModel
 
 load_dotenv(override=True)
 
-AGENT_NAME = "noor"
+AGENT_NAME = "lakshmi"
 
-app = FastAPI(title="Dunelark Bank")
+app = FastAPI(title="India Bharat Bank")
 
 
 class Call(BaseModel):
@@ -32,7 +32,7 @@ def health() -> dict[str, str]:
 
 @app.post("/api/calls", operation_id="create_call")
 def create_call() -> Call:
-    """Create a call and ask Noor to join it."""
+    """Create a call and ask Lakshmi to join it."""
     call_id = uuid4().hex
     token = (
         api.AccessToken()

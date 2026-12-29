@@ -1,7 +1,7 @@
 [
   {
-    "card_id": "DL-EVERYDAY",
-    "name": "Dunelark Everyday",
+    "card_id": "IB-EVERYDAY",
+    "name": "India Bharat Everyday",
     "in_short": "A free cashback card with one simple rate on everything.",
     "best_for": "A first credit card, mixed spending, or anyone who does not want an annual fee.",
     "not_for": "Frequent travelers, or anyone who carries a balance from month to month.",
@@ -24,8 +24,8 @@
     "free_additional_cards": 2
   },
   {
-    "card_id": "DL-FAMILY",
-    "name": "Dunelark Family",
+    "card_id": "IB-FAMILY",
+    "name": "India Bharat Family",
     "in_short": "Higher cashback on supermarkets, school fees and household bills.",
     "best_for": "Households with a big supermarket shop, school fees and utility bills.",
     "not_for": "Anyone who spends less than 3,000 dirhams a month on the card, since the higher rates need it.",
@@ -55,8 +55,8 @@
     "free_additional_cards": 4
   },
   {
-    "card_id": "DL-VOYAGER",
-    "name": "Dunelark Voyager",
+    "card_id": "IB-VOYAGER",
+    "name": "India Bharat Voyager",
     "in_short": "A travel card with miles on everything and a lower fee abroad.",
     "best_for": "People who take three or more trips a year.",
     "not_for": "Anyone who rarely travels, since the miles are worth the most on travel.",
@@ -86,8 +86,8 @@
     "free_additional_cards": 2
   },
   {
-    "card_id": "DL-HORIZON",
-    "name": "Dunelark Horizon",
+    "card_id": "IB-HORIZON",
+    "name": "India Bharat Horizon",
     "in_short": "The premium travel card, with the most miles and unlimited lounges.",
     "best_for": "People who travel most months and spend a lot abroad.",
     "not_for": "Anyone taking fewer than six trips a year, who would do better on Voyager.",
@@ -118,8 +118,8 @@
     "free_additional_cards": 6
   },
   {
-    "card_id": "DL-STEADY",
-    "name": "Dunelark Steady",
+    "card_id": "IB-STEADY",
+    "name": "India Bharat Steady",
     "in_short": "A low interest card with no rewards, for paying a balance down.",
     "best_for": "Anyone who carries a balance most months, or wants to move one from another bank.",
     "not_for": "Anyone who pays in full every month, who would earn more on a rewards card.",

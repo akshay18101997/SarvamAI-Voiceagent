@@ -17,7 +17,7 @@ From Google Fonts, installed with npm so the page loads nothing from Google:
 - **Ink on light backgrounds**: Ink `#1B2A38`
 - **Ink on dark backgrounds**: Mist `#DBE5EA`
 
-Noor's three states are Listening in Lagoon, Thinking in Dune and Speaking in Sky. Never rely on the color alone: the state is always written next to it.
+Lakshmi's three states are Listening in Lagoon, Thinking in Dune and Speaking in Sky. Never rely on the color alone: the state is always written next to it.
 
 For small text, use Lagoon `#0B6E6E` and Hibiscus `#B0304A` on light backgrounds, and `#6CCAC4` and `#F08A9B` on dark ones. Dune and Sky are too bright for small text.
 
@@ -39,10 +39,10 @@ Panels are rounded with no outline. The page works on a phone held in one hand, 
 
 Plain English in US spelling. Short labels, no jargon and no exclamation marks. Money is in dirhams, written `AED 1,575` on screen and "1,575 dirhams" when spoken.
 
-## Noor's voice
+## Lakshmi's voice
 
 - Warm, calm and quick to the point, like a good person on a front desk. Never pushy.
-- The voice is Olivia from Inworld, a friendly British voice, through LiveKit.
+- The voice is Anjali from Inworld, a clear and helpful Indian English voice, through LiveKit.
 - One or two short sentences, then a pause for the customer. No lists read aloud.
 - She says "about 35 dirhams a month", not "AED 34.90 p.m.". She gives exact figures when asked, and in the key facts.
 - She says rates as "3.49 percent a month".

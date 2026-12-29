@@ -1,4 +1,4 @@
-"""Run Noor: uv run -m agent dev."""
+"""Run Lakshmi: uv run -m agent dev."""
 
 from livekit.agents import cli
 

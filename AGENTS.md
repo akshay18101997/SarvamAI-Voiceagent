@@ -1,8 +1,8 @@
-# Dunelark voice agent
+# India Bharat Bank voice agent
 
 ## What this is
 
-Dunelark Bank is a fictional bank in the UAE. This project builds Noor, a voice agent that helps people choose one of its five credit cards. Anyone can open the web app, press a button and talk to her. She recommends a card, explains it, handles objections, answers questions from an FAQ, and starts an application or books a callback.
+India Bharat Bank is a fictional bank in the UAE. This project builds Lakshmi, a voice agent that helps people choose one of its five credit cards. Anyone can open the web app, press a button and talk to her. She recommends a card, explains it, handles objections, answers questions from an FAQ, and starts an application or books a callback.
 
 You're working with the person who owns the project. They direct the work and review it. You plan, build and check it as `docs/PROCESS.md` describes. They may be on Windows, where the terminal in VS Code is PowerShell, or on a Mac. Give commands that work on their system, and explain things in plain English when they ask.
 
@@ -14,7 +14,7 @@ IMPORTANT: before you plan, build or change anything, or answer questions about 
 2. `docs/TECH_STACK.md`: the tech choices, what each costs and what Claude Opus 5.6 needs from our code
 3. `docs/CODE_STANDARDS.md`: how to write the code
 4. `docs/PROCESS.md`: how to plan, build and check the work
-5. `docs/BRAND.md`: how it looks, and how Noor sounds
+5. `docs/BRAND.md`: how it looks, and how Lakshmi sounds
 6. `docs/STATUS.md`: what's built so far and how to run it
 7. `docs/PLAN.md`: the plan for the pilot, in seven phases
 
@@ -25,7 +25,7 @@ Treat the documents in `docs/` as the customer's requirements. Build only what t
 - `docs/`: the documents above
 - `data/`: the bank's records, the FAQ and the test callers, described in `data/README.md`
 - `backend/`: the API, the rules and the database
-- `agent/`: Noor
+- `agent/`: Lakshmi
 - `web/`: the caller's page and the team's pages
 - `e2e/`: end-to-end tests
 - `.vscode/`: the tasks, debug settings and extensions for VS Code
@@ -34,6 +34,6 @@ Treat the documents in `docs/` as the customer's requirements. Build only what t
 
 - LiveKit changes quickly. Look things up with the `livekit-docs` MCP server before you use them, not from memory.
 - Claude Opus 5.6 rejects requests that older models accept. The list is in `docs/TECH_STACK.md`, and `agent/tests/test_agent.py` checks it.
-- The rules belong in the backend. Noor's instructions make her polite; the backend makes her safe.
+- The rules belong in the backend. Lakshmi's instructions make her polite; the backend makes her safe.
 - `data/evals/held_out.json` stays closed until you're asked to score it.
 - `.env` holds real keys. Never print it, read it or commit it. To see whether the keys work, run `npm run check:keys`.

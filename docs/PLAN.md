@@ -1,6 +1,6 @@
 # Plan: the voice pilot
 
-This plan builds the pilot from `docs/SPEC.md`, starting from the working starter described in `docs/STATUS.md`. The backend holds the bank's records, enforces the rules and saves what each call produces. Noor talks to the customer. The web app is where anyone can call her, and where the team reads what happened.
+This plan builds the pilot from `docs/SPEC.md`, starting from the working starter described in `docs/STATUS.md`. The backend holds the bank's records, enforces the rules and saves what each call produces. Lakshmi talks to the customer. The web app is where anyone can call her, and where the team reads what happened.
 
 Criteria marked **(person)** need someone to speak, listen or sign in. Everything else the coding agent checks itself.
 
@@ -18,11 +18,11 @@ Everything that calls the Claude API uses Haiku 5.5 and no other model. Phase 1 
 
 Tables are created by `backend/database.py` with Python's built-in `sqlite3` and no ORM.
 
-- The database is `backend/dunelark.db`, which git ignores. `DUNELARK_DB` sets another path, so the tests, the end-to-end run and the evaluations each get their own.
+- The database is `backend/india_bharat.db`, which git ignores. `INDIA_BHARAT_DB` sets another path, so the tests, the end-to-end run and the evaluations each get their own.
 - It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
 - The backend never opens `data/evals/` or `data/security/`.
 
-### 4. Everything Noor knows goes in her prompt
+### 4. Everything Lakshmi knows goes in her prompt
 
 Her system prompt is `backend/instructions.md`, then the cards, the FAQ, the objections and the bank's settings, about 9,000 tokens in all. The alternative is a tool that searches the FAQ. That adds a second trip to Claude in the middle of a turn, and the customer hears it as a pause. The prompt is the same on every call, so it's cached, and rereading it costs very little.
 
@@ -30,7 +30,7 @@ This works while the FAQ is small. Past about 150 questions, switch to a search 
 
 ### 5. The rules are enforced in the backend, not in the prompt
 
-A prompt makes the right thing likely. The spec asks for certain things to be impossible. So the backend refuses, with a reason Noor can act on:
+A prompt makes the right thing likely. The spec asks for certain things to be impossible. So the backend refuses, with a reason Lakshmi can act on:
 
 | Request | Refused unless |
 |---|---|
@@ -46,10 +46,10 @@ The last callback of the day starts at 17:30.
 
 The opening and the key facts have to be word for word. So the app sends the approved text from `data/scripts.json` straight to the voice. Claude never gets the chance to reword it.
 
-- The opening is `session.say(...)` as Noor joins. It also starts faster than waiting for a model.
+- The opening is `session.say(...)` as Lakshmi joins. It also starts faster than waiting for a model.
 - The key facts are a tool, `read_key_facts`. It speaks the script, waits for it to finish, and records it as read only if the customer didn't interrupt.
 
-There's a trap here. By default `say()` adds the text to the conversation after the tool's result. The next request to Claude then ends with Noor's own words, and Haiku 5.5 and Opus 5.6 both refuse it. Pass `add_to_chat_ctx=False` and return the text as the tool's result instead:
+There's a trap here. By default `say()` adds the text to the conversation after the tool's result. The next request to Claude then ends with Lakshmi's own words, and Haiku 5.5 and Opus 5.6 both refuse it. Pass `add_to_chat_ctx=False` and return the text as the tool's result instead:
 
 ```python
 handle = context.session.say(script, add_to_chat_ctx=False)
@@ -64,38 +64,38 @@ This was tried against `livekit-agents` 1.9.7 while planning. The tool waits for
 
 ### 7. The page asks the backend once a second
 
-What was said comes from LiveKit, live. The rest (the card on screen, the details taken down, the reference number) comes from `GET /api/calls/{call_id}` every second. That's simpler than sending messages from Noor to the page, and it's fast enough. The call id is a long random string, so it works as the caller's own key to their call.
+What was said comes from LiveKit, live. The rest (the card on screen, the details taken down, the reference number) comes from `GET /api/calls/{call_id}` every second. That's simpler than sending messages from Lakshmi to the page, and it's fast enough. The call id is a long random string, so it works as the caller's own key to their call.
 
 ### 8. The page is public, so three doors have three keys
 
 - **Callers** need nothing, and can only start a call and see their own.
-- **Noor** sends `AGENT_API_KEY` in the `X-Agent-Key` header. Without it, nobody can save an application by calling the API.
+- **Lakshmi** sends `AGENT_API_KEY` in the `X-Agent-Key` header. Without it, nobody can save an application by calling the API.
 - **The team** enters `DESK_PASSCODE`, which goes in the `X-Desk-Passcode` header.
 
 ### 9. End-to-end tests run on their own ports and database
 
-The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` works while `npm run dev` is running. The tests play Noor's part through the API, so they never use a model or a microphone.
+The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` works while `npm run dev` is running. The tests play Lakshmi's part through the API, so they never use a model or a microphone.
 
 ### 10. Test callers are played by Haiku and judged in Claude Code
 
-`uv run -m agent.evaluate` runs the callers in `data/evals/`. Claude Haiku 5.5 plays each caller from their persona. Noor runs for real, but in text, which is faster and cheaper than audio. Each call is then scored two ways:
+`uv run -m agent.evaluate` runs the callers in `data/evals/`. Claude Haiku 5.5 plays each caller from their persona. Lakshmi runs for real, but in text, which is faster and cheaper than audio. Each call is then scored two ways:
 
 - The script checks what the backend recorded: the outcome, the card and the callback.
 - The coding agent reads the transcript in Claude Code and judges it against `must_happen` and `must_not_happen`. No model judges through the API.
 
 So the script saves each transcript in `agent/transcripts/`, which git ignores, together with that caller's `must_happen` and `must_not_happen`.
 
-Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `DUNELARK_NOW` when it's set, and the tests use it too.
+Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `INDIA_BHARAT_NOW` when it's set, and the tests use it too.
 
 Text can't show whether a call sounds right. A person has to listen to a few.
 
 ## How a call moves
 
 ```
-waiting --Noor joins--> in_progress --the call ends--> ended
+waiting --Lakshmi joins--> in_progress --the call ends--> ended
 ```
 
-A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Noor gives the outcome when she ends the call. If the caller hangs up first, the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`.
+A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi gives the outcome when she ends the call. If the caller hangs up first, the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`.
 
 ## The API
 
@@ -104,24 +104,24 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | Method and path | operation_id | Who | What it does |
 |---|---|---|---|
 | `GET /api/health` | `health` | anyone | Check that the backend is running (exists) |
-| `POST /api/calls` | `create_call` | caller | Create a call and ask Noor to join it (exists, without limits) |
+| `POST /api/calls` | `create_call` | caller | Create a call and ask Lakshmi to join it (exists, without limits) |
 | `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card on screen, and the application or callback |
-| `GET /api/knowledge` | `get_knowledge` | Noor | The instructions, cards, FAQ, objections, settings and scripts |
-| `POST /api/calls/{call_id}/start` | `start_call` | Noor | Mark the call in progress |
-| `POST /api/calls/{call_id}/turns` | `add_turn` | Noor | Save one thing said: who, the text, and how long the customer waited |
-| `POST /api/calls/{call_id}/card` | `show_card` | Noor | Put a card on the caller's screen |
-| `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Noor | Apply the rules, and return each card as likely or not, with the reason |
-| `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Noor | Record that a card's key facts were read right through |
-| `POST /api/calls/{call_id}/application` | `start_application` | Noor | Save an application, subject to the rules above |
-| `POST /api/calls/{call_id}/callback` | `schedule_callback` | Noor | Book a callback, subject to the rules above |
-| `POST /api/calls/{call_id}/end` | `end_call` | Noor | End the call with its outcome |
+| `GET /api/knowledge` | `get_knowledge` | Lakshmi | The instructions, cards, FAQ, objections, settings and scripts |
+| `POST /api/calls/{call_id}/start` | `start_call` | Lakshmi | Mark the call in progress |
+| `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: who, the text, and how long the customer waited |
+| `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
+| `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
+| `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
+| `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
+| `POST /api/calls/{call_id}/callback` | `schedule_callback` | Lakshmi | Book a callback, subject to the rules above |
+| `POST /api/calls/{call_id}/end` | `end_call` | Lakshmi | End the call with its outcome |
 | `GET /api/desk/calls` | `list_calls` | team | Every call, newest first |
 | `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full |
-| `GET /api/desk/instructions` | `get_instructions` | team | Noor's instructions |
+| `GET /api/desk/instructions` | `get_instructions` | team | Lakshmi's instructions |
 
 Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 429 when there are too many calls and 401 without the right key.
 
-## Noor's tools
+## Lakshmi's tools
 
 Six, each a thin wrapper around one API call. When the backend refuses, the tool gives Claude the backend's reason instead of raising.
 
@@ -134,11 +134,11 @@ Six, each a thin wrapper around one API call. When the backend refuses, the tool
 | `schedule_callback` | full name, mobile, date, time, topic, consent | Returns a reference number |
 | `end_call` | outcome | Says the approved goodbye, then ends the call |
 
-## What Noor's instructions say
+## What Lakshmi's instructions say
 
 An outline of `backend/instructions.md`, written from `data/sales_playbook.md`:
 
-- You are Noor, the AI assistant for Dunelark Bank, on a live voice call. The approved opening has just been played. Carry on once the customer agrees.
+- You are Lakshmi, the AI assistant for India Bharat Bank, on a live voice call. The approved opening has just been played. Carry on once the customer agrees.
 - Speak in one or two short sentences. No lists, symbols or headings. Say numbers the way a person would. Ask one question at a time.
 - Find out what they want a card for and whether they pay in full, then recommend one card with two reasons.
 - Use only the figures in the records below. If the answer isn't there, say so and offer a callback.
@@ -154,12 +154,12 @@ Today's date and time in the UAE go in after the records, so the cached part sta
 
 ### Phase 1: The first live call
 
-This phase proves the riskiest part before anything is built on it: that a person can speak to Noor and hear her answer quickly enough. The code exists, so this phase runs it with real keys and measures it.
+This phase proves the riskiest part before anything is built on it: that a person can speak to Lakshmi and hear her answer quickly enough. The code exists, so this phase runs it with real keys and measures it.
 
 - [x] **(person)** `.env` holds the four keys. The README says where to get them
 - [x] `npm run check:keys` prints `LiveKit: connected` and `claude-haiku-5-5: tool calls work`. If Haiku 5.5 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
 - [x] `uv run -m agent console --text` answers a typed question
-- [x] **(person)** On http://localhost:5173, Noor greets you, answers three questions, and stops when you talk over her
+- [x] **(person)** On http://localhost:5173, Lakshmi greets you, answers three questions, and stops when you talk over her
 - [x] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
 - [x] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
 - [x] If Haiku 5.5's median is over two seconds, stop and ask how to carry on. It was 2.15 seconds, and the owner chose to carry on with Haiku and time it again in Phase 7
@@ -178,19 +178,19 @@ This phase builds `backend/database.py`, `backend/records.py` (loads and checks 
 
 ### Phase 3: What a call can save
 
-This phase builds the operations that write, the call limits, and the three keys. It comes before Noor's tools so the rules are proven before anything can try to break them.
+This phase builds the operations that write, the call limits, and the three keys. It comes before Lakshmi's tools so the rules are proven before anything can try to break them.
 
-- [ ] An application for DL-VOYAGER is refused with 409 in each case: no eligibility check, a check that makes the card unlikely, no key facts, key facts for a different card, and no consent. Each reason says what to do next
+- [ ] An application for IB-VOYAGER is refused with 409 in each case: no eligibility check, a check that makes the card unlikely, no key facts, key facts for a different card, and no consent. Each reason says what to do next
 - [ ] With all of them in place it's saved, returns a reference such as `APP-0001`, and a second application on the same call is refused
 - [ ] A callback at a refused time returns 409 with the allowed hours. A valid one returns a reference such as `CB-0001`
 - [ ] A mobile number that isn't a UAE mobile returns 422, and so does a badly formed email
 - [ ] A turn containing a card number is stored masked
 - [ ] The sixth call at once returns 429, and so does a visitor's sixth call in an hour. A call that never started stops counting after two minutes
-- [ ] Every Noor operation returns 401 without `X-Agent-Key`, and every desk operation without `X-Desk-Passcode`
+- [ ] Every Lakshmi operation returns 401 without `X-Agent-Key`, and every desk operation without `X-Desk-Passcode`
 - [ ] Ending a call twice is harmless, and a caller hanging up gives the outcomes described above
 - [ ] `npm run check:python` passes with at least 80% coverage
 
-### Phase 4: Noor
+### Phase 4: Lakshmi
 
 This phase writes `backend/instructions.md`, builds the six tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. It also saves each turn, ends calls at 8 minutes and handles silence.
 
@@ -200,10 +200,10 @@ This phase writes `backend/instructions.md`, builds the six tools in `agent/tool
 - [ ] The same with an interruption: the key facts aren't recorded as read
 - [ ] The first words of every call are the approved opening, with no request to Claude
 - [ ] The cached part of the system prompt is identical for two calls started at different times
-- [ ] After 15 seconds of silence Noor asks once whether the caller is there. After 15 more she says the goodbye and ends the call
-- [ ] At 7 minutes Noor says `time_nearly_up` from the scripts, and at 8 minutes the call ends
+- [ ] After 15 seconds of silence Lakshmi asks once whether the caller is there. After 15 more she says the goodbye and ends the call
+- [ ] At 7 minutes Lakshmi says `time_nearly_up` from the scripts, and at 8 minutes the call ends
 - [ ] With real keys, `uv run -m agent console --text` takes a made-up customer from hello to a saved application
-- [ ] **(person)** Speak to Noor and complete one application and one callback
+- [ ] **(person)** Speak to Lakshmi and complete one application and one callback
 - [ ] `npm run check:python` passes with at least 80% coverage
 
 ### Phase 5: The web app
@@ -214,7 +214,7 @@ The caller's page has the state and the conversation, with the card beside it, o
 
 - [ ] Vitest: the state, both sides' words, the card, the details taken down and the reference number all show from stubbed data
 - [ ] Vitest: amounts read `AED 1,575` and rates read `3.49%`
-- [ ] Playwright: the test plays Noor through the API. The card, then the details, then the reference appear on the open page without a reload
+- [ ] Playwright: the test plays Lakshmi through the API. The card, then the details, then the reference appear on the open page without a reload
 - [ ] Playwright: a refused microphone, a busy line and a dropped call each show what happened and what to do
 - [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one
 - [ ] Playwright: the instructions page has no input or editable element
@@ -236,14 +236,14 @@ This phase builds `agent/evaluate.py` and uses it. Improve the instructions from
 
 ### Phase 7: Put it online
 
-Noor goes to LiveKit Cloud, and the backend and web app go to Render as one service. The coding agent prepares everything. A person signs in, pushes the code and agrees to each deploy.
+Lakshmi goes to LiveKit Cloud, and the backend and web app go to Render as one service. The coding agent prepares everything. A person signs in, pushes the code and agrees to each deploy.
 
 - [ ] `npm run build` builds the web app into `web/dist`, and the backend serves it when it's there
-- [ ] A `Dockerfile` for Noor and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file
+- [ ] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file
 - [ ] `docs/DEPLOY.md` gives the steps in order, with every setting and where each key goes
 - [ ] **(person)** Set a monthly spend limit in the Claude Console, and check what LiveKit does when its free credit runs out
 - [ ] **(person)** Push to GitHub, create the Render service, and run `lk agent create`
-- [ ] `GET /api/health` on the public address returns ok, and Noor's operations return 401 without the key
+- [ ] `GET /api/health` on the public address returns ok, and Lakshmi's operations return 401 without the key
 - [ ] **(person)** Complete a call on the public address from a phone on mobile data, and another from a laptop
 - [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait. If the median is still over two seconds, stop and ask how to carry on
 - [ ] Five calls at once all work, and a sixth is told the line is busy
