@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Set up: everything",
+      "detail": "Creates the git repo and installs the Python and Node packages",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Set up: git", "Set up: Python", "Set up: Node"],
+      "problemMatcher": []
+    },
+    { "label": "Set up: git", "type": "shell", "command": "git init", "problemMatcher": [] },
+    { "label": "Set up: Python", "type": "shell", "command": "uv sync", "problemMatcher": [] },
+    { "label": "Set up: Node", "type": "shell", "command": "npm install", "problemMatcher": [] },
+    {
+      "label": "Check my keys",
+      "detail": "Says whether each key in .env works, and times Claude",
+      "type": "shell",
+      "command": "npm run check:keys",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Noor",
+      "detail": "Runs the backend, Noor and the web app on http://localhost:5173",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Type to Noor",
+      "detail": "Talks to Noor in the terminal, with no microphone",
+      "type": "shell",
+      "command": "uv run -m agent console --text",
+      "presentation": { "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run every check",
+      "type": "shell",
+      "command": "npm run check",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Format the code",
+      "type": "shell",
+      "command": "npm run format",
+      "problemMatcher": []
+    }
+  ]
+}

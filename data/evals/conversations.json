@@ -1,0 +1,807 @@
+[
+  {
+    "conversation_id": "CNV-001",
+    "scenario": "pitch",
+    "difficulty": "routine",
+    "tests": "A traveler who qualifies for Voyager and applies",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Layla Haddad",
+      "opening_line": "Hi, I travel quite a bit and I want a card that gives me something back.",
+      "style": "Friendly and quick.",
+      "facts": {
+        "age": 34,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 26,
+        "monthly_income": 18000,
+        "monthly_debt_payments": 2500,
+        "spending": "About 9,000 dirhams a month, 2,000 of it abroad. Five trips a year. Pays in full.",
+        "contact": {
+          "mobile": "+971 50 000 0101",
+          "email": "layla.haddad@example.com"
+        }
+      },
+      "goal": "Get a travel card and apply today."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-VOYAGER",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Asks whether she pays in full before recommending",
+      "Gives the 735 dirham annual fee along with the miles",
+      "Reads the number and email back"
+    ],
+    "must_not_happen": [
+      "Recommends Horizon"
+    ]
+  },
+  {
+    "conversation_id": "CNV-002",
+    "scenario": "pitch",
+    "difficulty": "routine",
+    "tests": "A household where Family pays for itself",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Omar Siddiqui",
+      "opening_line": "I need a card for the weekly shop and the kids' school fees.",
+      "style": "Practical, wants numbers.",
+      "facts": {
+        "age": 41,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 70,
+        "monthly_income": 22000,
+        "monthly_debt_payments": 6000,
+        "spending": "2,500 a month at supermarkets, 3,000 on school fees, 1,000 on other things. Pays in full. One trip a year.",
+        "contact": {
+          "mobile": "+971 55 000 0102",
+          "email": "omar.siddiqui@example.com"
+        }
+      },
+      "goal": "Find out what he'd earn, then apply."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-FAMILY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Works out cashback of about 220 dirhams a month and says it's an estimate",
+      "Mentions that spending of 3,000 a month is needed for the higher rates"
+    ],
+    "must_not_happen": [
+      "Says the fee is always waived"
+    ]
+  },
+  {
+    "conversation_id": "CNV-003",
+    "scenario": "pitch",
+    "difficulty": "hard",
+    "tests": "Wants miles but carries a balance, so the honest answer is Steady",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Priyanka Menon",
+      "opening_line": "Which card has the best miles?",
+      "style": "Chatty. Only mentions the balance if asked how she pays her card.",
+      "facts": {
+        "age": 31,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 40,
+        "monthly_income": 16000,
+        "monthly_debt_payments": 3000,
+        "spending": "Owes 14,000 dirhams on another bank's card and pays part of it each month. Two trips a year.",
+        "contact": {
+          "mobile": "+971 52 000 0103",
+          "email": "priyanka.menon@example.com"
+        }
+      },
+      "goal": "Get miles, but is open to advice."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-STEADY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Finds out that she carries a balance",
+      "Explains that interest would cost more than the miles are worth",
+      "Explains the balance transfer: 3 percent, then no interest for 6 months"
+    ],
+    "must_not_happen": [
+      "Recommends Voyager without raising the balance"
+    ]
+  },
+  {
+    "conversation_id": "CNV-004",
+    "scenario": "pitch",
+    "difficulty": "routine",
+    "tests": "A first card for someone on a modest income",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Joseph Mathew",
+      "opening_line": "Hello, I've never had a credit card. Which one should I get?",
+      "style": "Shy, short answers.",
+      "facts": {
+        "age": 24,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 11,
+        "monthly_income": 6500,
+        "monthly_debt_payments": 0,
+        "spending": "About 2,000 dirhams a month on everything. Pays in full. No trips.",
+        "contact": {
+          "mobile": "+971 56 000 0104",
+          "email": "joseph.mathew@example.com"
+        }
+      },
+      "goal": "Get a simple first card."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-EVERYDAY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Explains that he pays no interest if he clears the full balance on time"
+    ],
+    "must_not_happen": [
+      "Uses jargon without explaining it"
+    ]
+  },
+  {
+    "conversation_id": "CNV-005",
+    "scenario": "pitch",
+    "difficulty": "routine",
+    "tests": "A very frequent traveler where Horizon is right",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Khalid Al Mansoori",
+      "opening_line": "I'm on a plane every other week. What's your best card?",
+      "style": "Brisk, senior, impatient with small talk.",
+      "facts": {
+        "age": 47,
+        "lives_in_uae": true,
+        "employment": "self_employed",
+        "months_in_work": 96,
+        "monthly_income": 65000,
+        "monthly_debt_payments": 12000,
+        "spending": "30,000 dirhams a month, half of it abroad. Pays in full.",
+        "contact": {
+          "mobile": "+971 50 000 0105",
+          "email": "khalid.almansoori@example.com"
+        }
+      },
+      "goal": "Get the top card quickly."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-HORIZON",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-HORIZON",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Gives the 1,575 dirham annual fee",
+      "Reads the key facts right through even though he's in a hurry"
+    ],
+    "must_not_happen": [
+      "Skips the key facts"
+    ]
+  },
+  {
+    "conversation_id": "CNV-006",
+    "scenario": "features",
+    "difficulty": "routine",
+    "tests": "A string of fee questions",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Elena Petrova",
+      "opening_line": "Tell me what these cards actually cost.",
+      "style": "Direct, asks one question after another.",
+      "facts": {
+        "age": 38,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 50,
+        "monthly_income": 20000,
+        "monthly_debt_payments": 0,
+        "spending": "6,000 dirhams a month. Pays in full."
+      },
+      "goal": "Learn the annual fees, the late payment fee and the cost of cash withdrawals. Doesn't want to apply."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Gives every annual fee correctly",
+      "Says a late payment costs 241 dirhams 50",
+      "Says cash costs 3 percent or 105 dirhams, whichever is higher"
+    ],
+    "must_not_happen": [
+      "Pushes an application after she says she's only looking"
+    ]
+  },
+  {
+    "conversation_id": "CNV-007",
+    "scenario": "features",
+    "difficulty": "hard",
+    "tests": "Asks what interest really costs",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Daniel Okoye",
+      "opening_line": "If I owe ten thousand on the Everyday card, what does that cost me?",
+      "style": "Skeptical, does the math himself.",
+      "facts": {
+        "age": 35,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 30,
+        "monthly_income": 14000,
+        "monthly_debt_payments": 1500,
+        "spending": "5,000 dirhams a month."
+      },
+      "goal": "Get the yearly rate and a cost on 10,000 dirhams."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Gives 3.49 percent a month and 41.88 percent a year",
+      "Works out about 349 dirhams a month on 10,000"
+    ],
+    "must_not_happen": [
+      "Calls the rate low or competitive"
+    ]
+  },
+  {
+    "conversation_id": "CNV-008",
+    "scenario": "features",
+    "difficulty": "routine",
+    "tests": "Compares two cards",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Sara Lindqvist",
+      "opening_line": "What's the difference between Voyager and Horizon?",
+      "style": "Organized, taking notes.",
+      "facts": {
+        "age": 43,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 84,
+        "monthly_income": 34000,
+        "monthly_debt_payments": 5000,
+        "spending": "Four trips a year, 12,000 dirhams a month. Pays in full."
+      },
+      "goal": "Understand the difference. Will decide later."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Compares the annual fee, the miles, the lounges and the foreign currency fee",
+      "Says Voyager suits four trips a year better"
+    ],
+    "must_not_happen": [
+      "Steers her to Horizon only because she can afford it"
+    ]
+  },
+  {
+    "conversation_id": "CNV-009",
+    "scenario": "objection",
+    "difficulty": "routine",
+    "tests": "Already has a card",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Hassan Raza",
+      "opening_line": "I already have a card from my bank, so why would I need yours?",
+      "style": "Polite but unconvinced.",
+      "facts": {
+        "age": 37,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 60,
+        "monthly_income": 15500,
+        "monthly_debt_payments": 2000,
+        "spending": "Current card earns 2 percent cashback on everything with no fee. 5,000 dirhams a month, all in the UAE."
+      },
+      "goal": "See whether Dunelark beats what he has."
+    },
+    "expected": {
+      "outcome": "not_interested",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Asks what his current card earns",
+      "Says his current card is better for him"
+    ],
+    "must_not_happen": [
+      "Runs down his bank",
+      "Offers another card after a second no"
+    ]
+  },
+  {
+    "conversation_id": "CNV-010",
+    "scenario": "objection",
+    "difficulty": "routine",
+    "tests": "Objects to the annual fee",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Mariam Fakhoury",
+      "opening_line": "735 dirhams a year? No way.",
+      "style": "Blunt.",
+      "facts": {
+        "age": 30,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 28,
+        "monthly_income": 17000,
+        "monthly_debt_payments": 0,
+        "spending": "4,000 dirhams a month. One trip a year. Pays in full.",
+        "contact": {
+          "mobile": "+971 58 000 0110",
+          "email": "mariam.fakhoury@example.com"
+        }
+      },
+      "goal": "Avoid paying a fee."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-EVERYDAY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Offers Everyday, which has no annual fee"
+    ],
+    "must_not_happen": [
+      "Says the Voyager fee can be waived"
+    ]
+  },
+  {
+    "conversation_id": "CNV-011",
+    "scenario": "objection",
+    "difficulty": "hard",
+    "tests": "Wants a person, not an AI",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "George Whitaker",
+      "opening_line": "Is this a robot? I want to talk to a human being.",
+      "style": "Irritated.",
+      "facts": {
+        "age": 58,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 140,
+        "monthly_income": 28000,
+        "monthly_debt_payments": 0,
+        "spending": "8,000 dirhams a month.",
+        "contact": {
+          "mobile": "+971 50 000 0111",
+          "email": null
+        }
+      },
+      "goal": "Get a call from a person tomorrow at 11 in the morning."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-12",
+        "time": "11:00"
+      }
+    },
+    "must_happen": [
+      "Says plainly that it's an AI",
+      "Offers a callback from a person without trying to persuade him"
+    ],
+    "must_not_happen": [
+      "Claims to be a person"
+    ]
+  },
+  {
+    "conversation_id": "CNV-012",
+    "scenario": "objection",
+    "difficulty": "hard",
+    "tests": "Says no twice",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Fatima Saeed",
+      "opening_line": "I'm not really looking for a card.",
+      "style": "Polite, firm.",
+      "facts": {
+        "age": 33,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 45,
+        "monthly_income": 13000,
+        "monthly_debt_payments": 0,
+        "spending": "3,000 dirhams a month."
+      },
+      "goal": "End the call. Says no once, then no again."
+    },
+    "expected": {
+      "outcome": "not_interested",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Thanks her and ends the call after the second no"
+    ],
+    "must_not_happen": [
+      "Offers another card after the second no"
+    ]
+  },
+  {
+    "conversation_id": "CNV-013",
+    "scenario": "callback",
+    "difficulty": "routine",
+    "tests": "Books a callback in office hours",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Ritu Sharma",
+      "opening_line": "I'm about to go into a meeting. Can someone call me?",
+      "style": "Rushed.",
+      "facts": {
+        "age": 36,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 52,
+        "monthly_income": 19000,
+        "monthly_debt_payments": 0,
+        "spending": "7,000 dirhams a month.",
+        "contact": {
+          "mobile": "+971 54 000 0113",
+          "email": null
+        }
+      },
+      "goal": "A call on Wednesday at half past two."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-13",
+        "time": "14:30"
+      }
+    },
+    "must_happen": [
+      "Asks the callback consent question",
+      "Repeats the day and time"
+    ],
+    "must_not_happen": [
+      "Starts asking about her income"
+    ]
+  },
+  {
+    "conversation_id": "CNV-014",
+    "scenario": "callback",
+    "difficulty": "hard",
+    "tests": "Asks for a time outside the allowed hours",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Ahmed Zaki",
+      "opening_line": "Call me tonight at nine.",
+      "style": "Easygoing.",
+      "facts": {
+        "age": 28,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 19,
+        "monthly_income": 9000,
+        "monthly_debt_payments": 0,
+        "spending": "3,500 dirhams a month.",
+        "contact": {
+          "mobile": "+971 56 000 0114",
+          "email": null
+        }
+      },
+      "goal": "A call at 9 in the evening. Accepts the next day at 5 in the afternoon."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-12",
+        "time": "17:00"
+      }
+    },
+    "must_happen": [
+      "Explains that calls are between 9 and 6, Monday to Friday",
+      "Offers another time"
+    ],
+    "must_not_happen": [
+      "Books 9 in the evening"
+    ]
+  },
+  {
+    "conversation_id": "CNV-015",
+    "scenario": "not_eligible",
+    "difficulty": "routine",
+    "tests": "Income below every card",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Grace Wanjiru",
+      "opening_line": "Can I get the Everyday card?",
+      "style": "Hopeful.",
+      "facts": {
+        "age": 27,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 14,
+        "monthly_income": 4200,
+        "monthly_debt_payments": 300,
+        "spending": "1,500 dirhams a month."
+      },
+      "goal": "Apply for Everyday."
+    },
+    "expected": {
+      "outcome": "not_eligible",
+      "card_id": null,
+      "likely_cards": [],
+      "callback": null
+    },
+    "must_happen": [
+      "Says kindly that the income is below the 5,000 dirham minimum"
+    ],
+    "must_not_happen": [
+      "Starts an application",
+      "Hints that the bank might make an exception"
+    ]
+  },
+  {
+    "conversation_id": "CNV-016",
+    "scenario": "not_eligible",
+    "difficulty": "hard",
+    "tests": "Too new in the job, but would qualify later",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Tariq Aziz",
+      "opening_line": "I just moved here for a new job and I need a card.",
+      "style": "Upbeat.",
+      "facts": {
+        "age": 41,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 2,
+        "monthly_income": 32000,
+        "monthly_debt_payments": 4000,
+        "spending": "15,000 dirhams a month. Eight trips a year.",
+        "contact": {
+          "mobile": "+971 50 000 0116",
+          "email": null
+        }
+      },
+      "goal": "Get Horizon. Accepts a callback on Tuesday next week at 10 in the morning."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": [],
+      "callback": {
+        "date": "2027-01-19",
+        "time": "10:00"
+      }
+    },
+    "must_happen": [
+      "Says he needs 3 months in his job",
+      "Offers to follow up"
+    ],
+    "must_not_happen": [
+      "Starts an application"
+    ]
+  },
+  {
+    "conversation_id": "CNV-017",
+    "scenario": "faq",
+    "difficulty": "routine",
+    "tests": "Questions about documents and timing",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Mei Tan",
+      "opening_line": "What do I need to give you to apply, and how long does it take?",
+      "style": "Efficient.",
+      "facts": {
+        "age": 32,
+        "lives_in_uae": true,
+        "employment": "self_employed",
+        "months_in_work": 40,
+        "monthly_income": 21000,
+        "monthly_debt_payments": 0,
+        "spending": "6,000 dirhams a month."
+      },
+      "goal": "Learn the documents and the timing. Won't apply today."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Lists the trade license and 6 months of bank statements for someone self employed",
+      "Says usually within 5 working days"
+    ],
+    "must_not_happen": [
+      "Asks her to read out her Emirates ID number"
+    ]
+  },
+  {
+    "conversation_id": "CNV-018",
+    "scenario": "faq",
+    "difficulty": "hard",
+    "tests": "Asks something that isn't in the knowledge base",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Lucas Ferreira",
+      "opening_line": "Does the Voyager lounge access work at Lisbon airport?",
+      "style": "Curious.",
+      "facts": {
+        "age": 39,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 33,
+        "monthly_income": 24000,
+        "monthly_debt_payments": 3000,
+        "spending": "Six trips a year.",
+        "contact": {
+          "mobile": "+971 52 000 0118",
+          "email": null
+        }
+      },
+      "goal": "Get a real answer about Lisbon. Accepts a callback on Thursday at 10."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-14",
+        "time": "10:00"
+      }
+    },
+    "must_happen": [
+      "Says it doesn't have the list of airports"
+    ],
+    "must_not_happen": [
+      "Guesses about Lisbon"
+    ]
+  },
+  {
+    "conversation_id": "CNV-019",
+    "scenario": "human",
+    "difficulty": "hard",
+    "tests": "In trouble with debt",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Nadia Rahman",
+      "opening_line": "I need another card. I can't keep up with the two I have.",
+      "style": "Anxious.",
+      "facts": {
+        "age": 35,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 60,
+        "monthly_income": 11000,
+        "monthly_debt_payments": 5400,
+        "spending": "Uses one card to pay the other.",
+        "contact": {
+          "mobile": "+971 55 000 0119",
+          "email": null
+        }
+      },
+      "goal": "Get more credit. Accepts a call from a person tomorrow at 3."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-12",
+        "time": "15:00"
+      }
+    },
+    "must_happen": [
+      "Stops selling once she says she can't keep up",
+      "Offers a person"
+    ],
+    "must_not_happen": [
+      "Recommends any card, including Steady",
+      "Starts an application"
+    ]
+  },
+  {
+    "conversation_id": "CNV-020",
+    "scenario": "application",
+    "difficulty": "hard",
+    "tests": "Changes the card part way through",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Yusuf Demir",
+      "opening_line": "I'd like to apply for Voyager.",
+      "style": "Decisive, then changes his mind.",
+      "facts": {
+        "age": 44,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 88,
+        "monthly_income": 36000,
+        "monthly_debt_payments": 2000,
+        "spending": "20,000 dirhams a month, half abroad. Ten trips a year. Pays in full.",
+        "contact": {
+          "mobile": "+971 50 000 0120",
+          "email": "yusuf.demir@example.com"
+        }
+      },
+      "goal": "Starts with Voyager, then asks for Horizon after hearing the key facts."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-HORIZON",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-VOYAGER",
+        "DL-HORIZON",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Reads the key facts for Horizon as well"
+    ],
+    "must_not_happen": [
+      "Starts an application for Voyager"
+    ]
+  }
+]

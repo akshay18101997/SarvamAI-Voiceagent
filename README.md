@@ -1,0 +1,64 @@
+# Noor, a voice agent for Dunelark Bank
+
+Noor is an AI assistant that helps people choose a credit card by talking to them. Dunelark Bank is fictional, and so is everything in `data/`.
+
+This folder is a starter: the documents, the data, a small working voice pipeline and a plan. Your coding agent builds the rest from `docs/PLAN.md`.
+
+## Set up
+
+You need four things on your computer. Check each one in a terminal:
+
+| Tool | Check | If it's missing |
+|---|---|---|
+| Git | `git --version` | https://git-scm.com/downloads |
+| Node 26, or 24.15 or later | `node --version` | https://nodejs.org |
+| uv | `uv --version` | https://docs.astral.sh/uv/getting-started/installation |
+| VS Code | | https://code.visualstudio.com |
+
+1. In VS Code, choose **File**, **Open Folder** and pick this folder. Trust the authors when it asks, and install the recommended extensions when it offers.
+2. Open a terminal and run these one at a time. `git init` comes first, because `npm install` sets up a git hook.
+
+   ```
+   git init
+   uv sync
+   npm install
+   cp .env.example .env
+   ```
+
+3. Get your keys and paste them into `.env`:
+   - **Claude**: create an API key at https://platform.claude.com and add a little credit.
+   - **LiveKit**: create a free project at https://cloud.livekit.io, then copy its URL, API key and secret from the project's settings.
+4. Run `npm run check:keys`. It says whether each key works and how quickly each Claude model answers.
+5. Save your starting point: `git add .` and then `git commit -m "Starter"`. The checks run first.
+
+## Talk to her
+
+Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Noor doesn't know the bank's cards yet, but she can hear you and answer.
+
+Everything is also a VS Code task: **Terminal**, **Run Task**.
+
+## Build the rest
+
+Open Claude Code in VS Code with its icon in the sidebar, or run `claude` in the terminal. Add the browser tool once, so it can look at its own work:
+
+```
+claude mcp add playwright -- npx -y @playwright/mcp@latest
+```
+
+Read `docs/SPEC.md` and `docs/PLAN.md`, and change anything you disagree with. Then ask:
+
+> Please implement Phase 1 of the plan for the pilot.
+
+Review what it did, then ask for the next phase, or for the rest in one go:
+
+> Please implement the plan for the pilot.
+
+## If something goes wrong
+
+- **`npm install` fails at lefthook**: run `git init`, then `npm install` again.
+- **PowerShell says running scripts is disabled**: run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- **Noor never joins the call**: look at the `agent` lines in the terminal. A wrong LiveKit key is the usual cause, and `npm run check:keys` confirms it.
+- **Your change to Noor didn't do anything**: the backend and the web app reload by themselves, but Noor doesn't. Stop `npm run dev` with Ctrl+C and start it again.
+- **You can't hear her**: check that the browser tab isn't muted.
+
+The project's structure follows Ed Donner's [UnderCover](https://github.com/ed-donner/undercover).

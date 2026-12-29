@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["backend.main:app", "--port", "8000"]
+    },
+    {
+      "name": "Noor",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "agent",
+      "args": ["dev"],
+      "subProcess": true
+    },
+    {
+      "name": "Web app",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:web"]
+    },
+    {
+      "name": "Python tests in this file",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "--no-cov"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Everything",
+      "configurations": ["Backend", "Noor", "Web app"],
+      "stopAll": true
+    }
+  ]
+}

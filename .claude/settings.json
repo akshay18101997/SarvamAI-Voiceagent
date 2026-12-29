@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./data/evals/held_out.json)"]
+  }
+}

@@ -1,0 +1,90 @@
+# Tech stack
+
+- `backend/`: FastAPI and SQLite. Every API operation has an `operation_id`, a one-line docstring and no optional inputs. It holds the bank's records, creates calls, enforces the rules and serves the web app in production.
+- `agent/`: Noor, built on LiveKit Agents. She reaches the bank's records and saves details only through the backend's API.
+- `web/`: React, Vite and TypeScript, with LiveKit's React components for the call.
+- `e2e/`: Playwright tests.
+- `data/`: the business data the backend starts from. Noor never sees `data/evals/` or `data/security/`.
+
+Python 3.13 with uv, all in the root `pyproject.toml`. Node 26. Keys are in `.env`, listed in `.env.example`.
+
+## How a call works
+
+```
+Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Noor (agent/)
+       |                                                        |-- speech to text  (LiveKit Inference)
+       |                                                        |-- the reply       (Claude, Anthropic API)
+       |                                                        |-- text to speech  (LiveKit Inference)
+       +---- start a call, show the card ---->  backend/  <-----+  records, rules, saved details
+```
+
+| Part | Choice | Setting |
+|---|---|---|
+| Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |
+| Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
+| The brain | Claude Opus 5.6, low effort | `claude-opus-5-6`, or the model in `CLAUDE_MODEL` |
+| Text to speech | Inworld's Olivia voice, through LiveKit Inference | `inworld/inworld-tts-2` |
+| Test callers and the judge | Claude Haiku 5.5 plays the caller, Claude Sonnet 5.6 judges | `claude-haiku-5-5`, `claude-sonnet-5-6` |
+
+Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services.
+
+## Claude in a voice call
+
+Claude reads and writes text. It doesn't take in or produce audio, so speech services sit on either side of it.
+
+**Opus 5.6 is the default because it's the most capable at judgment**, such as noticing that someone who wants miles carries a balance. Its cost is time: Anthropic rates its speed "Moderate" and Haiku 5.5's "Fastest". In a voice call a slow reply feels like a dropped line. So the plan measures both on the same questions before we settle, and one line in `.env` switches:
+
+```
+CLAUDE_MODEL=claude-haiku-5-5
+```
+
+What Opus 5.6 needs from our code. The first five return an error if we get them wrong:
+
+1. **No sampling settings.** Leave out `temperature`, `top_p` and `top_k`.
+2. **Thinking can't be turned off.** Leave out `thinking`, and use effort `low` to keep it short.
+3. **No forced tool calls.** `tool_choice` can only be `auto` or `none`. Say in the instructions when to use a tool.
+4. **The last message must come from the caller's side.** LiveKit's plugin works around this for older models only. Speaking fixed text from inside a tool breaks the rule unless it uses `add_to_chat_ctx=False` (design decision 6 in `docs/PLAN.md`).
+5. **30-day data retention**, unless Anthropic has made your organization exempt.
+6. **Thinking counts toward `max_tokens`.** We allow 2,048, so a short reply isn't cut off.
+7. **Prompt caching.** `caching="ephemeral"` keeps the bank's records cached between turns, which cuts their cost by 95% from the second turn.
+
+`agent/tests/test_agent.py` checks 1 to 4 on the exact request we send.
+
+## What it costs
+
+| | Opus 5.6 | Haiku 5.5 |
+|---|---|---|
+| Input, per million tokens | $4.00 | $0.10 |
+| Cached input | $0.20 | $0.01 |
+| Output | $20.00 | $0.50 |
+| Claude's part of a five-minute call, our estimate | about $0.25 | about $0.01 |
+
+The estimate assumes 25 requests a call, about 9,000 tokens of cached records and 200 tokens of output each time. Replace it with a measured figure in Phase 6.
+
+LiveKit Cloud's free plan includes, each month:
+
+- 1,000 minutes of agent time, 5 calls at once and one deployed agent, which is all we need
+- **$2.50 of speech to text and text to speech, which LiveKit puts at about 50 minutes.** That's roughly ten five-minute calls, and it's the limit you'll meet first. The next plan is $50 a month.
+
+## Hosting
+
+- **Noor** runs on LiveKit Cloud, deployed with `lk agent create`.
+- **The backend and the web app** run together as one web service on Render.
+
+A free Render service sleeps after 15 minutes without a visitor and takes about a minute to wake. It also loses its disk when it restarts, and the saved calls with it. LiveKit's free plan doesn't keep Noor awake either, so the first call after a quiet spell can take longer to connect. That's fine for trying things out. Use paid plans while other people are testing it.
+
+## Sources
+
+Checked on December 29, 2026. Prices, limits and model names change, so check again before you rely on one.
+
+- Claude models and prices: https://platform.claude.com/docs/en/models/overview and https://platform.claude.com/docs/en/about-claude/pricing
+- What Opus 5.6 accepts: https://platform.claude.com/docs/en/models/opus-5-6/migration-guide
+- Effort levels: https://platform.claude.com/docs/en/build-with-claude/effort
+- Claude in LiveKit: https://docs.livekit.io/agents/models/llm/anthropic/
+- LiveKit's speech models and voices: https://docs.livekit.io/agents/models/inference/ and https://docs.livekit.io/agents/models/tts/
+- LiveKit's plans: https://livekit.com/pricing
+- Render's free services: https://render.com/docs/free
+- UAE Central Bank telemarketing rules, which the opening and the callback hours are modeled on: https://cms.law/en/are/legal-updates/new-telemarketing-rules-what-the-cbuae-s-latest-regulation-means-for-licensed-financial-institutions-in-the-uae
+- UAE Central Bank consumer protection standards, which the key facts are modeled on: https://rulebook.centralbank.ae/en/entiresection/44
+
+The project's structure follows Ed Donner's UnderCover: https://github.com/ed-donner/undercover

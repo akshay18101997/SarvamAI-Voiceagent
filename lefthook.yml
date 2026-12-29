@@ -1,0 +1,23 @@
+# Formats the staged files, then runs the checks for the part that changed.
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: python
+      glob: "{backend,agent,data}/**"
+      group:
+        piped: true
+        jobs:
+          - run: uv run ruff format
+            stage_fixed: true
+          - run: npm run check:python
+
+    - name: typescript
+      glob: ["{web,e2e}/**", "*.config.*"]
+      group:
+        piped: true
+        jobs:
+          - run: npx prettier --write -u web e2e
+            stage_fixed: true
+          - run: npm run check:ts

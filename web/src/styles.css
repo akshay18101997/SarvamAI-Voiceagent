@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#edf2f3, #0d161f);
+  --panel: light-dark(#ffffff, #16222e);
+  --ink: light-dark(#1b2a38, #dbe5ea);
+  --lagoon: #0b6e6e;
+  --lagoon-text: light-dark(#0b6e6e, #6ccac4);
+  --hibiscus-text: light-dark(#b0304a, #f08a9b);
+  --accent-font: "Newsreader Variable", serif;
+  --mono-font: "Spline Sans Mono Variable", monospace;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem/1.5 "Figtree Variable",
+    sans-serif;
+}
+
+main {
+  box-sizing: border-box;
+  width: min(36rem, 100vw - 2rem);
+  padding: 2rem;
+  border-radius: 1.5rem;
+  background: var(--panel);
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.bank {
+  margin: 0 0 0.5rem;
+  color: var(--lagoon-text);
+  font-weight: 600;
+}
+
+button {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lagoon);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--lagoon-text);
+  outline-offset: 3px;
+}
+
+[role="alert"] {
+  color: var(--hibiscus-text);
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+.lk-audio-bar-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 6rem;
+}
+
+.lk-audio-bar {
+  width: 0.75rem;
+  min-height: 0.75rem;
+  border-radius: 999px;
+  background: var(--lagoon-text);
+}

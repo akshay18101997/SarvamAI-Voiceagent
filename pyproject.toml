@@ -1,0 +1,54 @@
+[project]
+name = "dunelark-voice-agent"
+version = "0.1.0"
+description = "Noor, a voice agent that helps people choose a Dunelark Bank credit card"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.170.1",
+    "httpx>=0.28.1",
+    "livekit-agents[anthropic]~=1.9.7",
+    "livekit-api>=2.1.0",
+    "python-dotenv>=1.2.3",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.4",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.9",
+]
+
+[tool.ruff]
+include = ["backend/**/*.py", "agent/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "SIM", "UP", "PL", "S", "PT", "FAST", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"*/tests/*" = ["S101", "S105", "PLR2004"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend", "agent"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib --cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["backend", "agent"]
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+
+[tool.pyright]
+include = ["backend", "agent"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"

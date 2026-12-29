@@ -1,0 +1,63 @@
+{
+  "name": "dunelark-voice-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "prepare": "lefthook install && playwright install chromium",
+    "dev": "concurrently -k -n backend,agent,web npm:dev:backend npm:dev:agent npm:dev:web",
+    "dev:backend": "uv run -m uvicorn backend.main:app --reload --reload-dir backend",
+    "dev:agent": "uv run -m agent dev",
+    "dev:web": "vite web",
+    "check:keys": "uv run -m agent.check",
+    "format": "uv run ruff format && prettier --write -u web e2e *.config.*",
+    "check": "npm run check:python && npm run check:ts && npm run e2e",
+    "check:python": "uv run ruff format --check && uv run ruff check && pyright && uv run pytest -q",
+    "check:ts": "prettier --check -u web e2e *.config.* && eslint web e2e *.config.* && tsc && vitest run --root web --coverage",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource-variable/spline-sans-mono": "^6.0.1",
+    "@livekit/components-react": "^2.9.26",
+    "livekit-client": "^2.26.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.30",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-playwright": "^2.12.3",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "pyright": "^1.1.414",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "lefthook": true,
+    "fsevents": false
+  }
+}

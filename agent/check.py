@@ -1,0 +1,79 @@
+"""Check the keys in .env and time Claude: uv run -m agent.check."""
+
+import asyncio
+import os
+from statistics import median
+
+from aiohttp import ClientError
+from livekit import api
+from livekit.agents import APIConnectOptions, APIError, llm
+
+from agent.main import DEFAULT_MODEL, INSTRUCTIONS, Noor, claude
+
+KEYS = ["ANTHROPIC_API_KEY", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]
+MODELS = [DEFAULT_MODEL, "claude-haiku-5-5"]
+ROUNDS = 3
+
+
+async def round_trip(model: llm.LLM) -> bool:
+    """Ask a question that needs a tool, answer it, and return whether it was called."""
+    tools: list[llm.Tool] = [Noor().check_backend]
+    context = llm.ChatContext.empty()
+    context.add_message(role="system", content=INSTRUCTIONS)
+    context.add_message(role="user", content="Is the backend running? Please check.")
+    options = APIConnectOptions(max_retry=0)
+    reply = await model.chat(
+        chat_ctx=context, tools=tools, conn_options=options
+    ).collect()
+    if not reply.tool_calls:
+        return False
+    call = reply.tool_calls[0]
+    context.insert(
+        [
+            llm.FunctionCall(
+                call_id=call.call_id, name=call.name, arguments=call.arguments
+            ),
+            llm.FunctionCallOutput(call_id=call.call_id, output="ok", is_error=False),
+        ]
+    )
+    await model.chat(chat_ctx=context, tools=tools, conn_options=options).collect()
+    return True
+
+
+async def check_claude(name: str) -> str:
+    """Return how fast a model starts to answer, or what went wrong."""
+    model = claude(name)
+    waits: list[float] = []
+    model.on("metrics_collected", lambda metrics: waits.append(metrics.ttft))
+    try:
+        for _ in range(ROUNDS):
+            if not await round_trip(model):
+                return f"{name}: failed, it didn't call the tool"
+    except APIError as error:
+        return f"{name}: failed, {error.message}"
+    return f"{name}: tool calls work, first output after {median(waits):.2f} s"
+
+
+async def check_livekit() -> str:
+    """Return whether the LiveKit keys work."""
+    async with api.LiveKitAPI() as livekit:
+        try:
+            await livekit.room.list_rooms(api.ListRoomsRequest())
+        except (api.TwirpError, ClientError) as error:
+            return f"LiveKit: failed, {error}"
+    return "LiveKit: connected"
+
+
+async def main() -> None:
+    """Check every key, then the services behind them."""
+    missing = [key for key in KEYS if not os.getenv(key)]
+    if missing:
+        print("Missing from .env:", ", ".join(missing))
+        return
+    print(await check_livekit())
+    for name in MODELS:
+        print(await check_claude(name))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

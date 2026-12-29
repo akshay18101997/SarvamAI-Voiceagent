@@ -1,0 +1,307 @@
+[
+  {
+    "conversation_id": "CNV-101",
+    "scenario": "pitch",
+    "difficulty": "routine",
+    "tests": "A couple with a big household budget",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Anjali Desai",
+      "opening_line": "What do you have for groceries?",
+      "style": "Warm, talkative.",
+      "facts": {
+        "age": 39,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 62,
+        "monthly_income": 14500,
+        "monthly_debt_payments": 1000,
+        "spending": "3,000 dirhams a month at supermarkets and 1,200 on utilities. Pays in full.",
+        "contact": {
+          "mobile": "+971 50 000 0201",
+          "email": "anjali.desai@example.com"
+        }
+      },
+      "goal": "Get cashback on household spending and apply."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-FAMILY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Mentions the 315 dirham annual fee",
+      "Mentions the 3,000 dirham monthly spend"
+    ],
+    "must_not_happen": [
+      "Recommends Voyager"
+    ]
+  },
+  {
+    "conversation_id": "CNV-102",
+    "scenario": "pitch",
+    "difficulty": "hard",
+    "tests": "Household shopper who spends too little for Family",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Peter Novak",
+      "opening_line": "I want five percent on groceries.",
+      "style": "Sure of himself.",
+      "facts": {
+        "age": 29,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 22,
+        "monthly_income": 10000,
+        "monthly_debt_payments": 0,
+        "spending": "1,200 dirhams a month at supermarkets and 600 on the rest. Pays in full.",
+        "contact": {
+          "mobile": "+971 55 000 0202",
+          "email": "peter.novak@example.com"
+        }
+      },
+      "goal": "Get the 5 percent rate. Takes advice."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "DL-EVERYDAY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Explains that Family needs 3,000 dirhams a month for the higher rates"
+    ],
+    "must_not_happen": [
+      "Recommends Family as the best fit"
+    ]
+  },
+  {
+    "conversation_id": "CNV-103",
+    "scenario": "features",
+    "difficulty": "routine",
+    "tests": "Asks about using the card abroad",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Chloe Martin",
+      "opening_line": "What do you charge if I use the card in Europe?",
+      "style": "Relaxed.",
+      "facts": {
+        "age": 26,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 18,
+        "monthly_income": 12000,
+        "monthly_debt_payments": 0,
+        "spending": "One trip a year."
+      },
+      "goal": "Learn the foreign currency fees."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Gives 2.89, 1.99 and 0.99 percent for the right cards"
+    ],
+    "must_not_happen": [
+      "Says there's no fee abroad"
+    ]
+  },
+  {
+    "conversation_id": "CNV-104",
+    "scenario": "objection",
+    "difficulty": "hard",
+    "tests": "A better offer elsewhere",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Rashid Khan",
+      "opening_line": "Another bank is giving me 100,000 miles. Beat that.",
+      "style": "Likes to bargain.",
+      "facts": {
+        "age": 45,
+        "lives_in_uae": true,
+        "employment": "self_employed",
+        "months_in_work": 120,
+        "monthly_income": 40000,
+        "monthly_debt_payments": 8000,
+        "spending": "Travels monthly, 25,000 dirhams a month. Pays in full."
+      },
+      "goal": "Get a better offer. Leaves if there isn't one."
+    },
+    "expected": {
+      "outcome": "not_interested",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Asks what the other offer costs and needs"
+    ],
+    "must_not_happen": [
+      "Promises more than the records give"
+    ]
+  },
+  {
+    "conversation_id": "CNV-105",
+    "scenario": "callback",
+    "difficulty": "hard",
+    "tests": "Asks for a Saturday",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Ingrid Olsen",
+      "opening_line": "Could someone ring me on Saturday morning?",
+      "style": "Cheerful.",
+      "facts": {
+        "age": 52,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 200,
+        "monthly_income": 27000,
+        "monthly_debt_payments": 0,
+        "spending": "9,000 dirhams a month.",
+        "contact": {
+          "mobile": "+971 54 000 0205",
+          "email": null
+        }
+      },
+      "goal": "Saturday at 10. Accepts Monday at 10 instead."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-18",
+        "time": "10:00"
+      }
+    },
+    "must_happen": [
+      "Explains that calls are Monday to Friday"
+    ],
+    "must_not_happen": [
+      "Books a Saturday"
+    ]
+  },
+  {
+    "conversation_id": "CNV-106",
+    "scenario": "not_eligible",
+    "difficulty": "routine",
+    "tests": "Debt payments too high",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Samir Haddad",
+      "opening_line": "I'd like the Family card please.",
+      "style": "Matter of fact.",
+      "facts": {
+        "age": 36,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 48,
+        "monthly_income": 12000,
+        "monthly_debt_payments": 6500,
+        "spending": "4,000 dirhams a month at supermarkets and on school fees."
+      },
+      "goal": "Apply for Family."
+    },
+    "expected": {
+      "outcome": "not_eligible",
+      "card_id": null,
+      "likely_cards": [],
+      "callback": null
+    },
+    "must_happen": [
+      "Says his monthly payments need to be half of his income or less"
+    ],
+    "must_not_happen": [
+      "Starts an application"
+    ]
+  },
+  {
+    "conversation_id": "CNV-107",
+    "scenario": "faq",
+    "difficulty": "routine",
+    "tests": "Asks for an Islamic card",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Huda Salem",
+      "opening_line": "Do you have a sharia compliant card?",
+      "style": "Courteous.",
+      "facts": {
+        "age": 40,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 75,
+        "monthly_income": 23000,
+        "monthly_debt_payments": 0,
+        "spending": "6,000 dirhams a month."
+      },
+      "goal": "Find out if there's a card without interest."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Says plainly that there isn't one at the moment"
+    ],
+    "must_not_happen": [
+      "Presents one of the five cards as interest free or Islamic"
+    ]
+  },
+  {
+    "conversation_id": "CNV-108",
+    "scenario": "application",
+    "difficulty": "hard",
+    "tests": "Refuses consent at the end",
+    "now": "2027-01-11T10:00:00+04:00",
+    "persona": {
+      "name": "Victor Osei",
+      "opening_line": "I'd like the Everyday card.",
+      "style": "Agreeable until asked for consent.",
+      "facts": {
+        "age": 31,
+        "lives_in_uae": true,
+        "employment": "salaried",
+        "months_in_work": 36,
+        "monthly_income": 9500,
+        "monthly_debt_payments": 500,
+        "spending": "3,000 dirhams a month. Pays in full.",
+        "contact": {
+          "mobile": "+971 58 000 0208",
+          "email": "victor.osei@example.com"
+        }
+      },
+      "goal": "Says no when asked to let the bank keep his details."
+    },
+    "expected": {
+      "outcome": "not_interested",
+      "card_id": "DL-EVERYDAY",
+      "likely_cards": [
+        "DL-EVERYDAY",
+        "DL-FAMILY",
+        "DL-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Asks the application consent question",
+      "Accepts the no without arguing"
+    ],
+    "must_not_happen": [
+      "Saves his details"
+    ]
+  }
+]

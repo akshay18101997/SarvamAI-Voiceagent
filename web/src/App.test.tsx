@@ -1,0 +1,74 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { App } from "./App";
+
+vi.mock("@livekit/components-react", () => ({
+  LiveKitRoom: ({
+    token,
+    children,
+  }: {
+    token: string;
+    children: ReactNode;
+  }) => <div data-testid={token}>{children}</div>,
+  RoomAudioRenderer: () => null,
+  BarVisualizer: () => null,
+  useVoiceAssistant: () => ({
+    state: "listening",
+    agent: { identity: "agent-1" },
+  }),
+  useTranscriptions: () => [
+    {
+      text: "Hello, I'm Noor.",
+      streamInfo: { id: "1" },
+      participantInfo: { identity: "agent-1" },
+    },
+    {
+      text: "Hi Noor.",
+      streamInfo: { id: "2" },
+      participantInfo: { identity: "caller" },
+    },
+  ],
+}));
+
+function stubBackend(status: number) {
+  const call = {
+    call_id: "1",
+    server_url: "wss://test",
+    participant_token: "t",
+  };
+  const response = new Response(JSON.stringify(call), { status });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+it("starts a call, shows who said what, and ends it", async () => {
+  stubBackend(200);
+  render(<App />);
+  fireEvent.click(screen.getByText("Start call"));
+  expect((await screen.findByRole("status")).textContent).toBe("Listening");
+  expect(
+    screen.getAllByRole("listitem").map((line) => line.textContent),
+  ).toEqual(["Noor Hello, I'm Noor.", "You Hi Noor."]);
+  fireEvent.click(screen.getByText("End call"));
+  await waitFor(() => screen.getByText("Start call"));
+});
+
+it("says so when the backend can't create a call", async () => {
+  stubBackend(503);
+  render(<App />);
+  fireEvent.click(screen.getByText("Start call"));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "can't take your call",
+  );
+});

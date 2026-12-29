@@ -1,0 +1,43 @@
+{
+  "name": "Dunelark Bank",
+  "country": "United Arab Emirates",
+  "currency": "AED",
+  "timezone": "Asia/Dubai",
+  "agent_name": "Noor",
+  "email": "cards@dunelark.example",
+  "calls": {
+    "max_minutes": 8,
+    "max_at_once": 5,
+    "max_per_visitor_per_hour": 5
+  },
+  "callbacks": {
+    "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "opens": "09:00",
+    "closes": "18:00",
+    "slot_minutes": 30,
+    "min_notice_minutes": 60,
+    "max_days_ahead": 14
+  },
+  "applications": {
+    "decision_working_days": 5,
+    "cooling_off_working_days": 5,
+    "delivery_working_days": 5
+  },
+  "shared_fees": {
+    "late_payment": 241.5,
+    "cash_withdrawal_percent": 3.0,
+    "cash_withdrawal_minimum": 105.0,
+    "replacement_card": 78.75,
+    "extra_additional_card_a_year": 105.0
+  },
+  "repayment": {
+    "interest_free_days": 50,
+    "minimum_payment_percent": 5.0,
+    "minimum_payment_floor": 100.0
+  },
+  "miles": {
+    "miles": 1000,
+    "worth": 15.0,
+    "expire_after_years": 3
+  }
+}
