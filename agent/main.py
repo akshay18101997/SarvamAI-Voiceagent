@@ -83,22 +83,38 @@ def drop_what_was_said(record: logging.LogRecord) -> bool:
 logging.getLogger("livekit.agents").addFilter(drop_what_was_said)
 
 
-def log_wait(event: ConversationItemAddedEvent) -> None:
-    """Log how long the caller waited for a reply, and never what was said."""
-    if not isinstance(event.item, ChatMessage):
-        return
-    metrics = event.item.metrics
-    if (
-        "llm_metadata" in metrics
-        and "e2e_latency" in metrics
-        and "llm_node_ttft" in metrics
-    ):
+def log_waits(session: AgentSession) -> None:
+    """Log how long the caller waited for each reply, and never what was said."""
+    stopped_speaking_at: float | None = None
+
+    def log_wait(event: ConversationItemAddedEvent) -> None:
+        nonlocal stopped_speaking_at
+        if not isinstance(event.item, ChatMessage):
+            return
+        metrics = event.item.metrics
+        if event.item.role == "user":
+            stopped_speaking_at = metrics.get(
+                "stopped_speaking_at", stopped_speaking_at
+            )
+            return
+        if "llm_metadata" not in metrics or "llm_node_ttft" not in metrics:
+            return
+        wait = metrics.get("e2e_latency")
+        # A late transcript splits a question into two turns, and LiveKit then leaves
+        # the wait off the reply. Only the first half has the time the caller stopped.
+        if wait is None and stopped_speaking_at and "started_speaking_at" in metrics:
+            wait = metrics["started_speaking_at"] - stopped_speaking_at
+        if wait is None:
+            return
+        stopped_speaking_at = None
         logger.info(
             "%s e2e_latency=%.2f llm_node_ttft=%.2f",
             metrics["llm_metadata"].get("model_name"),
-            metrics["e2e_latency"],
+            wait,
             metrics["llm_node_ttft"],
         )
+
+    session.on("conversation_item_added", log_wait)
 
 
 def voice_session() -> AgentSession:
@@ -113,7 +129,7 @@ def voice_session() -> AgentSession:
         ),
         turn_handling={"turn_detection": inference.TurnDetector()},
     )
-    session.on("conversation_item_added", log_wait)
+    log_waits(session)
     return session
 
 

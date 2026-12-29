@@ -111,6 +111,28 @@ async def test_each_wait_is_logged_without_what_was_said(caplog):
     ] == ["claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57"]
 
 
+async def test_the_wait_is_logged_when_livekit_splits_a_question_in_two(caplog):
+    caplog.set_level(logging.INFO, logger="lakshmi")
+    session = main.voice_session()
+    reply: MetricsReport = {
+        "llm_metadata": {"model_name": "claude-haiku-5-5"},
+        "started_speaking_at": 102.5,
+        "llm_node_ttft": 0.567,
+    }
+    for item in [
+        ChatMessage(
+            role="user", content=["What is"], metrics={"stopped_speaking_at": 100.0}
+        ),
+        ChatMessage(role="user", content=["an annual fee?"]),
+        ChatMessage(role="assistant", content=["It's a yearly charge."], metrics=reply),
+        ChatMessage(role="assistant", content=["Anything else?"], metrics=reply),
+    ]:
+        session.emit("conversation_item_added", ConversationItemAddedEvent(item=item))
+    assert [
+        record.getMessage() for record in caplog.records if record.name == "lakshmi"
+    ] == ["claude-haiku-5-5 e2e_latency=2.50 llm_node_ttft=0.57"]
+
+
 def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
     said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
     logging.getLogger("livekit.agents").warning("skipping user input", extra=said)
