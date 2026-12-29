@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from livekit import api
 from pydantic import BaseModel
 
-from backend import calls, desk, records
+from backend import calls, desk, records, rules
 from backend.calls import BANK
 from backend.keys import agent_only
 
@@ -34,7 +34,7 @@ class Call(BaseModel):
 
 
 class Knowledge(BaseModel):
-    """Everything Lakshmi knows about the bank."""
+    """Everything Lakshmi knows about the bank, and the time there."""
 
     instructions: str
     cards: list[records.Card]
@@ -42,6 +42,7 @@ class Knowledge(BaseModel):
     objections: list[records.Objection]
     settings: records.Company
     scripts: records.Scripts
+    now: str
 
 
 @app.exception_handler(RequestValidationError)
@@ -121,4 +122,5 @@ def get_knowledge() -> Knowledge:
         objections=BANK.objections,
         settings=BANK.company,
         scripts=BANK.scripts,
+        now=calls.stamp(rules.now(BANK.company)),
     )

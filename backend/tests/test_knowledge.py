@@ -1,6 +1,7 @@
 """Check what Lakshmi is given, and that nobody else can have it."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -32,7 +33,14 @@ def test_lakshmi_gets_the_records_exactly_as_they_are():
         assert knowledge[name] == json.loads(Path("data", file).read_text("utf-8"))
     instructions = Path("backend/instructions.md").read_text("utf-8")
     assert knowledge["instructions"] == instructions
-    assert knowledge.keys() == files.keys() | {"instructions"}
+    assert knowledge["now"] == "2027-01-11T10:00:00+05:30"
+    assert knowledge.keys() == files.keys() | {"instructions", "now"}
+
+
+def test_no_figure_is_typed_into_her_instructions():
+    instructions = Path("backend/instructions.md").read_text("utf-8")
+    without_step_numbers = re.sub(r"^\d\. ", "", instructions, flags=re.MULTILINE)
+    assert not re.search(r"\d|\u20b9", without_step_numbers)
 
 
 @pytest.mark.parametrize("headers", [{}, {"X-Agent-Key": "wrong"}, {"X-Agent-Key": ""}])

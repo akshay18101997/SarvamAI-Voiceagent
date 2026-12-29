@@ -42,12 +42,15 @@ def ring(visitor: str = "203.0.113.1") -> Response:
 
 
 class Line:
-    """One call that has started, where the customer has said yes."""
+    """One call where the details have been read back and the customer has said yes."""
 
     def __init__(self, visitor: str = "203.0.113.1") -> None:
         self.client = TestClient(app)
         self.call_id = ring(visitor).json()["call_id"]
         self.lakshmi("start")
+        for details in [APPLICATION, CALLBACK]:
+            read_back = f"{details['full_name']}, {details['mobile']}"
+            self.said(f"{read_back}, {details.get('email')}", speaker="lakshmi")
         self.said("Yes, please go ahead.")
 
     def said(self, text: str, speaker: str = "caller") -> None:
@@ -55,8 +58,8 @@ class Line:
         self.lakshmi("turns", speaker=speaker, text=text, wait_seconds=None)
 
     def transcript(self) -> list[str]:
-        """Return what was saved, without the customer's first yes."""
-        return [turn["text"] for turn in self.record()["turns"][1:]]
+        """Return what was saved after the customer's first yes."""
+        return [turn["text"] for turn in self.record()["turns"][3:]]
 
     def lakshmi(self, action: str, **body: object) -> Response:
         """Do one of Lakshmi's operations."""

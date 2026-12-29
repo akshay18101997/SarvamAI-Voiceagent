@@ -8,6 +8,8 @@
   "gst_percent": 18.0,
   "calls": {
     "max_minutes": 8,
+    "warn_after_minutes": 7,
+    "silence_seconds": 15,
     "max_at_once": 5,
     "max_per_visitor_per_hour": 20,
     "never_started_minutes": 2,

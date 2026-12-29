@@ -1,12 +1,14 @@
 """A stand-in for the Claude API that plays scripted replies and keeps each request."""
 
 import json
+from itertools import count
 from typing import Any
 
 import httpx2
 from anthropic import AsyncClient
 from livekit.plugins import anthropic
 
+TOOL_CALLS = count(1)
 START = {
     "type": "message_start",
     "message": {
@@ -57,7 +59,8 @@ def says(text: str) -> list[dict]:
 
 def calls(tool: str, **arguments: Any) -> list[dict]:
     """Return a reply that calls a tool."""
-    start = {"type": "tool_use", "id": "toolu_1", "name": tool, "input": {}}
+    tool_id = f"toolu_{next(TOOL_CALLS)}"
+    start = {"type": "tool_use", "id": tool_id, "name": tool, "input": {}}
     delta = {"type": "input_json_delta", "partial_json": json.dumps(arguments)}
     return message("tool_use", block(1, start, delta))
 

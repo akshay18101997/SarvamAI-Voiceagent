@@ -3,6 +3,7 @@
 import logging
 import os
 import socket
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -13,11 +14,21 @@ from backend.main import app
 from backend.tests.line import APPLICATION, ASHA, CALLBACK, TEAM, Line
 
 NOW = "2027-01-11T10:00:00+05:30"
+ROWS = {
+    "applications": "SELECT count(*) FROM applications",
+    "callbacks": "SELECT count(*) FROM callbacks",
+}
 
 
 def database() -> bytes:
     """Return everything in the database file."""
     return Path(os.environ["INDIA_BHARAT_DB"]).read_bytes()
+
+
+def rows(table: str) -> int:
+    """Return how many rows a table has."""
+    with sqlite3.connect(os.environ["INDIA_BHARAT_DB"]) as db:
+        return db.execute(ROWS[table]).fetchone()[0]
 
 
 def no_check(line: Line) -> None:
@@ -78,7 +89,7 @@ def test_an_application_is_refused_until_everything_is_in_place(
     assert missing in response.json()["detail"]
     assert next_step in response.json()["detail"]
     assert line.record()["application"] is None
-    assert b"Asha" not in database()
+    assert rows("applications") == 0
 
 
 def test_an_application_is_saved_once_everything_is_in_place():
@@ -159,7 +170,7 @@ def test_a_callback_needs_a_clear_yes():
     response = line.lakshmi("callback", **{**CALLBACK, "consent": False})
     assert response.status_code == 409
     assert "I need a clear yes" in response.json()["detail"]
-    assert b"Rohan" not in database()
+    assert rows("callbacks") == 0
 
 
 def test_a_callback_is_saved_in_india_time():
@@ -232,6 +243,38 @@ def test_consent_is_found_whatever_the_punctuation(words):
     assert response.json()["consent_words"] == words
 
 
+@pytest.mark.parametrize(
+    ("action", "change"),
+    [
+        ("application", {"full_name": "Asha Nair"}),
+        ("application", {"mobile": "98000 00109"}),
+        ("application", {"email": "asha@example.com"}),
+        ("callback", {"full_name": "Rohan Rao"}),
+        ("callback", {"mobile": "98000 00109"}),
+    ],
+)
+def test_details_are_saved_only_once_they_have_been_read_back(action, change):
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    asked = {**(APPLICATION if action == "application" else CALLBACK), **change}
+    [corrected] = change.values()
+    line.said(f"Sorry, it's {corrected}.")
+    refused = line.lakshmi(action, **asked)
+    assert refused.status_code == 409
+    assert "I need to check your details with you first" in refused.json()["detail"]
+    assert f"{corrected}" in refused.json()["detail"]
+    assert rows(f"{action}s") == 0
+    line.said(f"I have {corrected.upper()}. Is that right?", speaker="lakshmi")
+    assert line.lakshmi(action, **asked).status_code == 200
+
+
+def test_a_mobile_read_back_with_a_digit_too_many_does_not_count():
+    line = Line()
+    line.said("Rohan Das, 98000 000109. Is that right?", speaker="lakshmi")
+    response = line.lakshmi("callback", **{**CALLBACK, "mobile": "98000 00109"})
+    assert "98000 00109. Is that right?" in response.json()["detail"]
+
+
 def test_private_numbers_are_hidden_in_the_words_of_consent():
     line = Line()
     line.said("Yes, my Aadhaar is 2345 6789 0123.")
@@ -283,6 +326,7 @@ def test_other_numbers_are_refused(mobile):
 def test_well_formed_emails_are_accepted(email):
     line = Line()
     line.ready_for("IB-VOYAGER")
+    line.said(f"Your email is {email}.", speaker="lakshmi")
     response = line.lakshmi("application", **{**APPLICATION, "email": f" {email} "})
     assert response.json()["email"] == email
 
@@ -323,13 +367,17 @@ def test_private_numbers_are_hidden_in_everything_said():
     private = "2345 6789 0123, 4111 1111 1111 1111 and ABCDE1234F"
     said = f"I'm on +91 98000 00101. My numbers are {private}."
     line.lakshmi("turns", speaker="caller", text=said, wait_seconds=None)
+    line.said(f"R {private}, {CALLBACK['mobile']}", speaker="lakshmi")
     line.lakshmi("callback", **{**CALLBACK, "topic": said, "full_name": f"R {private}"})
     hidden = "[hidden], [hidden] and [hidden]"
     saved = f"I'm on +91 98000 00101. My numbers are {hidden}."
     record = line.record()
-    assert record["turns"][1:] == [
-        {"speaker": "caller", "text": saved, "wait_seconds": None, "said_at": NOW}
-    ]
+    assert record["turns"][3] == {
+        "speaker": "caller",
+        "text": saved,
+        "wait_seconds": None,
+        "said_at": NOW,
+    }
     assert record["callback"]["topic"] == saved
     assert record["callback"]["full_name"] == f"R {hidden}"
     for number in [b"2345 6789 0123", b"4111 1111", b"ABCDE1234F"]:
@@ -411,7 +459,7 @@ def test_the_team_sees_a_call_in_full():
     line.lakshmi("application", **APPLICATION)
     line.lakshmi("end", outcome=None)
     record = line.record()
-    assert record["turns"][1]["wait_seconds"] == 1.8
+    assert record["turns"][3]["wait_seconds"] == 1.8
     [check] = record["eligibility_checks"]
     assert check["customer"] == ASHA
     assert len(check["result"]) == 5

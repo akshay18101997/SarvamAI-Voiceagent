@@ -243,6 +243,14 @@ def mask_split(turns: list[tuple[str, str]]) -> list[str]:
     return said
 
 
+def were_read_back(details: list[str], turns: list[str]) -> bool:
+    """Return whether each detail is in what Lakshmi said, whatever the spacing."""
+    said, *wanted = (
+        re.sub(r"[\s-]", "", text).casefold() for text in [" ".join(turns), *details]
+    )
+    return all(detail in said for detail in wanted)
+
+
 def were_said(words: str, turns: list[str]) -> bool:
     """Return whether these words are in what someone said, whatever the punctuation."""
     wanted, said = (

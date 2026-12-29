@@ -270,18 +270,39 @@ def view(call_id: str) -> CallView:
         )
 
 
-def agreed(
-    db: sqlite3.Connection, call_id: str, asked: ApplicationRequest | CallbackRequest
-) -> bool:
-    """Return whether the customer said yes, in words they really said on this call."""
-    said = db.execute(
-        "SELECT text FROM turns WHERE call_id = ? AND speaker = 'caller' "
-        "ORDER BY turn_id",
-        [call_id],
+def said_by(db: sqlite3.Connection, call_id: str, speaker: str) -> list[str]:
+    """Return everything one speaker has said on a call."""
+    turns = db.execute(
+        "SELECT text FROM turns WHERE call_id = ? AND speaker = ? ORDER BY turn_id",
+        [call_id, speaker],
     )
-    return asked.consent and rules.were_said(
-        asked.consent_words, [turn["text"] for turn in said]
-    )
+    return [turn["text"] for turn in turns]
+
+
+def consent_refusal(
+    db: sqlite3.Connection,
+    call_id: str,
+    asked: ApplicationRequest | CallbackRequest,
+    question: str,
+) -> str | None:
+    """Return what's missing before these details can be saved, for Lakshmi to say.
+
+    She has to have read them back, and the customer has to have said yes, in words
+    they really said on this call.
+    """
+    details = [asked.full_name, asked.mobile.removeprefix("+91 ")]
+    if isinstance(asked, ApplicationRequest):
+        details.append(asked.email)
+    if not rules.were_read_back(details, said_by(db, call_id, "lakshmi")):
+        return (
+            "I need to check your details with you first. "
+            f"I have {', '.join(details[:-1])} and {details[-1]}. Is that right?"
+        )
+    if not asked.consent or not rules.were_said(
+        asked.consent_words, said_by(db, call_id, "caller")
+    ):
+        return f"I need a clear yes before I save anything. {question}"
+    return None
 
 
 def either(names: list[str]) -> str:
@@ -335,12 +356,7 @@ def application_refusal(
             f"You haven't heard all the key facts for the {card.name} card yet. "
             "I need to read them right through before we start."
         )
-    if not agreed(db, call_id, asked):
-        return (
-            "I need a clear yes before I start an application. "
-            f"{BANK.scripts.application_consent}"
-        )
-    return None
+    return consent_refusal(db, call_id, asked, BANK.scripts.application_consent)
 
 
 def callback_refusal(
@@ -349,11 +365,7 @@ def callback_refusal(
     """Return why a callback can't be booked, for Lakshmi to say."""
     if refusal := rules.callback_refusal(asked.date, asked.time, now, BANK.company):
         return refusal
-    if not agreed(db, call_id, asked):
-        return (
-            f"I need a clear yes before I book a call. {BANK.scripts.callback_consent}"
-        )
-    return None
+    return consent_refusal(db, call_id, asked, BANK.scripts.callback_consent)
 
 
 router = APIRouter(prefix="/api/calls/{call_id}", dependencies=[Depends(agent_only)])

@@ -62,7 +62,7 @@ Haiku 5.5 refuses 1 and 4 too, and 6 also applies to it. Caching works the same 
 | Output | $20.00 | $0.50 |
 | Claude's part of a five-minute call, our estimate | about $0.25 | about $0.01 |
 
-The estimate assumes 25 requests a call, about 9,000 tokens of cached records and 200 tokens of output each time. Replace it with a measured figure in Phase 6.
+The estimate assumes 25 requests a call, about 9,000 tokens of cached records and 200 tokens of output each time. Replace it with a measured figure in Phase 6. In Phase 4's typed trials, a whole application cost less than half a cent on Haiku 5.5: about 13,000 cached tokens a request, and 1,400 tokens of output in all.
 
 LiveKit Cloud's free plan includes, each month:
 

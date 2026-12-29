@@ -1,102 +1,29 @@
+"""Check how Lakshmi is set up."""
+
 import logging
-from pathlib import Path
+import os
 from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
-from livekit.agents import AgentSession, ConversationItemAddedEvent, inference
-from livekit.agents.llm import ChatMessage, MetricsReport
+from fastapi.testclient import TestClient
+from livekit.agents import AgentSession, inference
+from livekit.agents.types import NOT_GIVEN
 from livekit.plugins import anthropic
 
 from agent import main
-from agent.main import Lakshmi
-from agent.tests.stub_claude import StubClaude, calls, says
+from agent.call import APOLOGY
+from agent.tests.stub_claude import StubClaude
 from backend.main import AGENT_NAME, app
-
-
-def stub(model, *replies):
-    """Return a stub with the settings the real agent uses."""
-    options = main.claude(model)._opts
-    return StubClaude(
-        *replies,
-        model=options.model,
-        effort=options.effort,
-        max_tokens=options.max_tokens,
-        caching=options.caching,
-    )
 
 
 def test_the_backend_sends_for_the_name_she_answers_to():
     assert AGENT_NAME == main.AGENT_NAME == "lakshmi"
 
 
-def test_her_greeting_says_it_is_a_demo():
-    assert "This is a demo" in main.OPENING
-
-
-@pytest.fixture
-def backend(monkeypatch):
-    """Send Lakshmi's requests to the backend's code, with no server running."""
-    client = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx,
-        "AsyncClient",
-        lambda **options: client(transport=httpx.ASGITransport(app), **options),
-    )
-
-
-@pytest.mark.usefixtures("backend")
-async def test_she_answers_a_call_with_the_backends_instructions(monkeypatch):
-    session = Mock(start=AsyncMock())
-    monkeypatch.setattr(main, "voice_session", lambda: session)
-    await main.answer(Mock(room="room"))
-    [lakshmi] = session.start.await_args.args
-    assert lakshmi.instructions == Path("backend/instructions.md").read_text("utf-8")
-    session.say.assert_called_once_with(main.OPENING)
-
-
-async def test_she_cannot_start_when_the_backend_refuses_her_key(monkeypatch):
-    client = httpx.AsyncClient
-    refuse = httpx.MockTransport(lambda request: httpx.Response(401))
-    monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **options: client(transport=refuse, **options)
-    )
-    with pytest.raises(httpx.HTTPStatusError, match="401"):
-        await main.get_instructions()
-
-
-@pytest.mark.usefixtures("backend")
-async def test_lakshmi_answers_and_uses_her_tool():
-    llm = stub(main.DEFAULT_MODEL, calls("check_backend"), says("It's up."))
-    async with AgentSession(llm=llm) as call:
-        await call.start(Lakshmi("Be brief."))
-        result = await call.run(user_input="Is the backend running?")
-    result.expect.next_event().is_function_call(name="check_backend")
-    result.expect.next_event().is_function_call_output(output="ok")
-    result.expect.next_event().is_message(role="assistant")
-    result.expect.no_more_events()
-
-
-@pytest.mark.parametrize("model", ["claude-haiku-5-5", "claude-opus-5-6"])
-async def test_requests_follow_the_rules_of_opus_5_6(model):
-    llm = stub(model, says("Hello."), says("Still there?"))
-    async with AgentSession(llm=llm) as call:
-        await call.start(Lakshmi("Be brief."))
-        await call.say(main.OPENING)
-        await call.run(user_input="Hi")
-        await call.generate_reply(instructions="Ask if the caller is still there.")
-    assert len(llm.requests) == 2
-    for request in llm.requests:
-        assert request["model"] == model
-        assert request["output_config"] == {"effort": "low"}
-        assert request["messages"][-1]["role"] == "user"
-        assert request.get("tool_choice", {"type": "auto"})["type"] == "auto"
-        assert not {"temperature", "top_p", "top_k", "thinking"} & request.keys()
-
-
 def model_in_use() -> str:
     """Return the model a new voice session talks to."""
-    llm = main.voice_session().llm
+    llm = main.voice_session(15).llm
     assert isinstance(llm, anthropic.LLM)
     return llm.model
 
@@ -108,57 +35,17 @@ async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
 
 
 async def test_lakshmi_listens_for_indian_english():
-    stt = main.voice_session().stt
+    stt = main.voice_session(15).stt
     assert isinstance(stt, inference.STT)
     assert stt._opts.language == "en-IN"
     assert "Indian English" in stt._opts.extra_kwargs["prompt"]
 
 
 async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
-    tts = main.voice_session().tts
+    tts = main.voice_session(15).tts
     assert isinstance(tts, inference.TTS)
     assert tts._opts.voice == "Anjali"
     assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
-
-
-async def test_each_wait_is_logged_without_what_was_said(caplog):
-    caplog.set_level(logging.INFO, logger="lakshmi")
-    session = main.voice_session()
-    waits: MetricsReport = {
-        "llm_metadata": {"model_name": "claude-haiku-5-5"},
-        "e2e_latency": 1.234,
-        "llm_node_ttft": 0.567,
-    }
-    for item in [
-        ChatMessage(role="user", content=["My name is Sara."]),
-        ChatMessage(role="assistant", content=["Hello, Sara."], metrics=waits),
-    ]:
-        session.emit("conversation_item_added", ConversationItemAddedEvent(item=item))
-    assert [
-        record.getMessage() for record in caplog.records if record.name == "lakshmi"
-    ] == ["claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57"]
-
-
-async def test_the_wait_is_logged_when_livekit_splits_a_question_in_two(caplog):
-    caplog.set_level(logging.INFO, logger="lakshmi")
-    session = main.voice_session()
-    reply: MetricsReport = {
-        "llm_metadata": {"model_name": "claude-haiku-5-5"},
-        "started_speaking_at": 102.5,
-        "llm_node_ttft": 0.567,
-    }
-    for item in [
-        ChatMessage(
-            role="user", content=["What is"], metrics={"stopped_speaking_at": 100.0}
-        ),
-        ChatMessage(role="user", content=["an annual fee?"]),
-        ChatMessage(role="assistant", content=["It's a yearly charge."], metrics=reply),
-        ChatMessage(role="assistant", content=["Anything else?"], metrics=reply),
-    ]:
-        session.emit("conversation_item_added", ConversationItemAddedEvent(item=item))
-    assert [
-        record.getMessage() for record in caplog.records if record.name == "lakshmi"
-    ] == ["claude-haiku-5-5 e2e_latency=2.50 llm_node_ttft=0.57"]
 
 
 def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
@@ -167,3 +54,75 @@ def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
     [record] = caplog.records
     assert vars(record)["language"] == "en"
     assert "Sara" not in str(vars(record))
+
+
+class Job:
+    """A call sent to Lakshmi, with a scripted Claude and no real room."""
+
+    def __init__(self, monkeypatch, in_terminal: bool = False) -> None:
+        self.api = TestClient(app)
+        self.call_id = self.api.post("/api/calls").json()["call_id"]
+        self.claude = StubClaude()
+        self.session = AgentSession(llm=self.claude)
+        self.heard: list[str] = []
+        self.session.on(
+            "conversation_item_added",
+            lambda event: self.heard.append(event.item.text_content),
+        )
+        self.ctx = Mock(room=NOT_GIVEN, delete_room=AsyncMock())
+        self.ctx.job.room.name = self.call_id
+        self.ctx.is_fake_job.return_value = in_terminal
+        self.silence: list[float | None] = []
+
+        def voice_session(silence_seconds):
+            self.silence.append(silence_seconds)
+            return self.session
+
+        monkeypatch.setattr(main, "voice_session", voice_session)
+
+    def calls(self) -> list[dict]:
+        """Return the calls the team sees, newest first."""
+        headers = {"X-Desk-Passcode": os.environ["DESK_PASSCODE"]}
+        return self.api.get("/api/desk/calls", headers=headers).json()
+
+
+@pytest.mark.usefixtures("backend")
+async def test_she_answers_a_call_and_records_how_it_ends(monkeypatch):
+    job = Job(monkeypatch)
+    await main.answer(job.ctx)
+    await job.session.wait_for_idle()
+    [opening] = job.heard
+    assert opening.startswith("Hello, I'm Lakshmi, the AI assistant")
+    assert "This is a demo" in opening
+    assert job.claude.requests == []
+    assert job.silence == [15]
+    assert [call["status"] for call in job.calls()] == ["in_progress"]
+    await job.session.aclose()
+    job.ctx.shutdown.assert_called_once()
+    [hang_up] = job.ctx.add_shutdown_callback.call_args.args
+    await hang_up()
+    job.ctx.delete_room.assert_awaited_once()
+    [call] = job.calls()
+    assert (call["status"], call["outcome"]) == ("ended", "no_outcome")
+
+
+@pytest.mark.usefixtures("backend")
+async def test_typing_to_her_makes_its_own_call_and_has_no_silence_limit(monkeypatch):
+    job = Job(monkeypatch, in_terminal=True)
+    await main.answer(job.ctx)
+    assert job.silence == [None]
+    assert [call["status"] for call in job.calls()] == ["in_progress", "waiting"]
+    await job.session.aclose()
+
+
+async def test_she_apologizes_when_the_backend_is_down_at_the_start(monkeypatch):
+    job = Job(monkeypatch)
+    client = httpx.AsyncClient
+    down = httpx.MockTransport(lambda request: httpx.Response(503))
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **options: client(transport=down, **options)
+    )
+    await main.answer(job.ctx)
+    assert job.heard == [APOLOGY]
+    job.ctx.shutdown.assert_called_once()
+    assert job.claude.requests == []

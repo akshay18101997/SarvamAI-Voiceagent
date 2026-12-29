@@ -43,7 +43,7 @@ You need four things on your computer. Check each one in a terminal:
 
 ## Talk to her
 
-Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Lakshmi doesn't know the bank's cards yet, but she can hear you and answer.
+Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Lakshmi greets you, helps you choose a card, and can start an application or book a callback. Use made-up details: this is a demo.
 
 Everything is also a VS Code task: **Terminal**, **Run Task**.
 

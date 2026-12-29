@@ -6,9 +6,9 @@ from statistics import median
 
 from aiohttp import ClientError
 from livekit import api
-from livekit.agents import APIConnectOptions, APIError, llm
+from livekit.agents import APIConnectOptions, APIError, function_tool, llm
 
-from agent.main import DEFAULT_MODEL, Lakshmi, claude
+from agent.main import DEFAULT_MODEL, claude
 
 KEYS = [
     "ANTHROPIC_API_KEY",
@@ -22,9 +22,15 @@ INSTRUCTIONS = "You are on a voice call. Check the backend with your tool when a
 ROUNDS = 3
 
 
+@function_tool
+async def check_backend() -> str:
+    """Check whether the bank's backend is running."""
+    return "ok"
+
+
 async def round_trip(model: llm.LLM) -> bool:
     """Ask a question that needs a tool, answer it, and return whether it was called."""
-    tools: list[llm.Tool] = [Lakshmi(INSTRUCTIONS).check_backend]
+    tools: list[llm.Tool] = [check_backend]
     context = llm.ChatContext.empty()
     context.add_message(role="system", content=INSTRUCTIONS)
     context.add_message(role="user", content="Is the backend running? Please check.")

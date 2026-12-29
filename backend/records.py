@@ -94,6 +94,8 @@ class CallLimits(Record):
     """How long a call lasts, how many there can be, and when one stops counting."""
 
     max_minutes: int
+    warn_after_minutes: int
+    silence_seconds: int
     max_at_once: int
     max_per_visitor_per_hour: int
     never_started_minutes: int
@@ -189,6 +191,7 @@ class Scripts(Record):
     callback_consent: str
     private_details_warning: str
     time_nearly_up: str
+    still_there: str
     goodbye: str
 
 
