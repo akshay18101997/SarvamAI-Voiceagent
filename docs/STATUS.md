@@ -11,23 +11,26 @@ A person has completed one application and one callback by voice, and changed th
   - `rules.py` says which cards a customer is likely to get and why not the others, whether a callback can be at a given time, and hides private numbers in text. Every age, income, day and hour comes from `data/`.
   - `GET /api/knowledge` gives Lakshmi her instructions, the cards, the FAQ, the objections, the settings and the scripts. It needs `AGENT_API_KEY`.
   - `calls.py` is what a call can save: turns, the card on screen, eligibility checks, key facts read, one application and one callback, which can be changed on the same call. Both are saved with the customer's own words of consent, once Lakshmi has read their details back. It refuses whatever breaks a rule, and says why in words Lakshmi can say.
-  - `desk.py` lets the team read the calls and her instructions, with `DESK_PASSCODE`. There are no pages for it until Phase 5.
+  - `desk.py` lets the team read the calls and her instructions, with `DESK_PASSCODE`.
+  - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
   - `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
 - `agent/`: Lakshmi, on Claude Haiku 5.5, with an Indian English voice and speech recognition set to Indian English.
   - `main.py` answers a call, speaks the approved opening and keeps what was said out of LiveKit's log lines.
   - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
-  - `tools.py` has the six things she can do. When the backend refuses one, she gets the reason and tells the customer.
+  - `tools.py` has the seven things she can do. When the backend refuses one, she gets the reason and tells the customer.
   - `call.py` looks after the call. It saves each turn with its reply time, handles silence, warns at 7 minutes and ends at 8, always records an outcome, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering.
   - `speech.py` spells out mobiles, emails and reference numbers for the voice.
   - `check.py` checks your keys and times Claude.
-- `web/`: one page that starts and ends a call, shows whether Lakshmi is listening, thinking or speaking, and shows what was said. The demo notice from rule 14 of `docs/SPEC.md` is always at the top.
-- `e2e/`: tests that the page shows the demo notice, and of what it says when a call can't be taken or doesn't connect.
+- `web/`: the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one. Every fee and rate comes from the backend.
+  - The caller's page starts a call, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. After an application it shows a Key Fact Statement that prints on one A4 page.
+  - The team's pages are at `#/desk`: the list of calls, each call in full, and Lakshmi's instructions to read. The passcode is kept only while the page is open.
+- `e2e/`: tests of every page in a real browser, playing Lakshmi's part through the API with made-up keys. They save screenshots in `e2e/screenshots/`, which git ignores.
 - `data/`: all the bank's records and the test callers, for a bank in India: rupees, India time, and the Reserve Bank of India's card rules as listed in `docs/SPEC.md`. The tests check that they agree with each other.
 
 ## How to run it
 
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
-- `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173
+- `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
 - `npm run check` runs every check
 
@@ -64,7 +67,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
 - **The limit of 20 calls an hour covers you too.** On your own computer every call comes from one address. The README says how to start again.
 - **People who share an internet address share the 20 calls an hour.** That includes offices, and many people on Indian mobile networks.
-- **The page gives one message for both limits.** The backend says whether the lines are busy or the visitor has made too many calls, but the page says "Try again in a minute" for both until Phase 5.
+- **Welcome offers aren't on the page.** The records word them for the voice, as in "2 lakh miles", and the page would need them as figures. Lakshmi still says them.
+- **The page has been checked in Chromium only.** Nobody has tried it in Safari or Firefox, on a real phone, or with a real screen reader.
 - **Three sentences she says need Compliance's approval.** `still_there` and `reply_lost` are new in `data/scripts.json`, and the apology for when the backend is down is in `agent/call.py`. The other scripts were approved already.
 - **She can still be quiet for 6 to 11 seconds when the connection to Claude drops.** That's how long it took in two voice calls with a pretend Claude that stalled: 6 in the middle of a reply, 11 when nothing arrived. Then she apologizes and asks the customer to say it again.
 - **She may offer a callback further ahead than the bank allows.** FAQ-014 offers one to someone who needs more time in their job, and she sometimes says it could be "for after your third month". Her instructions tell her not to, and the backend refuses anything past 14 days.

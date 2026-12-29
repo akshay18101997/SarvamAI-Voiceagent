@@ -1,0 +1,196 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { App } from "../App";
+import type { CallRecord } from "../api";
+
+const PASSCODE = "a-made-up-passcode";
+const at = (minute: number) =>
+  `2027-01-11T10:${String(minute).padStart(2, "0")}:00+05:30`;
+const consent = {
+  full_name: "Asha Menon",
+  mobile: "+91 98000 00101",
+  consent_words: "yes, please go ahead",
+  consented_at: at(4),
+};
+const RECORD: CallRecord = {
+  call_id: "1",
+  status: "ended",
+  outcome: "application",
+  created_at: at(0),
+  started_at: at(0),
+  ended_at: at(5),
+  card: "India Bharat Voyager",
+  references: ["APP-0001", "CB-0001"],
+  turns: [
+    { speaker: "lakshmi", text: "Hello", wait_seconds: null, said_at: at(0) },
+    { speaker: "caller", text: "Hi", wait_seconds: null, said_at: at(1) },
+    { speaker: "lakshmi", text: "One", wait_seconds: 1.5, said_at: at(2) },
+    { speaker: "lakshmi", text: "Two", wait_seconds: 2.5, said_at: at(3) },
+  ],
+  eligibility_checks: [
+    {
+      customer: {
+        age: 34,
+        lives_in_india: true,
+        has_pan_and_aadhaar: true,
+        employment: "self_employed",
+        months_in_work: 26,
+        monthly_income: 125000,
+        monthly_debt_payments: 0,
+      },
+      result: [
+        { card_id: "IB-VOYAGER", likely: true, reason: null },
+        { card_id: "IB-HORIZON", likely: false, reason: "Income is too low." },
+      ],
+      checked_at: at(2),
+    },
+  ],
+  key_facts_read: [{ card_id: "IB-VOYAGER", read_at: at(3) }],
+  application: {
+    ...consent,
+    reference: "APP-0001",
+    card_id: "IB-VOYAGER",
+    email: "asha.menon@example.com",
+  },
+  callback: {
+    ...consent,
+    reference: "CB-0001",
+    starts_at: "2027-01-12T11:00:00+05:30",
+    topic: "The Horizon card",
+  },
+  card_names: {
+    "IB-VOYAGER": "India Bharat Voyager",
+    "IB-HORIZON": "India Bharat Horizon",
+  },
+};
+const EMPTY = {
+  outcome: null,
+  card: null,
+  references: [],
+  turns: [],
+  eligibility_checks: [],
+  key_facts_read: [],
+  application: null,
+  callback: null,
+};
+
+function stubDesk(pages: Record<string, unknown>) {
+  const fetched = vi.fn((path: string, { headers }: RequestInit) => {
+    const sent = new Headers(headers).get("X-Desk-Passcode");
+    const page = pages[path.replace("/api/desk/", "")];
+    const found = page ? 200 : 404;
+    const status = sent === PASSCODE ? found : 401;
+    return Promise.resolve(Response.json(page ?? {}, { status }));
+  });
+  vi.stubGlobal("fetch", fetched);
+  return fetched;
+}
+
+function open(hash: string, passcode = PASSCODE) {
+  window.location.hash = hash;
+  render(<App />);
+  fireEvent.change(screen.getByLabelText("Passcode"), {
+    target: { value: passcode },
+  });
+  fireEvent.click(screen.getByText("Open"));
+}
+
+const heading = () => screen.findByRole("heading", { level: 1 });
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+it("refuses a wrong passcode", async () => {
+  stubDesk({ calls: [] });
+  open("#/desk", "a guess");
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "That isn't the team's passcode",
+  );
+});
+
+it("says so when the backend doesn't answer", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+  open("#/desk");
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "can't reach the bank's records",
+  );
+});
+
+it("says so when there are no calls", async () => {
+  const fetched = stubDesk({ calls: [] });
+  open("#/desk");
+  expect(await screen.findByText(/There are no calls yet/)).toBeTruthy();
+  for (const [path] of fetched.mock.calls) expect(path).toBe("/api/desk/calls");
+});
+
+it("lists the calls", async () => {
+  const waiting = { ...RECORD, ...EMPTY, started_at: null, ended_at: null };
+  const going = { ...waiting, started_at: at(0) };
+  stubDesk({
+    calls: [
+      { ...waiting, call_id: "4", status: "waiting" },
+      { ...going, call_id: "3", status: "in_progress" },
+      { ...waiting, call_id: "2", ended_at: at(2), outcome: "no_outcome" },
+      RECORD,
+    ],
+  });
+  open("#/desk");
+  await screen.findByRole("table");
+  const rows = screen.getAllByRole("row").slice(1);
+  expect(rows.map((row) => row.textContent)).toEqual([
+    "Jan 11, 10:00 AMWaiting for LakshmiNoneNoneNone",
+    "Jan 11, 10:00 AMStill goingNoneNoneStill going",
+    "Jan 11, 10:00 AMNever startedNoneNoneNone",
+    "Jan 11, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001 CB-00015:00",
+  ]);
+  fireEvent.click(screen.getByText("Refresh"));
+  expect(await screen.findByRole("table")).toBeTruthy();
+});
+
+it("shows a call in full", async () => {
+  stubDesk({ calls: [], "calls/1": RECORD });
+  open("#/desk/calls/1");
+  await screen.findByText("Conversation");
+  const page = screen.getByRole("main").textContent;
+  for (const shown of [
+    "Median 2.0 s, slowest 2.5 s",
+    "Length5:00",
+    "Self employed for 26 months",
+    "₹1,25,000",
+    "India Bharat VoyagerLikely",
+    "India Bharat HorizonNot at the moment. Income is too low.",
+    "India Bharat Voyager at 10:03 AM",
+    "“yes, please go ahead”",
+    "Tuesday, January 12, 2027 at 11:00 AM India time",
+    "Customer 10:01 AMHi",
+    "replied in 1.5 s",
+  ])
+    expect(page).toContain(shown);
+});
+
+it("shows a call where nothing happened", async () => {
+  stubDesk({ calls: [], "calls/1": { ...RECORD, ...EMPTY } });
+  open("#/desk/calls/1");
+  expect(await screen.findByText("Nothing was said.")).toBeTruthy();
+  expect(screen.getByText("There was no check on this call.")).toBeTruthy();
+  expect(screen.getByText("None measured")).toBeTruthy();
+});
+
+it("says so when a call isn't there", async () => {
+  stubDesk({ calls: [] });
+  open("#/desk/calls/none");
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "There's no call here",
+  );
+});
+
+it("shows Lakshmi's instructions, with nothing to edit", async () => {
+  stubDesk({ calls: [], instructions: { instructions: "You are Lakshmi." } });
+  open("#/desk/instructions");
+  expect(await screen.findByText("You are Lakshmi.")).toBeTruthy();
+  expect((await heading()).textContent).toBe("Lakshmi’s instructions");
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
+});

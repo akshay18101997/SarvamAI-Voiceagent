@@ -96,6 +96,10 @@ This was tried against `livekit-agents` 1.9.7 while planning. The tool waits for
 
 What was said comes from LiveKit, live. The rest (the card on screen, the details taken down, the reference number) comes from `GET /api/calls/{call_id}` every second. That's simpler than sending messages from Lakshmi to the page, and it's fast enough. The call id is a long random string, so it works as the caller's own key to their call.
 
+The details have to be on the page before the customer agrees to anything, because a mistake can't be corrected once an application is saved. But nothing may be saved without a clear yes. So Lakshmi's `show_details` tool puts them on the page just before she reads them back. The backend keeps them in memory only, never in the database, and drops them when the call ends. That works while there's one backend process, which SQLite needs anyway.
+
+The page uses `LiveKitRoom` and not LiveKit's newer `useSession`, which fetches a token as soon as the page opens. Here a token means a call, so only the Start call button may ask for one. The page also asks for the microphone first, so a blocked one doesn't take up a line. LiveKit never says that an agent isn't coming, so the page stops waiting for Lakshmi after 30 seconds.
+
 ### 8. The page is public, so three doors have three keys
 
 - **Callers** need nothing, and can only start a call and see their own.
@@ -104,7 +108,7 @@ What was said comes from LiveKit, live. The rest (the card on screen, the detail
 
 ### 9. End-to-end tests run on their own ports and database
 
-The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` works while `npm run dev` is running. The tests play Lakshmi's part through the API, so they never use a model or a microphone.
+The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` works while `npm run dev` is running. The tests play Lakshmi's part through the API, so they never use a model or a microphone. `backend/tests/serve.py` starts the backend with made-up keys in place of the ones in `.env`, and the tests stand in for LiveKit's server.
 
 ### 10. Test callers are played by Haiku and judged in Claude Code
 
@@ -147,17 +151,18 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 |---|---|---|---|
 | `GET /api/health` | `health` | anyone | Check that the backend is running |
 | `POST /api/calls` | `create_call` | caller | Create a call and ask Lakshmi to join it |
-| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card on screen, and the application or callback |
+| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card and the details on screen, the application or callback, and the bank's settings |
 | `GET /api/knowledge` | `get_knowledge` | Lakshmi | The instructions, cards, FAQ, objections, settings and scripts, and the time in India |
 | `POST /api/calls/{call_id}/start` | `start_call` | Lakshmi | Mark the call in progress |
 | `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: who, the text, and how long the customer waited |
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
+| `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
 | `POST /api/calls/{call_id}/callback` | `schedule_callback` | Lakshmi | Book a callback or change the one on this call, subject to the rules above |
 | `POST /api/calls/{call_id}/end` | `end_call` | Lakshmi | End the call with its outcome |
-| `GET /api/desk/calls` | `list_calls` | team | Every call, newest first |
+| `GET /api/desk/calls` | `list_calls` | team | Every call, newest first, with its card and references |
 | `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full |
 | `GET /api/desk/instructions` | `get_instructions` | team | Lakshmi's instructions |
 
@@ -165,13 +170,14 @@ Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 
 
 ## Lakshmi's tools
 
-Six, each a thin wrapper around one API call. When the backend refuses, the tool gives Claude the backend's reason, says nothing was saved, and the call goes on.
+Seven, each a thin wrapper around one API call. When the backend refuses, the tool gives Claude the backend's reason, says nothing was saved, and the call goes on.
 
 | Tool | Inputs | Notes |
 |---|---|---|
 | `show_card` | card id | Called whenever she recommends or explains a card |
 | `check_eligibility` | age, lives in India, has a PAN and an Aadhaar, employment, months in work, monthly income, monthly debt payments | Returns likely cards and reasons, never a decision |
 | `read_key_facts` | card id | Speaks the approved script (design decision 6) |
+| `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing |
 | `start_application` | card id, full name, mobile, email, consent, consent words | Returns a reference number |
 | `schedule_callback` | full name, mobile, date, time, topic, consent, consent words | Returns a reference number. Using it again changes the callback |
 | `end_call` | outcome | Says the approved goodbye, then ends the call |
@@ -248,7 +254,7 @@ This phase builds the operations that write (`backend/calls.py`), the ones the t
 
 ### Phase 4: Lakshmi
 
-This phase writes the full `backend/instructions.md`, builds the six tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. `agent/prompt.py` puts together what she knows, `agent/call.py` saves each turn, ends calls at 8 minutes and handles silence, and `agent/speech.py` spells out numbers for the voice.
+This phase writes the full `backend/instructions.md`, builds the tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. `agent/prompt.py` puts together what she knows, `agent/call.py` saves each turn, ends calls at 8 minutes and handles silence, and `agent/speech.py` spells out numbers for the voice.
 
 - [x] Scripted Claude, a full application: the call ends with outcome `application`, and the saved steps are the eligibility check, the key facts, then the application, in that order
 - [x] Scripted Claude, an application without the key facts: the refusal reaches Claude as the tool's result, and nothing is saved
@@ -278,10 +284,15 @@ The caller's page has the state and the conversation, with the card beside it, o
 - [ ] Vitest: the state, both sides' words, the card, the details taken down and the reference number all show from stubbed data
 - [ ] Vitest: amounts read `₹9,999` and `₹12,50,000`, rates read `3.75%`, and fees and interest say `plus 18% GST`
 - [ ] Playwright: the annual fee and the yearly interest rate have the same font size and weight
-- [ ] Once an application is saved, the page opens a Key Fact Statement for that card. It's built from the bank's records, and prints on one A4 page
+- [ ] Once an application is saved, the page shows a Key Fact Statement for that card. It's built from the bank's records, and prints on one A4 page. It's on the same page because a new tab could cut the microphone on a phone
 - [ ] Playwright: the test plays Lakshmi through the API. The card, then the details, then the reference appear on the open page without a reload
 - [ ] Playwright: a refused microphone, a busy line, a visitor's twenty-first call in an hour and a dropped call each show what happened and what to do. The backend's 429 message says which limit it was
-- [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one
+- [ ] Opening the page doesn't create a call. Only the button does
+- [ ] If Lakshmi doesn't join within 30 seconds, the page says so and what to do
+- [ ] After a call, the page keeps the reference, says what happens next and can start another call. An application is "received", never "approved"
+- [ ] Playwright: the team's page asks for the passcode, refuses a wrong one, and lists the calls with the right one. The passcode is only ever in the header, and reloading the page forgets it
+- [ ] The team can open a call and see the conversation, the reply times, the eligibility check, the application or callback, and the words of consent
+- [ ] Code in what a customer says shows as plain text
 - [ ] Playwright: the instructions page has no input or editable element
 - [ ] Playwright: every page shows the demo notice from rule 14 of `docs/SPEC.md`, including the team's pages
 - [ ] Browser check with the Playwright MCP server, in light and dark mode, at 390 and 1280 pixels wide: it matches `docs/BRAND.md`, and nothing scrolls sideways

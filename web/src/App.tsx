@@ -1,77 +1,32 @@
-import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
-import { useState } from "react";
-import { Conversation } from "./Conversation";
+import { useEffect, useSyncExternalStore } from "react";
+import { Caller } from "./Caller";
+import { Desk } from "./desk/Desk";
 
 const DEMO =
   "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details.";
-const BUSY = "We can't take your call right now. Try again in a minute.";
-const NO_MICROPHONE =
-  "Lakshmi can't hear you. Allow the microphone and try again.";
-const NOT_CONNECTED =
-  "The call didn't connect. Check your internet and try again.";
 
-interface Call {
-  call_id: string;
-  server_url: string;
-  participant_token: string;
+function onHashChange(changed: () => void) {
+  window.addEventListener("hashchange", changed);
+  return () => {
+    window.removeEventListener("hashchange", changed);
+  };
 }
 
 export function App() {
-  const [call, setCall] = useState<Call>();
-  const [problem, setProblem] = useState("");
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash);
+  const forTheTeam = hash.startsWith("#/desk");
 
-  async function start() {
-    setProblem("");
-    const response = await fetch("/api/calls", { method: "POST" });
-    if (response.ok) setCall((await response.json()) as Call);
-    else setProblem(BUSY);
-  }
-
-  function end(reason = "") {
-    setCall(undefined);
-    setProblem((current) => current || reason);
-  }
+  useEffect(() => {
+    document.title = `${forTheTeam ? "The team's calls" : "Talk to Lakshmi"} | India Bharat Bank`;
+  }, [forTheTeam]);
 
   return (
-    <main>
-      <p className="demo">{DEMO}</p>
-      <p className="bank">India Bharat Bank</p>
-      <h1>Find your credit card by talking to Lakshmi</h1>
-      {call ? (
-        <LiveKitRoom
-          serverUrl={call.server_url}
-          token={call.participant_token}
-          audio
-          onMediaDeviceFailure={() => {
-            end(NO_MICROPHONE);
-          }}
-          onError={() => {
-            end(NOT_CONNECTED);
-          }}
-          onDisconnected={() => {
-            end();
-          }}
-        >
-          <Conversation />
-          <RoomAudioRenderer />
-          <button
-            onClick={() => {
-              end();
-            }}
-          >
-            End call
-          </button>
-        </LiveKitRoom>
-      ) : (
-        <>
-          <p>
-            Lakshmi is an AI assistant. Your browser will ask for your
-            microphone.
-          </p>
-          <button onClick={() => void start()}>Start call</button>
-        </>
-      )}
-      {problem && <p role="alert">{problem}</p>}
-    </main>
+    <>
+      <header>
+        <p className="demo">{DEMO}</p>
+        <p className="bank">India Bharat Bank</p>
+      </header>
+      <main>{forTheTeam ? <Desk hash={hash} /> : <Caller />}</main>
+    </>
   );
 }

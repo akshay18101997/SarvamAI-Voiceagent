@@ -18,6 +18,7 @@ coverage/
 *.tsbuildinfo
 test-results/
 playwright-report/
+e2e/screenshots/
 .playwright-mcp/
 
 # Local databases

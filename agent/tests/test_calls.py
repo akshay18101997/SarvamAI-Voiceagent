@@ -7,12 +7,14 @@ import re
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from livekit.agents import AgentStateChangedEvent, ConversationItemAddedEvent
 from livekit.agents.llm import ChatMessage, MetricsReport
 
 from agent.call import APOLOGY, CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line
 from agent.tests.stub_claude import calls, loses, says
+from backend.main import app
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -275,6 +277,17 @@ async def test_showing_a_card_puts_it_on_the_page():
     assert page.json()["card"]["name"] == "India Bharat Family"
 
 
+async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():
+    taken = {key: APPLICATION[key] for key in ("full_name", "mobile", "email")}
+    async with Line(calls("show_details", details=taken), says(READ_BACK)) as line:
+        await line.say("It's asha.menon@example.com")
+        path = f"/api/calls/{line.backend.call_id}"
+        page = TestClient(app).get(path).json()
+        assert "nothing is saved yet" in line.tool_result()
+    assert page["details"] == {**taken, "mobile": "+91 98000 00101"}
+    assert page["application"] is None
+
+
 async def test_each_card_that_is_not_likely_comes_with_its_reason():
     async with Line(
         calls("check_eligibility", customer={**ASHA, "monthly_income": 30000}),
@@ -439,13 +452,14 @@ async def test_requests_follow_the_rules_of_opus_5_6(model):
         assert not {"temperature", "top_p", "top_k", "thinking"} & request.keys()
 
 
-async def test_she_has_exactly_the_six_tools_in_the_plan():
+async def test_she_has_exactly_the_seven_tools_in_the_plan():
     async with Line(says("Hello.")) as line:
         await line.say("Hi")
     assert {tool["name"] for tool in line.claude.requests[0]["tools"]} == {
         "show_card",
         "check_eligibility",
         "read_key_facts",
+        "show_details",
         "start_application",
         "schedule_callback",
         "end_call",

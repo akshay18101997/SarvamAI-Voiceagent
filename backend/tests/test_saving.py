@@ -452,6 +452,23 @@ def test_the_team_sees_every_call_newest_first(monkeypatch):
     assert [call["outcome"] for call in calls] == [None, "question_answered"]
 
 
+def test_the_teams_list_gives_each_call_its_card_and_references():
+    looked, booked, applied = Line(), Line(), Line()
+    looked.lakshmi("card", card_id="IB-FAMILY")
+    booked.lakshmi("callback", **CALLBACK)
+    applied.ready_for("IB-VOYAGER")
+    applied.lakshmi("application", **APPLICATION)
+    applied.lakshmi("callback", **CALLBACK)
+    applied.lakshmi("card", card_id="IB-STEADY")
+    calls = TestClient(app).get("/api/desk/calls", headers=TEAM).json()
+    assert [(call["card"], call["references"]) for call in calls] == [
+        ("India Bharat Voyager", ["APP-0001", "CB-0002"]),
+        (None, ["CB-0001"]),
+        ("India Bharat Family", []),
+    ]
+    assert applied.record()["references"] == ["APP-0001", "CB-0002"]
+
+
 def test_the_team_sees_a_call_in_full():
     line = Line()
     line.ready_for("IB-VOYAGER")
@@ -466,6 +483,7 @@ def test_the_team_sees_a_call_in_full():
     assert record["key_facts_read"] == [{"card_id": "IB-VOYAGER", "read_at": NOW}]
     assert record["application"]["reference"] == "APP-0001"
     assert record["outcome"] == "application"
+    assert record["card_names"]["IB-HORIZON"] == "India Bharat Horizon"
     assert "visitor" not in record
 
 

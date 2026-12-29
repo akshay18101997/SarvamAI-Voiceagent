@@ -67,6 +67,18 @@ class CardChoice(BaseModel):
     card_id: CardId
 
 
+class Details(BaseModel):
+    """The details Lakshmi has taken down. A callback doesn't need an email."""
+
+    full_name: FreeText
+    mobile: Mobile
+    email: Email | None
+
+
+# Details on callers' screens that nobody has agreed to save, so never in the database.
+ON_SCREEN: dict[str, Details] = {}
+
+
 class ApplicationRequest(BaseModel):
     """What a customer gives to ask for a card."""
 
@@ -125,8 +137,11 @@ class CallView(BaseModel):
 
     status: Status
     card: records.Card | None
+    details: Details | None
     application: Application | None
+    application_card: records.Card | None
     callback: Callback | None
+    bank: records.Company
 
 
 def stamp(at: dt.datetime) -> str:
@@ -134,14 +149,25 @@ def stamp(at: dt.datetime) -> str:
     return at.isoformat(timespec="seconds")
 
 
+def application_reference(application_id: int) -> str:
+    """Return the reference a customer is given for an application."""
+    return f"APP-{application_id:04d}"
+
+
+def callback_reference(callback_id: int) -> str:
+    """Return the reference a customer is given for a callback."""
+    return f"CB-{callback_id:04d}"
+
+
 def read_application(row: sqlite3.Row) -> Application:
     """Return a saved application, with its reference."""
-    return Application(reference=f"APP-{row['application_id']:04d}", **dict(row))
+    reference = application_reference(row["application_id"])
+    return Application(reference=reference, **dict(row))
 
 
 def read_callback(row: sqlite3.Row) -> Callback:
     """Return a saved callback, with its reference."""
-    return Callback(reference=f"CB-{row['callback_id']:04d}", **dict(row))
+    return Callback(reference=callback_reference(row["callback_id"]), **dict(row))
 
 
 def application_on(db: sqlite3.Connection, call_id: str) -> Application | None:
@@ -160,6 +186,7 @@ def finish(
     db: sqlite3.Connection, call_id: str, outcome: Outcome | None, at: dt.datetime
 ) -> None:
     """End a call. Only a saved application or callback can count as one."""
+    ON_SCREEN.pop(call_id, None)
     if outcome in (None, "application", "callback"):
         if application_on(db, call_id):
             outcome = "application"
@@ -262,11 +289,15 @@ def view(call_id: str) -> CallView:
     """Return what the caller's page shows."""
     with open_calls() as (db, _):
         call = find(db, call_id)
+        application = application_on(db, call_id)
         return CallView(
             status=call["status"],
             card=CARDS.get(call["card_id"]),
-            application=application_on(db, call_id),
+            details=ON_SCREEN.get(call_id),
+            application=application,
+            application_card=CARDS[application.card_id] if application else None,
             callback=callback_on(db, call_id),
+            bank=BANK.company,
         )
 
 
@@ -418,6 +449,14 @@ def show_card(call_id: str, choice: CardChoice) -> None:
         db.execute(
             "UPDATE calls SET card_id = ? WHERE call_id = ?", [choice.card_id, call_id]
         )
+
+
+@router.post("/details", operation_id="show_details", status_code=204)
+def show_details(call_id: str, details: Details) -> None:
+    """Put the customer's details on their screen to check, without saving them."""
+    with open_calls() as (db, _):
+        check_in_progress(db, call_id)
+        ON_SCREEN[call_id] = details
 
 
 @router.post("/eligibility", operation_id="check_eligibility")

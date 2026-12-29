@@ -45,6 +45,8 @@ You need four things on your computer. Check each one in a terminal:
 
 Run `npm run dev` and open http://localhost:5173. Press **Start call** and allow the microphone. Lakshmi greets you, helps you choose a card, and can start an application or book a callback. Use made-up details: this is a demo.
 
+The cards team's pages are at http://localhost:5173/#/desk. They ask for the `DESK_PASSCODE` in your `.env`.
+
 Everything is also a VS Code task: **Terminal**, **Run Task**.
 
 ## Build the rest

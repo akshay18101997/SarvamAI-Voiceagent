@@ -1,4 +1,4 @@
-"""The six things Lakshmi can do. The backend decides whether each one is allowed."""
+"""The seven things Lakshmi can do. The backend decides whether each one is allowed."""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -37,6 +37,16 @@ class Customer(BaseModel):
     ]
     monthly_debt_payments: Annotated[
         float, Field(description="Rupees they pay each month on loans and cards.")
+    ]
+
+
+class Details(BaseModel):
+    """The details the customer gave."""
+
+    full_name: str
+    mobile: Mobile
+    email: Annotated[
+        str | None, Field(description="Their email address, or null for a callback.")
     ]
 
 
@@ -118,6 +128,18 @@ class Tools:
         return (
             f"You have just read this aloud: {script}\n"
             "Don't repeat any of it. Just ask whether they'd like to apply."
+        )
+
+    @function_tool
+    async def show_details(self, details: Details) -> str:
+        """Put the customer's details on their screen, so they can check them. Use it
+        once you have them all, before you read them back, and again if one changes.
+        It doesn't save anything.
+        """
+        await self.call.ask("details", **details.model_dump())
+        return (
+            "They're on the customer's screen, and nothing is saved yet. "
+            "Now read them all back, and ask whether they're right."
         )
 
     @function_tool

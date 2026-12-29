@@ -1,5 +1,6 @@
 """Check who can start a call, how many there can be and how one ends."""
 
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -104,6 +105,45 @@ def test_the_page_shows_the_card_lakshmi_is_talking_about():
     assert line.page()["card"]["yearly_interest_percent"] == 23.88
 
 
+def test_the_page_gets_the_banks_settings_from_the_records():
+    line = Line()
+    assert line.page()["bank"] == json.loads(Path("data/company.json").read_text())
+
+
+def test_details_are_on_the_page_before_anything_is_saved(tmp_path):
+    line = Line()
+    assert line.page()["details"] is None
+    taken = {"full_name": "Meera Iyer", "mobile": "9800000103", "email": None}
+    assert line.lakshmi("details", **taken).status_code == 204
+    assert line.page()["details"] == {**taken, "mobile": "+91 98000 00103"}
+    assert line.page()["callback"] is None
+    assert b"Meera" not in (tmp_path / "test.db").read_bytes()
+    line.lakshmi("details", **{**taken, "full_name": "Meera Iyengar"})
+    assert line.page()["details"]["full_name"] == "Meera Iyengar"
+    assert Line().page()["details"] is None
+    line.lakshmi("end", outcome=None)
+    assert line.page()["details"] is None
+
+
+def test_details_on_the_page_are_checked_and_masked():
+    line = Line()
+    taken = {"full_name": "Asha 2345 6789 0123", "mobile": "98000 00101", "email": None}
+    line.lakshmi("details", **taken)
+    assert "2345" not in line.page()["details"]["full_name"]
+    refused = line.lakshmi("details", **{**taken, "mobile": "58000 00101"})
+    assert refused.status_code == 422
+
+
+def test_the_page_keeps_the_card_that_was_applied_for():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    assert line.page()["application_card"] is None
+    line.lakshmi("application", **APPLICATION)
+    line.lakshmi("card", card_id="IB-STEADY")
+    assert line.page()["application_card"]["card_id"] == "IB-VOYAGER"
+    assert line.page()["card"]["card_id"] == "IB-STEADY"
+
+
 def test_the_sixth_call_at_once_is_told_the_line_is_busy():
     lines = [ring(f"203.0.113.{number}").json() for number in range(5)]
     sixth = ring("203.0.113.9")
@@ -188,6 +228,7 @@ def test_starting_twice_keeps_the_first_time(monkeypatch):
 SAVES = {
     "turns": {"speaker": "caller", "text": "Hello", "wait_seconds": None},
     "card": {"card_id": "IB-STEADY"},
+    "details": {"full_name": "Asha Menon", "mobile": "9800000101", "email": None},
     "eligibility": ASHA,
     "key-facts": {"card_id": "IB-VOYAGER"},
     "application": APPLICATION,
