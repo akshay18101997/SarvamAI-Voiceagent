@@ -52,9 +52,11 @@ test("the fee, the interest and the rewards are the same size", async ({
   await pickUp(page);
   await page.goto("/");
   const line = await startCall(page);
-  await line.apply("IB-FAMILY");
-  await expect(page.getByText("APP-0001").first()).toBeVisible();
-  for (const name of ["India Bharat Family", "Key Fact Statement"]) {
+  for (const [name, show] of [
+    ["India Bharat Family", () => line.upToYes("IB-FAMILY")],
+    ["Key Fact Statement", () => line.apply("IB-FAMILY")],
+  ] as const) {
+    await show();
     const figures = page.getByRole("region", { name }).locator(".figure");
     await expect(figures).toHaveText(["₹999", "45%", "5%", "3%", "0.5%"]);
     const sizes = await figures.evaluateAll((all) =>
@@ -88,6 +90,34 @@ test("after a call, the page says what happens next", async ({ page }) => {
     page.getByRole("heading", { name: "Your call with Lakshmi" }),
   ).toBeFocused();
   await expect(page.getByText("CB-0001")).toBeHidden();
+});
+
+test("the page keeps its shape from the start of a call to the end", async ({
+  page,
+}) => {
+  await pickUp(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  const button = page.getByRole("button", { name: "End call" });
+  const beside = page.locator(".beside");
+  const place = await button.boundingBox();
+  const width = await beside.evaluate((side) => side.clientWidth);
+  const looksTheSame = async () => {
+    expect(await button.boundingBox()).toEqual(place);
+    expect(await beside.evaluate((side) => side.clientWidth)).toBe(width);
+  };
+  await expect(beside).toContainText("When Lakshmi recommends a card");
+
+  await line.upToYes("IB-VOYAGER");
+  await expect(beside).toContainText("Your details");
+  await expect(beside).toContainText("₹2,999");
+  await looksTheSame();
+
+  await line.apply("IB-VOYAGER");
+  await expect(beside).toContainText("APP-0001");
+  await looksTheSame();
+  await expect(page.getByText("Tell Lakshmi")).toBeHidden();
+  await expect(page.getByText("₹2,999")).toHaveCount(1);
 });
 
 test("the latest line stays in view", async ({ page }) => {

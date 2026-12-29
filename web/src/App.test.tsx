@@ -196,11 +196,24 @@ it.each([
   for (const term of terms) expect(textContent).toContain(term);
 });
 
-it("shows the details, the reference and the Key Fact Statement", async () => {
+it("shows the details until they're saved", async () => {
+  await startCall({ details: saved.details });
+  const { textContent } = await region("Your details");
+  expect(textContent).toContain("Asha Menon");
+  expect(textContent).toContain("+91 98000 00101");
+  expect(textContent).toContain("Is something wrong? Tell Lakshmi.");
+});
+
+it("has something beside the conversation from the start", async () => {
+  await startCall();
+  expect(screen.getByText(/When Lakshmi recommends a card/)).toBeTruthy();
+});
+
+it("shows the reference and the Key Fact Statement", async () => {
   await startCall({ ...saved, callback });
-  expect((await region("Your details")).textContent).toContain("Asha Menon");
   const received = (await region("Application received")).textContent;
   expect(received).toContain("APP-0001");
+  expect(received).toContain("asha.menon@example.com");
   expect(received).toContain("within 5 working days");
   expect(received).not.toMatch(/approved/i);
   expect((await region("Callback booked")).textContent).toContain(

@@ -1,20 +1,23 @@
-import type { CallView } from "./api";
+import type { CallView, Details } from "./api";
 import { fullTime, plural } from "./format";
 import { Mono, type Pair, Pairs } from "./Pairs";
 
-/** The details Lakshmi has taken down, so a mistake is easy to spot. */
-export function DetailsPanel({ view }: Readonly<{ view: CallView }>) {
-  const taken = view.details;
-  if (!taken) return null;
+function DetailPairs({ details }: Readonly<{ details: Details }>) {
+  const { full_name, mobile, email } = details;
   const pairs: Pair[] = [
-    ["Name", taken.full_name],
-    ["Mobile", <Mono text={taken.mobile} />],
+    ["Name", full_name],
+    ["Mobile", <Mono text={mobile} />],
   ];
-  if (taken.email) pairs.push(["Email", <Mono text={taken.email} />]);
+  if (email) pairs.push(["Email", <Mono text={email} />]);
+  return <Pairs pairs={pairs} />;
+}
+
+/** The details Lakshmi has taken down, so a mistake is easy to spot. */
+export function DetailsPanel({ details }: Readonly<{ details: Details }>) {
   return (
     <section className="panel" aria-labelledby="details-title">
       <h2 id="details-title">Your details</h2>
-      <Pairs pairs={pairs} />
+      <DetailPairs details={details} />
       <p className="note">Is something wrong? Tell Lakshmi.</p>
     </section>
   );
@@ -34,11 +37,10 @@ export function SavedPanels({ view }: Readonly<{ view: CallView }>) {
             You asked for the {card.name} card. The bank hasn&rsquo;t decided
             yet.
           </p>
+          <DetailPairs details={application} />
           <h3>What happens next</h3>
           <ol className="steps">
-            <li>
-              Our team sends a secure link to <Mono text={application.email} />.
-            </li>
+            <li>Our team sends you a secure link.</li>
             <li>
               Read the Key Fact Statement, then add your PAN, your Aadhaar and
               your proof of income there. Never give them on a call.

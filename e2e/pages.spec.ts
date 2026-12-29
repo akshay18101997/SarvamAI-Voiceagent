@@ -5,14 +5,26 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
   "1-start": async (page) => {
     await page.goto("/");
   },
-  "2-call": async (page) => {
+  "2-call-begins": async (page) => {
+    await pickUp(page);
+    await page.goto("/");
+    await startCall(page);
+    await expect(page.getByText("When Lakshmi recommends")).toBeVisible();
+  },
+  "4-call-saved": async (page) => {
+    await pickUp(page);
+    await page.goto("/");
+    await (await startCall(page)).apply("IB-VOYAGER");
+    await expect(page.getByText("APP-0001").first()).toBeVisible();
+  },
+  "3-call-details": async (page) => {
     await pickUp(page);
     await page.goto("/");
     const line = await startCall(page);
     await line.upToYes("IB-VOYAGER");
     await expect(page.getByText("asha.menon@example.com")).toBeVisible();
   },
-  "3-ended": async (page) => {
+  "5-ended": async (page) => {
     await pickUp(page);
     await page.goto("/");
     const line = await startCall(page);
@@ -22,14 +34,14 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("button", { name: "End call" }).click();
     await expect(page.getByText("Your call has ended")).toBeVisible();
   },
-  "4-passcode": async (page) => {
+  "6-passcode": async (page) => {
     await page.goto("/#/desk");
   },
-  "5-no-calls": async (page) => {
+  "7-no-calls": async (page) => {
     await openDesk(page);
     await expect(page.getByText("no calls yet")).toBeVisible();
   },
-  "6-calls": async (page) => {
+  "8-calls": async (page) => {
     const line = await ring(page.request);
     await line.lakshmi("start");
     await line.apply("IB-FAMILY");
@@ -39,7 +51,7 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await openDesk(page);
     await expect(page.getByRole("table")).toBeVisible();
   },
-  "7-one-call": async (page) => {
+  "9-one-call": async (page) => {
     const line = await ring(page.request);
     await line.lakshmi("start");
     await line.apply("IB-VOYAGER");
@@ -47,7 +59,7 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await openDesk(page, `/#/desk/calls/${line.callId}`);
     await expect(page.getByText("Conversation")).toBeVisible();
   },
-  "8-instructions": async (page) => {
+  "10-instructions": async (page) => {
     await openDesk(page, "/#/desk/instructions");
     await expect(page.getByText("You are Lakshmi")).toBeVisible();
   },

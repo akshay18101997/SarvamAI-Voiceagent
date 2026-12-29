@@ -78,6 +78,14 @@ main {
   margin: 0 auto;
 }
 
+.empty {
+  place-content: center;
+  margin: 0;
+  color: var(--quiet-ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .call {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -369,6 +377,14 @@ td {
 
   .call .key-facts {
     grid-column: 1 / -1;
+  }
+
+  .call .empty {
+    align-self: stretch;
+  }
+
+  .beside .pairs > div {
+    grid-template-columns: 5rem minmax(0, 1fr);
   }
 
   .conversation {

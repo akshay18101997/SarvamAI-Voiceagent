@@ -101,7 +101,7 @@ test("code in what a customer says shows as plain text", async ({
   await line.apply("IB-VOYAGER", { ...ASHA, full_name: HOSTILE });
   await line.says("caller", HOSTILE);
   await expect(
-    page.getByRole("region", { name: "Your details" }),
+    page.getByRole("region", { name: "Application received" }),
   ).toContainText(HOSTILE);
 
   const desk = await context.newPage();

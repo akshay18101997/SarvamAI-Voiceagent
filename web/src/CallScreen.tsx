@@ -2,13 +2,12 @@ import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { DisconnectReason } from "livekit-client";
 import { useCallback, useState } from "react";
 import type { Call } from "./api";
+import { Beside } from "./Beside";
 import type { Starting } from "./CallButton";
-import { CardPanel } from "./CardPanel";
 import { Conversation } from "./Conversation";
 import { Ended } from "./Ended";
 import { KeyFacts } from "./KeyFacts";
 import { PROBLEMS } from "./problems";
-import { DetailsPanel, SavedPanels } from "./Saved";
 import { Start } from "./Start";
 import { useCallView } from "./useCallView";
 
@@ -78,13 +77,7 @@ export function CallScreen({ call, ...button }: Props) {
           setStop("hungUp");
         }}
       />
-      {view && (
-        <div className="beside">
-          <SavedPanels view={view} />
-          <DetailsPanel view={view} />
-          {view.card && <CardPanel card={view.card} bank={view.bank} />}
-        </div>
-      )}
+      <Beside view={view} />
       {view && <KeyFacts view={view} />}
     </LiveKitRoom>
   );
