@@ -192,6 +192,7 @@ class Scripts(Record):
     private_details_warning: str
     time_nearly_up: str
     still_there: str
+    reply_lost: str
     goodbye: str
 
 

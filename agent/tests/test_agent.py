@@ -48,6 +48,11 @@ async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
     assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
 
 
+async def test_a_lost_connection_to_claude_is_noticed_within_seconds():
+    connection = main.voice_session(15).conn_options.llm_conn_options
+    assert (connection.timeout, connection.max_retry) == (5, 1)
+
+
 def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
     said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
     logging.getLogger("livekit.agents").warning("skipping user input", extra=said)

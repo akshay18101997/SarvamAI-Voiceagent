@@ -17,7 +17,7 @@ A person has completed one application and one callback by voice, and changed th
   - `main.py` answers a call, speaks the approved opening and keeps what was said out of LiveKit's log lines.
   - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
   - `tools.py` has the six things she can do. When the backend refuses one, she gets the reason and tells the customer.
-  - `call.py` looks after the call. It saves each turn with its reply time, handles silence, warns at 7 minutes and ends at 8, always records an outcome, and apologizes and ends the call if the backend stops answering.
+  - `call.py` looks after the call. It saves each turn with its reply time, handles silence, warns at 7 minutes and ends at 8, always records an outcome, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering.
   - `speech.py` spells out mobiles, emails and reference numbers for the voice.
   - `check.py` checks your keys and times Claude.
 - `web/`: one page that starts and ends a call, shows whether Lakshmi is listening, thinking or speaking, and shows what was said. The demo notice from rule 14 of `docs/SPEC.md` is always at the top.
@@ -65,8 +65,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **The limit of 20 calls an hour covers you too.** On your own computer every call comes from one address. The README says how to start again.
 - **People who share an internet address share the 20 calls an hour.** That includes offices, and many people on Indian mobile networks.
 - **The page gives one message for both limits.** The backend says whether the lines are busy or the visitor has made too many calls, but the page says "Try again in a minute" for both until Phase 5.
-- **Two sentences she says need Compliance's approval.** "Are you still there?" is new in `data/scripts.json`, and the apology for when the backend is down is in `agent/call.py`. The other scripts were approved already.
-- **She goes quiet if the connection to Claude drops in the middle of a reply.** LiveKit gives up after 10 seconds, and the customer hears nothing until "Are you still there?". If they say anything, she carries on. It happened twice in about a dozen trials, on a laptop with a poor connection. The spec doesn't say what she should do.
+- **Three sentences she says need Compliance's approval.** `still_there` and `reply_lost` are new in `data/scripts.json`, and the apology for when the backend is down is in `agent/call.py`. The other scripts were approved already.
+- **She can still be quiet for 6 to 11 seconds when the connection to Claude drops.** That's how long it took in two voice calls with a pretend Claude that stalled: 6 in the middle of a reply, 11 when nothing arrived. Then she apologizes and asks the customer to say it again.
 - **She may offer a callback further ahead than the bank allows.** FAQ-014 offers one to someone who needs more time in their job, and she sometimes says it could be "for after your third month". Her instructions tell her not to, and the backend refuses anything past 14 days.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. Phase 6 measures this over many calls.
 - **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. Phase 6 checks that against transcripts.

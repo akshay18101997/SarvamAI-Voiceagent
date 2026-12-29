@@ -4,7 +4,7 @@ import os
 from typing import Any
 
 from fastapi.testclient import TestClient
-from livekit.agents import AgentSession
+from livekit.agents import AgentSession, APIConnectOptions, SessionConnectOptions
 
 from agent import main
 from agent.api import Backend
@@ -69,7 +69,11 @@ class Line:
         limits.update(self.limits)
         self.scripts = known["scripts"]
         self.session = AgentSession(
-            llm=self.claude, user_away_timeout=self.limits.get("silence_seconds")
+            llm=self.claude,
+            user_away_timeout=self.limits.get("silence_seconds"),
+            conn_options=SessionConnectOptions(
+                llm_conn_options=APIConnectOptions(max_retry=1)
+            ),
         )
         self.call = LiveCall(self.session, self.backend, known)
         await self.session.start(Lakshmi(self.call))

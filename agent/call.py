@@ -11,10 +11,11 @@ from livekit.agents import (
     AgentSession,
     AgentStateChangedEvent,
     ConversationItemAddedEvent,
+    ErrorEvent,
     ToolError,
     UserStateChangedEvent,
 )
-from livekit.agents.llm import ChatMessage, StopResponse
+from livekit.agents.llm import ChatMessage, LLMError, StopResponse
 
 from agent.api import Backend, Refused
 
@@ -28,6 +29,8 @@ APOLOGY = (
 CUT_OFF = "[The customer interrupted before the end of this.]"
 # Long enough for the key facts, which are the longest thing she says.
 SECONDS_TO_FINISH = 60
+# After this many in a row, asking the customer to say it again won't help.
+LOST_REPLIES_TO_END = 3
 
 
 class LiveCall:
@@ -44,6 +47,8 @@ class LiveCall:
         self.ending = False
         self.backend_lost = False
         self.asked_if_there = False
+        self.reply_lost = False
+        self.lost_replies = 0
         self.time_nearly_up = False
         self.heard_warning = False
         self.listening = asyncio.Event()
@@ -55,6 +60,7 @@ class LiveCall:
         session.on("conversation_item_added", self.on_item)
         session.on("agent_state_changed", self.on_lakshmis_state)
         session.on("user_state_changed", self.on_callers_state)
+        session.on("error", self.on_error)
 
     def soon(self, work: Coroutine[Any, Any, None]) -> asyncio.Task[None]:
         """Run something alongside the call, and keep hold of it until it's done."""
@@ -118,6 +124,23 @@ class LiveCall:
         if event.new_state == "speaking":
             self.lakshmi_started_at = event.created_at
 
+    def on_error(self, event: ErrorEvent) -> None:
+        """Apologize when a reply from Claude is lost, so she doesn't just go quiet."""
+        error = event.error
+        if not isinstance(error, LLMError) or error.recoverable or self.ending:
+            return
+        self.reply_lost = True
+        self.lost_replies += 1
+        if self.lost_replies == LOST_REPLIES_TO_END:
+            self.soon(self.finish(APOLOGY))
+        else:
+            self.soon(self.ask_to_say_it_again())
+
+    async def ask_to_say_it_again(self) -> None:
+        """Apologize for a lost reply, after whatever was heard of it."""
+        await self.session.say(self.scripts["reply_lost"])
+        self.reply_lost = False
+
     def on_item(self, event: ConversationItemAddedEvent) -> None:
         """Save something said, and log how long the caller waited to hear it."""
         item = event.item
@@ -135,6 +158,9 @@ class LiveCall:
                 self.caller_stopped_at = None  # They aren't waiting in silence.
             self.save_turn("caller", item.text_content, None)
             return
+        # The first words of a lost reply come here too.
+        if "llm_node_ttft" in item.metrics and not self.reply_lost:
+            self.lost_replies = 0
         wait = self.wait_until(item.metrics.get("started_speaking_at"))
         if wait is not None and "llm_node_ttft" in item.metrics:
             logger.info(

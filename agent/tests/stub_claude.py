@@ -1,6 +1,7 @@
 """A stand-in for the Claude API that plays scripted replies and keeps each request."""
 
 import json
+from collections.abc import AsyncIterator
 from itertools import count
 from typing import Any
 
@@ -9,6 +10,7 @@ from anthropic import AsyncClient
 from livekit.plugins import anthropic
 
 TOOL_CALLS = count(1)
+LOST = {"type": "the connection is lost here"}
 START = {
     "type": "message_start",
     "message": {
@@ -57,12 +59,27 @@ def says(text: str) -> list[dict]:
     return message("end_turn", block(1, {"type": "text", "text": ""}, delta))
 
 
+def loses(text: str) -> list[dict]:
+    """Return a reply whose connection is lost after a few words, or before any."""
+    if not text:
+        return [LOST]
+    return [*says(text)[:-3], LOST]
+
+
 def calls(tool: str, **arguments: Any) -> list[dict]:
     """Return a reply that calls a tool."""
     tool_id = f"toolu_{next(TOOL_CALLS)}"
     start = {"type": "tool_use", "id": tool_id, "name": tool, "input": {}}
     delta = {"type": "input_json_delta", "partial_json": json.dumps(arguments)}
     return message("tool_use", block(1, start, delta))
+
+
+async def stream(events: list[dict]) -> AsyncIterator[bytes]:
+    """Send a reply piece by piece, as far as its connection lasts."""
+    for event in events:
+        if event is LOST:
+            raise httpx2.ReadTimeout("lost")
+        yield f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode()
 
 
 class StubClaude(anthropic.LLM):
@@ -83,8 +100,5 @@ class StubClaude(anthropic.LLM):
             return httpx2.Response(200, json={"data": [], "has_more": False})
         self.requests.append(json.loads(request.content))
         events = self.replies.pop(0)
-        body = "".join(
-            f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events
-        )
         headers = {"content-type": "text/event-stream"}
-        return httpx2.Response(200, headers=headers, text=body)
+        return httpx2.Response(200, headers=headers, content=stream(events))

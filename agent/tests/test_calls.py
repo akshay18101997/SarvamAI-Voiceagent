@@ -12,7 +12,7 @@ from livekit.agents.llm import ChatMessage, MetricsReport
 
 from agent.call import APOLOGY, CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line
-from agent.tests.stub_claude import calls, says
+from agent.tests.stub_claude import calls, loses, says
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -334,6 +334,66 @@ async def test_she_apologizes_and_ends_when_the_backend_stops(monkeypatch, failu
     assert len(line.claude.requests) <= 1
     assert "saved" not in APOLOGY
     assert "Goodbye" in APOLOGY
+
+
+async def test_she_apologizes_when_the_connection_drops_in_the_middle_of_a_reply():
+    async with Line(loses("The Voyager card has"), says("It's 2,999 rupees.")) as line:
+        await line.say("What does Voyager cost?")
+        await line.session.wait_for_idle()
+        await line.say("What does Voyager cost?")
+        last = line.claude.requests[-1]["messages"][-1]
+    assert last["role"] == "user"
+    assert line.transcript()[1:] == [
+        ("caller", "What does Voyager cost?"),
+        ("lakshmi", "The Voyager card has"),
+        ("lakshmi", line.scripts["reply_lost"]),
+        ("caller", "What does Voyager cost?"),
+        ("lakshmi", "It's 2,999 rupees."),
+    ]
+
+
+async def test_a_reply_lost_before_its_first_word_is_tried_once_more():
+    async with Line(loses(""), says("It's free."), loses(""), loses("")) as line:
+        await line.say("What does Everyday cost?")
+        await line.say("And Family?")
+        await line.session.wait_for_idle()
+    assert line.transcript()[1:] == [
+        ("caller", "What does Everyday cost?"),
+        ("lakshmi", "It's free."),
+        ("caller", "And Family?"),
+        ("lakshmi", line.scripts["reply_lost"]),
+    ]
+
+
+async def test_a_booking_is_saved_once_when_the_reply_about_it_is_lost():
+    async with Line(
+        says(READ_BACK),
+        calls("schedule_callback", callback=CALLBACK),
+        loses("Rohan, your"),
+        says("It's booked. The reference is CB-0001."),
+    ) as line:
+        await line.say("It's 98000 00102.")
+        await line.say("Yes, that's fine.")
+        await line.session.wait_for_idle()
+        await line.say("Yes, that's fine.")
+        sent = str(line.claude.requests[-1]["messages"])
+    assert "CB-0001" in sent
+    assert line.record()["callback"]["reference"] == "CB-0001"
+    assert line.record()["outcome"] == "callback"
+
+
+async def test_the_call_ends_when_three_replies_in_a_row_are_lost():
+    lost = [loses("The") for _ in range(3)]
+    async with Line(loses("The"), says("It's free."), *lost) as line:
+        for _ in range(4):
+            await line.say("What does it cost?")
+            await line.session.wait_for_idle()
+            assert not line.call.ending
+        await line.say("What does it cost?")
+        await ended(line)
+    said = line.transcript()
+    assert said.count(("lakshmi", line.scripts["reply_lost"])) == 3
+    assert said[-1] == ("lakshmi", APOLOGY)
 
 
 async def test_she_never_says_booked_when_the_backend_stops_as_she_saves(monkeypatch):

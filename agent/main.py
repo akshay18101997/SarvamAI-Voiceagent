@@ -11,7 +11,9 @@ from livekit.agents import (
     Agent,
     AgentServer,
     AgentSession,
+    APIConnectOptions,
     JobContext,
+    SessionConnectOptions,
     inference,
 )
 from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
@@ -39,6 +41,9 @@ STT_CONTEXT = (
 TTS_MODEL = "inworld/inworld-tts-2"
 TTS_VOICE = "Anjali"
 TTS_SPEED = 1.1
+# LiveKit waits 10 seconds and tries 4 times, which can leave a caller in silence for
+# 40. In live calls, every reply that came at the first try started within 5.
+CLAUDE_CONNECTION = APIConnectOptions(timeout=5, max_retry=1)
 
 
 class Lakshmi(Agent):
@@ -96,6 +101,7 @@ def voice_session(silence_seconds: float | None) -> AgentSession:
         tts_text_transforms=["filter_markdown", "filter_emoji", spell_out],
         turn_handling={"turn_detection": inference.TurnDetector()},
         user_away_timeout=silence_seconds,
+        conn_options=SessionConnectOptions(llm_conn_options=CLAUDE_CONNECTION),
         # Past this many, LiveKit takes the tools away and Claude refuses the request.
         max_tool_steps=8,
     )

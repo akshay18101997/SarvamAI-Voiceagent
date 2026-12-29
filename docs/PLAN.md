@@ -134,6 +134,7 @@ Once a call has ended, nothing more can be saved on it. So Lakshmi saves the las
 - **Turns.** Each thing said is saved in order, with how long the customer waited to hear a reply. Anything said is saved before a tool runs, so the backend can check the customer's words.
 - **Silence.** After 15 seconds she asks once whether the customer is there. After 15 more she says the goodbye and ends the call. If the customer speaks, she can ask again later.
 - **Time.** After 7 minutes she says `time_nearly_up` once, when the customer has next spoken and before she replies. Straight after her own question, their answer would cut it off. At 8 minutes she finishes what she's saying, says the goodbye, which can't be interrupted, and ends the call. These limits are in `data/company.json` with the others.
+- **A reply from Claude that's lost.** If nothing arrives for 5 seconds before her first word, the request is sent once more. If that's lost too, or the connection drops in the middle of a reply, she says `reply_lost` and asks the customer to say it again. After three lost in a row she says the sentence for a backend that stops answering, and ends the call.
 - **A backend that stops answering.** She apologizes, says she can't save anything more, and ends the call. That sentence is in the code and not in `data/scripts.json`, because the scripts come from the backend.
 
 Typing to her in the terminal creates a call of its own, since there's no web page to do it, and has no silence limit.
@@ -257,6 +258,7 @@ This phase writes the full `backend/instructions.md`, builds the six tools in `a
 - [x] Mobiles, emails and reference numbers are spelled out for the voice, and prices, dates and times are left alone
 - [x] Scripted Claude, a callback booked and then changed on the same call: one callback, the same reference, the new time
 - [x] When the backend stops answering, at the start or during the call, Lakshmi apologizes, never says anything was saved, and ends the call
+- [x] When a reply from Claude is lost, before its first word or in the middle, she apologizes and asks the customer to say it again. What a tool has saved isn't saved twice. After three lost in a row the call ends
 - [x] Every turn is saved with its reply time, and every call ends with an outcome, also when the caller hangs up
 - [x] No figure is typed into `backend/instructions.md`
 - [x] The first words of every call are the approved opening, with no request to Claude
