@@ -36,9 +36,11 @@ The limits are in `data/company.json`, under `calls`: 30 calls a day in total (`
 2. In the [Claude Console](https://platform.claude.com), set a monthly spend limit, and create a new key called `lakshmi-online`. With a key of its own, you can switch off the online Lakshmi without stopping your computer's.
 3. In [LiveKit's usage page](https://cloud.livekit.io/projects/p_/settings/quotas), check how much of this month's speech credit is left.
 
-## Step 1: Push to a private repository
+## Step 1: Push to GitHub
 
-1. On [github.com/new](https://github.com/new), create a repository. Choose **Private**, and add no README, license or `.gitignore`.
+The repository is https://github.com/akshay18101997/SarvamAI-Voiceagent. It's public, so anyone can read everything in it, and every earlier version. Search for keys before each push. The steps below are for starting a new one.
+
+1. On [github.com/new](https://github.com/new), create a repository. Choose **Private** or **Public**, and add no README, license or `.gitignore`.
 2. In the project folder, with your own address in place of this one:
 
 ```

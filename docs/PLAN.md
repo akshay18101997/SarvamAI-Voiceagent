@@ -364,10 +364,10 @@ Get ready:
 - [x] Our logs hold no names, numbers, words or internet addresses, also when something goes wrong
 - [x] Every version of every file in git has been searched for keys, transcripts and databases, and none was found
 
-Go online:
+Go online. The owner first asked for a private GitHub repository, and chose on December 30, 2026 to make it public:
 
 - [ ] **(person)** Set a monthly spend limit in the Claude Console
-- [ ] **(person)** Push to a private GitHub repository, create the Render service in Singapore, and run `lk agent create --region ap-south`, which is Mumbai. Neither region can be changed later
+- [ ] **(person)** Push to GitHub, create the Render service in Singapore, and run `lk agent create --region ap-south`, which is Mumbai. Neither region can be changed later
 - [ ] **(person)** Decide whether to pay for a Render or LiveKit plan. On the free ones both go to sleep between calls
 - [ ] On the public address: the page loads with the demo notice, Start call needs the tick, `GET /api/health` returns ok, and Lakshmi's and the team's operations return 401 without their keys
 - [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works
