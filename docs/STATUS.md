@@ -6,7 +6,7 @@ The caller sees the card, their details and the reference number on the page as 
 
 A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is done except for two things. All 18 security calls should pass, and between 15 and 17 do: the owner accepted 17 on December 30, 2026. The three voice calls are on hold, as the owner decided the same day. The first 8 held-out callers were run once, and 3 of them passed every check.
 
-Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. Everything needed to go online is ready, but nothing is online yet. `docs/DEPLOY.md` has the steps. The scores are below.
+Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi isn't on LiveKit Cloud yet, so nobody answers a call there. `docs/DEPLOY.md` has the steps. The scores are below.
 
 ## What's built
 

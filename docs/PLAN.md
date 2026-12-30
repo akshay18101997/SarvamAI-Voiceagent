@@ -369,8 +369,8 @@ Go online. The owner first asked for a private GitHub repository, and chose on D
 - [ ] **(person)** Set a monthly spend limit in the Claude Console
 - [ ] **(person)** Push to GitHub, create the Render service in Singapore, and run `lk agent create --region ap-south`, which is Mumbai. Neither region can be changed later
 - [ ] **(person)** Decide whether to pay for a Render or LiveKit plan. On the free ones both go to sleep between calls
-- [ ] On the public address: the page loads with the demo notice, Start call needs the tick, `GET /api/health` returns ok, and Lakshmi's and the team's operations return 401 without their keys
-- [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works
+- [x] On the public address: the page loads with the demo notice, Start call needs the tick, `GET /api/health` returns ok, and Lakshmi's and the team's operations return 401 without their keys
+- [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works. The false addresses were tested on December 30, 2026, and the rest wasn't
 - [ ] **(person)** Five voice calls on the public address: a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway. After each one, look at the saved words and the reply times by stage. If the median is over two seconds, stop and ask how to carry on
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes
