@@ -8,7 +8,9 @@ A person has completed two applications and one callback by voice, opened a call
 
 Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. She has joined one short call there, but nobody has confirmed that she answered a question on it. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
 
-The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things.
+The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
+
+Version 1.1 is planned as Phases 8 to 11 of `docs/PLAN.md`. None of it is built.
 
 ## What's built
 
@@ -182,6 +184,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says the two aren't connected.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
+- **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1.
 - **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
 - **She still records some calls wrongly.** The team's list can say that someone wasn't interested when she had refused them something.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.

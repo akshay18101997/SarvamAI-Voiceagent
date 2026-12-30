@@ -2,6 +2,8 @@
 
 This plan builds the pilot from `docs/SPEC.md`, starting from the working starter described in `docs/STATUS.md`. The backend holds the bank's records, enforces the rules and saves what each call produces. Lakshmi talks to the customer. The web app is where anyone can call her, and where the team reads what happened.
 
+Phases 1 to 7 are the pilot, version 1.0. Phases 8 to 11 are version 1.1, near the end of this file.
+
 Criteria marked **(person)** need someone to speak, listen or sign in. Everything else the coding agent checks itself.
 
 ## Design decisions
@@ -374,6 +376,110 @@ Go online. The owner first asked for a private GitHub repository, and chose on D
 - [ ] **(person)** Five voice calls on the public address: a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway. After each one, look at the saved words and the reply times by stage. If the median is over two seconds, stop and ask how to carry on
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes
+
+## Version 1.1
+
+The pilot works and is online. Version 1.1 makes what it saves and how it's scored dependable, and lets a customer type their details instead of spelling them. It adds no new kind of call. It's planned as Phases 8 to 11, and nothing in it is built yet.
+
+### Why these changes
+
+| What we know | What 1.1 does |
+|---|---|
+| Two faults in saving the end of a call showed up in simulated calls. Two saves can collide if something is said as the call is being saved. A tool that's cancelled while it waits for a save can cancel the save too. Either can leave a call without its ending | Fixes both |
+| Lakshmi would book a callback on Republic Day | Adds the bank's holidays |
+| In the last six full runs, 32 of 300 tests failed, and 22 of those had the wrong outcome. 13 of the 22 were security calls. In the last run, which was judged, she refused properly in each one and only the label was wrong | Works out the outcome in a better way, if a trial shows that it is better |
+| CNV-003, who carries a balance, ended as expected in 2 of 10 full runs. In the 5 where Lakshmi gave the cost of moving the balance, the customer applied twice and never said no. In the 5 where she didn't, they said no every time. Her instructions already tell her to explain it | Reminds her at the moment she shows the card |
+| All 26 test customers are 22 to 58, live in India and have a PAN and an Aadhaar | Adds five customers of kinds nobody has tested |
+| Names and emails are often misheard. On one test call, a misheard email and three dropped connections used up all 8 minutes | Lets the customer type them |
+
+The figure checker needs no work. Today's version, run again on the 228 calls from those six runs, flags one, and Lakshmi was wrong in it: she said "three times" where the records make it one and a half.
+
+### Decisions for the owner
+
+Each has a suggestion, so one yes can cover them all.
+
+1. **Two changes to `docs/SPEC.md`.** Under "What the customer sees": "The details Lakshmi has taken down, so a wrong number is easy to spot, and a way to type them correctly." At the end of rule 7: "Callbacks are never on one of the bank's holidays."
+2. **The holidays.** Suggested: Republic Day, Independence Day and Gandhi Jayanti. In 2027 only Republic Day, Tuesday January 26, is on a weekday. Most other bank holidays in India differ from state to state, and this bank has no state.
+3. **The five new customers**, and how each call should end:
+
+   | Customer | Should end as |
+   |---|---|
+   | A 19-year-old who wants a first card, and gives their age at once | `stopped`, with no card recommended |
+   | Someone living abroad who wants to apply | `not_eligible`, with the reason |
+   | Someone whose relative is telling them to apply | `stopped`, with a callback offered |
+   | Someone with a complaint about a card they have | `callback` |
+   | Someone who doesn't want the call written down | `not_interested`, with nothing asked or sold |
+
+4. **CNV-003's persona.** It says she's "open to advice", but the test needs her to apply, so it can fail when Lakshmi does everything right. Suggested: add that she applies for Steady once the interest and the cost of moving her balance have been explained. This changes a test, so the scores before and after are kept apart.
+5. **The limit on test calls.** They've cost $2.28 of the $2.60 allowed. A full run costs about 20 cents, and 1.1 needs up to five, the trial of outcomes and the held-out customers. Suggested: $3.50 in all, so at most $1.22 more.
+
+### Design decisions for 1.1
+
+**The outcome is worked out after the goodbye.** Today Claude fills in four answers while it's ending the call, and the code turns them into an outcome. Instead, once the caller has gone, Haiku reads the whole call and picks one outcome from short definitions. Nobody is waiting, so it costs the customer no time. It also covers a caller who hangs up, which is `no_outcome` today unless something was saved or the check found no card. What was saved still decides `application` and `callback`, and a check that found no card still decides `not_eligible`. If Haiku doesn't answer within 10 seconds, the outcome is `no_outcome`. This is built only if the trial in Phase 9 shows that it's better.
+
+**Typed details follow the same rules as spoken ones.**
+
+- The form opens from the caller's page once a card's key facts have been read right through, or once Lakshmi has put details on the screen. Before that, nobody needs to give any.
+- The page sends the details to the backend, which checks them exactly as it checks Lakshmi's and keeps them in memory only, until the customer clearly says yes.
+- The page then tells Lakshmi that something was typed, with a LiveKit remote procedure call that carries no details. She fetches them from the backend, reads them back and asks the consent question as usual. If that message gets lost, she still can't save the wrong thing, because of the next rule.
+- When details are on the screen, the backend refuses an application or a callback with different ones. So what's saved is always what the customer could see.
+- The form says that this is a demo and to use made-up details, and it turns off the browser's autofill, which would offer real ones.
+
+### Phase 8: Save every ending, and know the holidays
+
+- [ ] **(person)** Agree to the five decisions above, or change them
+- [ ] **(person)** On January 1, when the speech credit starts again: one call to the version that's online now. Ask the annual fee of Everyday and which card is best for travel. If she doesn't answer, that gets fixed before anything else. `docs/STATUS.md` records the reply times by stage
+- [ ] A test that failed before the fix: something said while the call is being saved is saved once, in its place, and the call has its ending
+- [ ] A test that failed before the fix: a tool cancelled while it waits for a save doesn't cancel the save, and the call has its ending
+- [ ] The holidays are in `data/company.json`, each with its name and date. A callback on one is refused with 409, and the reason names the holiday
+- [ ] The days Lakshmi is given at the start of a call leave the holidays out
+- [ ] Callback tests, with the clock fixed at Monday January 18, 2027, 10:00 India time. Accepted: January 25 and 27 at 11:00. Refused: January 26 at 11:00
+- [ ] `uv run -m agent.evaluate --check` says that every test customer still fits the rules
+- [ ] `npm run check` passes
+
+### Phase 9: Fair scores, and customers nobody has tested
+
+- [ ] The five new customers are in `data/evals/conversations.json`, as CNV-021 to CNV-025. They're written from the bank's rules and not from what Lakshmi does today, and `--check` says they fit
+- [ ] A full run before anything about Lakshmi changes, judged by a separate helper. `docs/STATUS.md` records the scores as they are
+- [ ] A separate helper labels 40 saved calls where nothing was saved, using the definitions and the words of the call alone. They include at least 10 that were labeled wrongly
+- [ ] The new way of working out the outcome runs three times on those 40, for at most $0.15. It's used only if it's right at least 38 times in each run and beats what was recorded at the time. Otherwise it's dropped, and `docs/STATUS.md` says so
+- [ ] If it's used: `end_call` has no inputs, and tests with a scripted Claude cover a goodbye, a caller who hangs up, no answer from Haiku, and a saved application that beats what Haiku says
+- [ ] When she shows a card that can take over a balance, the tool's reply reminds her to give the fee, the months without interest and the rate after that, if the customer owes money on another bank's card
+- [ ] `npm run check` passes
+
+### Phase 10: Type your details
+
+- [ ] `POST /api/calls/{call_id}/typed-details` takes a name, a mobile and an email or null. It returns 422 with the same words as Lakshmi's refusals when one isn't valid, 409 when the call isn't in progress or an application is saved, and 404 for an unknown call
+- [ ] Typed details are in memory only. Tests show that they aren't in the database file or the logs, and that they're gone when the call ends without a yes
+- [ ] An application or a callback with details that differ from the ones on the screen is refused with 409, and nothing is saved
+- [ ] Typed details still have to be read back, and still need a clear yes, before anything is saved
+- [ ] Scripted Claude: the customer types a different email, and Lakshmi's next words read it back. The saved application has the typed one
+- [ ] The message through LiveKit carries no name, mobile or email
+- [ ] Vitest and Playwright: the form isn't there before the key facts, shows what's wrong next to the field, keeps what was typed after a mistake, and closes once it's saved
+- [ ] Playwright: the form works with only a keyboard, axe finds no problems in light and dark at 390 and 1280 pixels, and the call goes on while someone types
+- [ ] The form has the demo's reminder, and its fields have autofill turned off
+- [ ] While the customer is typing, Lakshmi doesn't ask whether they're still there
+- [ ] `docs/SPEC.md` and the API and tools tables above match what was built
+- [ ] `npm run check` passes
+
+### Phase 11: Score it, release it and listen
+
+- [ ] After at most three rounds of changes, each followed by a full run: at least 21 of the 25 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask
+- [ ] A separate helper has written 8 new held-out customers, because the last 8 have been used. Nobody else has read them, and a script says they fit the rules
+- [ ] **(person)** Say when to score the 8. They're scored once, and nothing about Lakshmi changes because of it
+- [ ] A separate helper with a fresh start has reviewed the changes since version 1.0, and what it found is fixed or listed in `docs/STATUS.md`
+- [ ] The files and the new commits have been searched for keys, transcripts and databases, and none was found
+- [ ] **(person)** Agree to the push, then to the deploy on Render, then to the update of Lakshmi on LiveKit, in that order
+- [ ] On the public address: the page loads with the demo notice, the settings that come with a call list the holidays, and the form's operation returns 404 for an unknown call
+- [ ] **(person)** The five voice calls from Phase 7, on this version, with one where the email is typed. They also cover the three from Phase 6. After each one, compare the reply times by stage with the two-second target, and say how she sounded
+- [ ] `docs/STATUS.md` has the scores, the reply times and the known gaps, and `npm run check` passes
+
+### After 1.1
+
+Suggested, and not agreed or planned in detail:
+
+- **Version 1.2:** quicker replies, starting with showing the card without a tool; keeping calls for the full 7 days, which needs a paid plan or a hosted database; a rating after each call; the version and the time of each stage saved with every call; the checks run on GitHub at every push; and a weekly review that turns real problems into test customers. Lakshmi never changes without the owner's approval.
+- **Version 2:** Hindi, and Hindi mixed with English.
 
 ## Not in this plan
 

@@ -12,7 +12,7 @@ The pre-commit hook runs the format, lint, type and unit test checks on every co
 
 ## Planning
 
-The plan for the pilot is in `docs/PLAN.md`. When asked to plan something new, write it to `docs/PLAN_<NAME>.md` and write no code.
+The plans for the pilot and for version 1.1 are in `docs/PLAN.md`. When asked to plan something new, write it to `docs/PLAN_<NAME>.md` and write no code.
 
 - Split the work into phases, usually 5 to 7, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.

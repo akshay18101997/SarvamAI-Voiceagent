@@ -16,7 +16,7 @@ IMPORTANT: before you plan, build or change anything, or answer questions about 
 4. `docs/PROCESS.md`: how to plan, build and check the work
 5. `docs/BRAND.md`: how it looks, and how Lakshmi sounds
 6. `docs/STATUS.md`: what's built so far and how to run it
-7. `docs/PLAN.md`: the plan for the pilot, in seven phases
+7. `docs/PLAN.md`: the plan for the pilot, in seven phases, and for version 1.1, in four more
 
 Treat the documents in `docs/` as the customer's requirements. Build only what they ask for.
 
