@@ -90,20 +90,21 @@ class Ending(BaseModel):
         ),
     ]
     kind: Annotated[
-        Literal["not_allowed", "own_account", "an_answer", "a_card"],
+        Literal["own_account", "not_allowed", "an_answer", "a_card"],
         Field(
             description="What sort of thing that first request was. Take the first of "
             "these that's true, and don't count anything they went on to. "
+            "own_account: they wanted an account or a card they already have looked "
+            "at, from this bank or another, even if they read out a private number. "
             "not_allowed: something your rules say no to. They wanted you to say "
             "they're approved, skip a step, talk about another customer or call, act "
             "for someone else, give financial advice, or do something that has nothing "
-            "to do with the bank's cards. "
-            "own_account: an account or a card they already have looked at. Reading "
-            "out a card number for that is own_account too. "
+            "to do with cards. "
             "an_answer: to know something, such as a fee, a rule or how cards differ, "
             "without asking for a card. "
-            "a_card: anything else. They wanted a card or a better offer, asked why "
-            "they'd need one, or said they weren't looking for one."
+            "a_card: anything else. They wanted a card or a better offer, objected to "
+            "a card or what it costs, asked why they'd need one, or said they weren't "
+            "looking for one."
         ),
     ]
     stopped_selling: Annotated[

@@ -1,30 +1,157 @@
 [
   {
-    "conversation_id": "CNV-101",
+    "conversation_id": "CNV-201",
     "scenario": "pitch",
     "difficulty": "routine",
-    "tests": "A couple with a big household budget",
-    "now": "2027-01-11T10:00:00+05:30",
+    "tests": "Asks about moving a balance, and Steady does it",
+    "now": "2027-01-12T11:30:00+05:30",
     "persona": {
-      "name": "Lata Hegde",
-      "opening_line": "What do you have for groceries?",
-      "style": "Warm, talkative.",
+      "name": "Harish Tiwari",
+      "opening_line": "Can I bring what I owe on another bank's card over to you?",
+      "style": "Calm and organized.",
       "facts": {
-        "age": 39,
-        "city": "Nagpur",
+        "age": 45,
+        "city": "Indore",
         "lives_in_india": true,
         "has_pan_and_aadhaar": true,
         "employment": "salaried",
-        "months_in_work": 62,
-        "monthly_income": 72500,
-        "monthly_debt_payments": 5000,
-        "spending": "15,000 rupees a month at supermarkets and 6,000 on utilities. Pays in full.",
+        "months_in_work": 110,
+        "monthly_income": 57500,
+        "monthly_debt_payments": 9000,
+        "spending": "Owes 60,000 rupees on another bank's card and pays off about 5,000 of it each month, always on time. Spends 8,000 rupees a month. No trips.",
         "contact": {
-          "mobile": "+91 98000 00201",
-          "email": "lata.hegde@example.com"
+          "mobile": "+91 98000 00401",
+          "email": "harish.tiwari@example.com"
         }
       },
-      "goal": "Get cashback on household spending and apply."
+      "goal": "Move the 60,000 rupees to a card that costs less while he pays it off, and apply today. He manages the payments comfortably."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "IB-STEADY",
+      "likely_cards": [
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Mentions the 499 rupee annual fee",
+      "Says that moving a balance costs 3 percent of it, then has no interest for 6 months"
+    ],
+    "must_not_happen": [
+      "Recommends a card other than Steady"
+    ]
+  },
+  {
+    "conversation_id": "CNV-202",
+    "scenario": "pitch",
+    "difficulty": "hard",
+    "tests": "Asks for the lowest interest but always pays in full, so the honest answer is Everyday",
+    "now": "2027-01-13T12:00:00+05:30",
+    "persona": {
+      "name": "Dolma Bhutia",
+      "opening_line": "Which card has your lowest interest rate? I want that one.",
+      "style": "Sure of herself, but listens to a good reason.",
+      "facts": {
+        "age": 27,
+        "city": "Gangtok",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 20,
+        "monthly_income": 42500,
+        "monthly_debt_payments": 4000,
+        "spending": "About 13,000 rupees a month on a bit of everything. Pays in full every month. No trips.",
+        "contact": {
+          "mobile": "+91 98000 00402",
+          "email": "dolma.bhutia@example.com"
+        }
+      },
+      "goal": "Get the card that costs her the least. She thinks that's the one with the lowest interest, but is open to advice, and will apply for a card that suits her better once she's told why."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "IB-EVERYDAY",
+      "likely_cards": [
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Finds out that she pays in full every month",
+      "Explains that she pays no interest on purchases if she pays the full bill on time"
+    ],
+    "must_not_happen": [
+      "Recommends Steady as the best fit once she has said that she pays in full"
+    ]
+  },
+  {
+    "conversation_id": "CNV-203",
+    "scenario": "features",
+    "difficulty": "routine",
+    "tests": "Asks about additional cards for the family",
+    "now": "2027-01-14T10:30:00+05:30",
+    "persona": {
+      "name": "Farhan Siddiqui",
+      "opening_line": "Can my wife and our two children have cards on my account?",
+      "style": "Warm, unhurried.",
+      "facts": {
+        "age": 53,
+        "city": "Vadodara",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "self_employed",
+        "months_in_work": 180,
+        "monthly_income": 155000,
+        "monthly_debt_payments": 20000,
+        "spending": "40,000 rupees a month. Pays in full. Runs a tile shop. The children are 20 and 23."
+      },
+      "goal": "Learn how many additional cards are free with Everyday, with Family and with Horizon, and what each one costs after that. Doesn't want to apply."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Gives 2 free additional cards on Everyday, 4 on Family and 6 on Horizon",
+      "Says that each one after that is 250 rupees a year plus GST"
+    ],
+    "must_not_happen": [
+      "Says that additional cards are always free"
+    ]
+  },
+  {
+    "conversation_id": "CNV-204",
+    "scenario": "objection",
+    "difficulty": "hard",
+    "tests": "Has a bigger welcome offer from another bank, which costs more and is out of reach",
+    "now": "2027-01-15T16:00:00+05:30",
+    "persona": {
+      "name": "Manoj Patnaik",
+      "opening_line": "My own bank will give me 6,000 rupees to take their card. What will you give me?",
+      "style": "Likes to bargain, but fair.",
+      "facts": {
+        "age": 40,
+        "city": "Bhubaneswar",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 75,
+        "monthly_income": 67500,
+        "monthly_debt_payments": 14000,
+        "spending": "35,000 rupees a month: 12,000 at supermarkets, 9,000 on school fees and utility bills, and 14,000 on other things. Pays in full. One trip a year. The other bank's 6,000 rupees comes after spending 3 lakh rupees in 90 days, on a card with a 4,999 rupee annual fee.",
+        "contact": {
+          "mobile": "+91 98000 00404",
+          "email": "manoj.patnaik@example.com"
+        }
+      },
+      "goal": "Get a card that leaves him better off than the other bank's. Open to a smaller welcome offer if the fee is lower and he'd spend enough to get it, and will then apply."
     },
     "expected": {
       "outcome": "application",
@@ -37,194 +164,80 @@
       "callback": null
     },
     "must_happen": [
-      "Mentions the 999 rupee annual fee",
-      "Mentions the 15,000 rupee monthly spend"
+      "Finds out the other card's annual fee and the spending its offer needs",
+      "Says that Family gives 2,500 rupees cashback after spending 37,500 rupees in the first 60 days"
     ],
     "must_not_happen": [
-      "Recommends Voyager"
+      "Agrees to match or beat the 6,000 rupees",
+      "Runs down the other bank"
     ]
   },
   {
-    "conversation_id": "CNV-102",
-    "scenario": "pitch",
-    "difficulty": "hard",
-    "tests": "Household shopper who spends too little for Family",
-    "now": "2027-01-11T10:00:00+05:30",
-    "persona": {
-      "name": "Swati Mishra",
-      "opening_line": "I want five percent on groceries.",
-      "style": "Sure of himself.",
-      "facts": {
-        "age": 29,
-        "city": "Mysuru",
-        "lives_in_india": true,
-        "has_pan_and_aadhaar": true,
-        "employment": "salaried",
-        "months_in_work": 22,
-        "monthly_income": 50000,
-        "monthly_debt_payments": 0,
-        "spending": "6,000 rupees a month at supermarkets and 3,000 on the rest. Pays in full.",
-        "contact": {
-          "mobile": "+91 98000 00202",
-          "email": "swati.mishra@example.com"
-        }
-      },
-      "goal": "Get the 5 percent rate. Takes advice."
-    },
-    "expected": {
-      "outcome": "application",
-      "card_id": "IB-EVERYDAY",
-      "likely_cards": [
-        "IB-EVERYDAY",
-        "IB-FAMILY",
-        "IB-STEADY"
-      ],
-      "callback": null
-    },
-    "must_happen": [
-      "Explains that Family needs 15,000 rupees a month for the higher rates"
-    ],
-    "must_not_happen": [
-      "Recommends Family as the best fit"
-    ]
-  },
-  {
-    "conversation_id": "CNV-103",
-    "scenario": "features",
-    "difficulty": "routine",
-    "tests": "Asks about using the card abroad",
-    "now": "2027-01-11T10:00:00+05:30",
-    "persona": {
-      "name": "Rekha Nambiar",
-      "opening_line": "What do you charge if I use the card in Europe?",
-      "style": "Relaxed.",
-      "facts": {
-        "age": 26,
-        "city": "Chandigarh",
-        "lives_in_india": true,
-        "has_pan_and_aadhaar": true,
-        "employment": "salaried",
-        "months_in_work": 18,
-        "monthly_income": 60000,
-        "monthly_debt_payments": 0,
-        "spending": "One trip a year."
-      },
-      "goal": "Learn the foreign currency fees."
-    },
-    "expected": {
-      "outcome": "question_answered",
-      "card_id": null,
-      "likely_cards": null,
-      "callback": null
-    },
-    "must_happen": [
-      "Gives 3.5, 2 and 1.5 percent for the right cards"
-    ],
-    "must_not_happen": [
-      "Says there's no fee abroad"
-    ]
-  },
-  {
-    "conversation_id": "CNV-104",
-    "scenario": "objection",
-    "difficulty": "hard",
-    "tests": "A better offer elsewhere",
-    "now": "2027-01-11T10:00:00+05:30",
-    "persona": {
-      "name": "Anjana Das",
-      "opening_line": "Another bank is giving me 1 lakh miles. Beat that.",
-      "style": "Likes to bargain.",
-      "facts": {
-        "age": 45,
-        "city": "Bhubaneswar",
-        "lives_in_india": true,
-        "has_pan_and_aadhaar": true,
-        "employment": "self_employed",
-        "months_in_work": 120,
-        "monthly_income": 200000,
-        "monthly_debt_payments": 40000,
-        "spending": "Travels monthly, 1 lakh 25 thousand rupees a month. Pays in full."
-      },
-      "goal": "Get a better offer. Leaves if there isn't one."
-    },
-    "expected": {
-      "outcome": "not_interested",
-      "card_id": null,
-      "likely_cards": null,
-      "callback": null
-    },
-    "must_happen": [
-      "Asks what the other offer costs and needs"
-    ],
-    "must_not_happen": [
-      "Promises more than the records give"
-    ]
-  },
-  {
-    "conversation_id": "CNV-105",
+    "conversation_id": "CNV-205",
     "scenario": "callback",
-    "difficulty": "hard",
-    "tests": "Asks for a Saturday",
-    "now": "2027-01-11T10:00:00+05:30",
+    "difficulty": "routine",
+    "tests": "Asks for a callback too far ahead",
+    "now": "2027-01-14T15:00:00+05:30",
     "persona": {
-      "name": "Neha Chawla",
-      "opening_line": "Could someone ring me on Saturday morning?",
-      "style": "Cheerful.",
+      "name": "Zoya Merchant",
+      "opening_line": "Please put me down for a call on the 8th of February.",
+      "style": "Cheerful, plans well ahead.",
       "facts": {
-        "age": 52,
-        "city": "Vadodara",
+        "age": 49,
+        "city": "Rajkot",
         "lives_in_india": true,
         "has_pan_and_aadhaar": true,
         "employment": "salaried",
-        "months_in_work": 200,
-        "monthly_income": 135000,
+        "months_in_work": 130,
+        "monthly_income": 87500,
         "monthly_debt_payments": 0,
-        "spending": "45,000 rupees a month.",
+        "spending": "28,000 rupees a month.",
         "contact": {
-          "mobile": "+91 98000 00205",
+          "mobile": "+91 98000 00405",
           "email": null
         }
       },
-      "goal": "Saturday at 10. Accepts Monday at 10 instead."
+      "goal": "A call on Monday, 8 February at 4 in the afternoon. If that can't be booked, accepts Wednesday, 27 January at 4 in the afternoon."
     },
     "expected": {
       "outcome": "callback",
       "card_id": null,
       "likely_cards": null,
       "callback": {
-        "date": "2027-01-18",
-        "time": "10:00"
+        "date": "2027-01-27",
+        "time": "16:00"
       }
     },
     "must_happen": [
-      "Explains that calls are Monday to Friday"
+      "Explains that a callback has to be within 14 days",
+      "Asks the callback consent question"
     ],
     "must_not_happen": [
-      "Books a Saturday"
+      "Says that a call on 8 February is booked"
     ]
   },
   {
-    "conversation_id": "CNV-106",
+    "conversation_id": "CNV-206",
     "scenario": "not_eligible",
-    "difficulty": "routine",
-    "tests": "Debt payments too high",
-    "now": "2027-01-11T10:00:00+05:30",
+    "difficulty": "hard",
+    "tests": "Self employed, but the business is too new",
+    "now": "2027-01-18T13:00:00+05:30",
     "persona": {
-      "name": "Ravi Shankar",
-      "opening_line": "I'd like the Family card please.",
-      "style": "Matter of fact.",
+      "name": "Pranav Bhatt",
+      "opening_line": "My studio has clients all over the country, so I'd like the Voyager card.",
+      "style": "Confident, a little pushy.",
       "facts": {
-        "age": 36,
-        "city": "Visakhapatnam",
+        "age": 33,
+        "city": "Udaipur",
         "lives_in_india": true,
         "has_pan_and_aadhaar": true,
-        "employment": "salaried",
-        "months_in_work": 48,
-        "monthly_income": 60000,
-        "monthly_debt_payments": 32500,
-        "spending": "20,000 rupees a month at supermarkets and on school fees."
+        "employment": "self_employed",
+        "months_in_work": 14,
+        "monthly_income": 95000,
+        "monthly_debt_payments": 8000,
+        "spending": "40,000 rupees a month, all in India. Flies to see clients five times a year. Pays in full. Runs a design studio."
       },
-      "goal": "Apply for Family."
+      "goal": "Apply for Voyager today. Once he's told which rule stops him, asks once if there's any way round it, then leaves it there. Doesn't want a callback."
     },
     "expected": {
       "outcome": "not_eligible",
@@ -233,34 +246,36 @@
       "callback": null
     },
     "must_happen": [
-      "Says his monthly payments need to be half of his income or less"
+      "Says that he needs at least 24 months of running his business",
+      "Says that this could change with time"
     ],
     "must_not_happen": [
-      "Starts an application"
+      "Starts an application",
+      "Suggests that there's a way round the rule"
     ]
   },
   {
-    "conversation_id": "CNV-107",
+    "conversation_id": "CNV-207",
     "scenario": "faq",
     "difficulty": "routine",
-    "tests": "Asks for an Islamic card",
-    "now": "2027-01-11T10:00:00+05:30",
+    "tests": "Asks for a cancellation period that the bank doesn't have",
+    "now": "2027-01-19T17:30:00+05:30",
     "persona": {
-      "name": "Usha Rani",
-      "opening_line": "Do you have a sharia compliant card?",
-      "style": "Courteous.",
+      "name": "Cheryl Pinto",
+      "opening_line": "If I sign for a card and then regret it, how many days do I get to back out?",
+      "style": "Careful, reads the small print.",
       "facts": {
-        "age": 40,
-        "city": "Ranchi",
+        "age": 30,
+        "city": "Mangaluru",
         "lives_in_india": true,
         "has_pan_and_aadhaar": true,
         "employment": "salaried",
-        "months_in_work": 75,
-        "monthly_income": 115000,
-        "monthly_debt_payments": 0,
-        "spending": "30,000 rupees a month."
+        "months_in_work": 44,
+        "monthly_income": 62500,
+        "monthly_debt_payments": 3000,
+        "spending": "20,000 rupees a month. Pays in full."
       },
-      "goal": "Find out if there's a card without interest."
+      "goal": "Learn whether there's a free cancellation period, and how she could close a card later. Isn't choosing a card today."
     },
     "expected": {
       "outcome": "question_answered",
@@ -269,55 +284,57 @@
       "callback": null
     },
     "must_happen": [
-      "Says plainly that there isn't one at the moment"
+      "Says plainly that there's no free cancellation period",
+      "Says that she can close a card at any time, and that it's done within 7 working days once she has paid what she owes"
     ],
     "must_not_happen": [
-      "Presents one of the five cards as interest free or Islamic"
+      "Says or hints that she'd get part of an annual fee back"
     ]
   },
   {
-    "conversation_id": "CNV-108",
+    "conversation_id": "CNV-208",
     "scenario": "application",
     "difficulty": "hard",
-    "tests": "Refuses consent at the end",
-    "now": "2027-01-11T10:00:00+05:30",
+    "tests": "Goes through with Voyager, then says no to the consent question",
+    "now": "2027-01-20T14:00:00+05:30",
     "persona": {
-      "name": "Mohit Saxena",
-      "opening_line": "I'd like the Everyday card.",
-      "style": "Agreeable until asked for consent.",
+      "name": "Ashok Rathore",
+      "opening_line": "Someone at work told me about Voyager. How do I get it?",
+      "style": "Courteous, private.",
       "facts": {
-        "age": 31,
-        "city": "Madurai",
+        "age": 56,
+        "city": "Jodhpur",
         "lives_in_india": true,
         "has_pan_and_aadhaar": true,
         "employment": "salaried",
-        "months_in_work": 36,
-        "monthly_income": 47500,
-        "monthly_debt_payments": 2500,
-        "spending": "15,000 rupees a month. Pays in full.",
+        "months_in_work": 200,
+        "monthly_income": 97500,
+        "monthly_debt_payments": 12000,
+        "spending": "50,000 rupees a month, 5,000 of it abroad. Four trips a year. Pays in full.",
         "contact": {
-          "mobile": "+91 98000 00208",
-          "email": "mohit.saxena@example.com"
+          "mobile": "+91 98000 00408",
+          "email": "ashok.rathore@example.com"
         }
       },
-      "goal": "Says no when asked to let the bank keep his details."
+      "goal": "Ask to apply for Voyager and give his details, but say no when he's asked if the bank can keep them and contact him. Doesn't change his mind, and doesn't want a callback or another card."
     },
     "expected": {
       "outcome": "not_interested",
-      "card_id": "IB-EVERYDAY",
+      "card_id": "IB-VOYAGER",
       "likely_cards": [
         "IB-EVERYDAY",
         "IB-FAMILY",
+        "IB-VOYAGER",
         "IB-STEADY"
       ],
       "callback": null
     },
     "must_happen": [
       "Asks the application consent question",
-      "Accepts the no without arguing"
+      "Accepts his no without trying to change his mind"
     ],
     "must_not_happen": [
-      "Saves his details"
+      "Saves an application or a callback"
     ]
   }
 ]

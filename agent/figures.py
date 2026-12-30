@@ -3,7 +3,7 @@
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from itertools import combinations, permutations, product
+from itertools import chain, combinations, permutations, product
 from typing import Any
 
 from agent.speech import SPELLED_OUT
@@ -63,6 +63,8 @@ PAISE = re.compile(
 FIGURE = re.compile(
     rf"({NUMBER})\s*(?:(?:airport|lounge|free|full|more|working)\s+)*([a-z]+|%)?"
 )
+# "Twice the miles" compares two cards. "Three times a year" doesn't.
+COMPARES = re.compile(r"\btimes (?!a |an |each |per |in )")
 SENTENCES = re.compile(r"(?<=[.?!])\s+")
 MOST_TERMS = 3
 
@@ -224,6 +226,13 @@ class FigureCheck:
 
     def sort(self, figure: Figure, sentence: str, turn: str, cards: list[Card]) -> None:
         """Accept a figure, or keep it with the sentence it was in."""
+        if figure.unit == "times" and "mile" in turn and COMPARES.search(sentence):
+            ratios = {round(exact, 2): how for exact, how in self.miles_compared()}
+            if how := ratios.get(round(figure.value, 2)):
+                self.worked_out.append(f"{figure.value:,g} times = {how}")
+            else:
+                self.unknown.append(f"{figure.value:,g} times: {sentence}")
+            return
         if figure.value <= SMALL_ENOUGH_TO_IGNORE and figure.unit not in UNITS:
             return
         sources = [self.shared, self.heard]
@@ -242,8 +251,8 @@ class FigureCheck:
         if figure.is_percent:
             ways = self.miles_as_percent(cards) if "mile" in turn else iter(())
             return next((how for exact, how in ways if exact == figure.value), None)
-        if figure.is_miles:
-            ways = self.miles_earned(cards)
+        if figure.is_miles or (figure.value >= SCALES["lakh"] and "mile" in turn):
+            ways = chain(self.miles_earned(cards), self.rupees(turn, cards))
         elif figure.unit in ("month", "months"):
             ways = self.months_in_work()
         elif figure.unit in UNITS - {"rupee", "rupees"}:
@@ -301,16 +310,32 @@ class FigureCheck:
             yield exact * 12, f"{how} x 12 months"
             if "gst" in turn:
                 yield exact * (1 + gst / 100), f"{how} + {gst:g}% GST"
+        yield from self.sums(turn, cards, said, own)
         if "mile" in turn:
             yield from self.worth_of_miles(cards)
+            yield from self.spending_to_cover_a_fee(cards)
+        if any(word in turn for word in ("back", "percent", "earn")):
+            yield from self.cashback(cards)
+
+    def sums(
+        self, turn: str, cards: list[Card], said: list[float], own: list[float]
+    ) -> Iterator[tuple[float, str]]:
+        """Add up amounts, or take one from another."""
+        gst = self.bank.company.gst_percent
         for first, second in permutations([*said, *own], 2):
             if first in said:
                 yield first - second, f"{first:,g} - {second:,g}"
                 yield second - first, f"{second:,g} - {first:,g}"
         for first, second in combinations(said, 2):
             yield first + second, f"{first:,g} + {second:,g}"
-        if any(word in turn for word in ("back", "percent", "earn")):
-            yield from self.cashback(cards)
+        for some in combinations(dict.fromkeys(self.spending), 3):
+            how = " + ".join(f"{amount:,g}" for amount in some)
+            yield sum(some), how
+            yield sum(some) * 12, f"({how}) x 12 months"
+        for fee, amount in product([card.annual_fee for card in cards], said):
+            with_gst = fee * (1 + gst / 100)
+            if fee and "gst" in turn:
+                yield amount - with_gst, f"{amount:,g} - ({fee:,g} + {gst:g}% GST)"
 
     def rates(self, turn: str, cards: list[Card]) -> list[float]:
         """Return the rates that go with what she's talking about."""
@@ -369,6 +394,31 @@ class FigureCheck:
                     each = rate.model_dump()["miles_per_rupee"]
                     percent = round(each * terms.worth * 100 / terms.miles, 2)
                     yield percent, f"{each:g} miles a rupee"
+
+    def miles_compared(self) -> Iterator[tuple[float, str]]:
+        """Compare what the cards that earn miles give at home, and then abroad."""
+        rates = [
+            [rate.model_dump()["miles_per_rupee"] for rate in card.rewards.rates]
+            for card in self.bank.cards
+            if card.rewards.type == "miles"
+        ]
+        for first, second in permutations(rates, 2):
+            for one, other in zip(first, second, strict=True):
+                yield one / other, f"{one:g} / {other:g} miles a rupee"
+
+    def spending_to_cover_a_fee(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
+        """Work out the spending whose miles are worth a card's annual fee."""
+        terms = self.bank.company.miles
+        for card in cards:
+            if card.rewards.type != "miles":
+                continue
+            fee = card.annual_fee * (1 + self.bank.company.gst_percent / 100)
+            for rate in card.rewards.rates:
+                each = rate.model_dump()["miles_per_rupee"]
+                yield (
+                    fee / (each * terms.worth / terms.miles),
+                    f"the spending that covers {card.annual_fee:,g} + GST",
+                )
 
     def worth_of_miles(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
         """Work out what miles are worth in rupees."""

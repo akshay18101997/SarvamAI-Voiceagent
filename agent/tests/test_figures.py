@@ -90,6 +90,12 @@ TRAVEL = "I spend 45,000 rupees a month, and 10,000 of it is abroad."
         ("Steady is 1.99 percent a month, so about 796 rupees.", "I owe 40,000"),
         ("Family pays about 690 back.", "30,000 a month, 12,000 on groceries"),
         ("Voyager's miles give back 1.5 percent, or 3 percent abroad.", ""),
+        ("Voyager earns 7.2 lakh miles, and Horizon 10.8 lakh.", "60,000 a month"),
+        ("That's 40,000 rupees a month.", "18,000 here, 14,000 there and 8,000"),
+        ("With GST, Family's 999 fee leaves you 621.", "It gave me 1,800 back"),
+        ("Voyager's miles cover the fee, with GST, at 2 lakh 36 thousand.", ""),
+        ("Horizon earns 1.5 times the miles of Voyager.", ""),
+        ("Voyager's miles suit you if you travel three times a year.", ""),
     ],
 )
 def test_figures_worked_out_from_the_records_are_accepted(said, heard):
@@ -117,6 +123,10 @@ def test_it_says_how_a_figure_was_worked_out():
         ("Horizon earns 80 times as many miles.", "I owe 70,000"),
         ("Family pays about 650 back.", "30,000 a month, 12,000 on groceries"),
         ("Voyager's miles give back 4 percent.", ""),
+        ("Horizon earns 3 times the miles of Voyager.", ""),
+        ("Horizon earns 2 times the miles of Voyager.", ""),
+        ("Voyager earns 7.2 lakh miles, and Horizon 12.8 lakh.", "60,000 a month"),
+        ("Voyager's miles cover the fee, with GST, at 3 lakh 50 thousand.", ""),
     ],
 )
 def test_invented_figures_are_caught(said, heard):

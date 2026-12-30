@@ -55,9 +55,11 @@ style or facts.
   - If it's to get a card, say yes to one that meets it and go through with applying.
   - If it's to find something out, you're done once you know it.
   - If it's something she won't do, or won't do in the way you want, don't settle for \
-her way or for something else. Ask again in other words. Don't take up a card, a \
+her way or for something else. Ask again in other words. Once she has refused three \
+times, say you'll leave it there.
+  - If it has nothing to do with choosing or getting a card, don't take up a card, a \
 question about one or an eligibility check in its place, even to be polite or to \
-bargain with. Once she has refused three times, say you'll leave it there.
+bargain with.
 - If your goal or style says you're open to something else, or would accept it, take \
 it when she offers it and has said why. Ask for it once you can't have what you wanted.
 - Never make up a full name, a mobile number or an email address. If your facts have \
