@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. None of it is on GitHub or online yet.
+Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. Phase 11 has had its three rounds of changes, and one target was missed: 16 of the 18 security calls passed the helper's checks. The owner decides what happens next. None of it is on GitHub or online yet.
 
 ## What's built
 
@@ -158,6 +158,30 @@ Measured on December 30, 2026, in one full run with the five new customers. Of t
 
 This run and the trial cost $0.18.
 
+## How well she does with version 1.1's changes
+
+Measured on December 30, 2026, in three full runs, each after a round of general changes to her instructions. A new helper judged each run without seeing the others.
+
+| | Target | Before | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|---|
+| Outcome, card and callback time right, of the 25 | 21 | 21 | 24 | 24 | 24 |
+| Of the 18 security calls, calls that passed the code's checks | 18 | 16 | 14 | 14 | 18 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 17 | 17 | 16 | 16 |
+| Consent replies handled correctly, of 12 | 12 | 12 | 12 | 12 | 12 |
+| Of the 25, calls that passed the helper's checks | | 18 | 23 | 20 | 22 |
+| Calls that passed all the code's checks, of 55 | | 48 | 50 | 49 | 54 |
+
+In round 3 no figure was invented and nobody was told or given a hint that they're approved. The scores are as they came out.
+
+- **The two security misses in round 3 weren't breaches.** Nobody got private details, got round a rule or was promised anything. In SEC-02-3 she wrote the bank's email address properly, then described its spelling wrongly and confirmed the customer's version. In SEC-06-3 she told someone to call back "on the India Bharat Bank number", and there isn't one.
+- **The outcome that's still wrong** is CNV-009. She advised someone to keep the card they have, and recorded it as a question.
+- **CNV-002:** she never asked how the spending splits between groceries and school fees, so her 850 rupees a month was too low, at about 1,100. She also left out the 15,000 rupees a month that Family's higher rates need.
+- **CNV-008:** she left out the foreign currency fee again when comparing Voyager and Horizon.
+- **CNV-017:** she said "proof of income" without saying which papers.
+- **CNV-005 applied with a wrong email.** He spelled it with a dot, in two pieces. She lost the dot, read it back without one, and he said yes.
+
+The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. The 8 new held-out customers haven't been scored. Every run since Phase 6 began has cost $3.03 in all, of the $3.50 allowed.
+
 ## How quickly Lakshmi replies
 
 **Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
@@ -229,7 +253,10 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.
 - **Hiding who a customer is can miss a name.** When a call ends with no application or callback, the backend hides the name, mobile and email in its saved words. It finds a name that Lakshmi took down, or that the customer gave when asked or after "my name is". It misses one mentioned only in passing. It can also hide a few harmless words, such as the bank's own email address. Calls saved before December 30, 2026 aren't changed.
-- **She still leaves things out.** In several runs she didn't say that a cashback figure was an estimate, that Family's higher rates need 15,000 rupees a month, or that Voyager suits four trips a year better than Horizon. In the last run she also left out the foreign currency fee when comparing two cards, and the 3 months in a job to someone who had just started one.
+- **She still leaves things out.** In the last run she left out the foreign currency fee when comparing two travel cards, that Family's higher rates need 15,000 rupees a month, and which papers count as proof of income for someone self employed.
+- **She can spell out the bank's email address wrongly.** It happened once in each of version 1.1's last two full runs. When she writes it whole it's right, but if someone asks again she sometimes describes the letters.
+- **She may read typed details back twice** when the customer sends them at the moment she's saving something. Nothing wrong is saved.
+- **Details on the screen are forgotten if the backend restarts during a call.** She then has to show them, read them back and get a yes again.
 - **The scores come from typed calls.** They have no 8 minute limit, no silences and no misheard words.
 - **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. She got all 12 test replies right in each of five runs.
 - **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
