@@ -1,8 +1,10 @@
 """Check that everything said on a call is saved."""
 
+import asyncio
 import logging
 import os
 import re
+from contextlib import suppress
 
 import httpx
 import pytest
@@ -156,3 +158,45 @@ async def test_a_goodbye_heard_while_words_are_sent_still_gives_the_outcome(
             {"speaker": "lakshmi", "text": "Goodbye.", "wait_seconds": None}
         )
     assert line.record()["outcome"] == "stopped"
+
+
+async def test_something_said_while_the_call_is_saved_is_saved_once(monkeypatch):
+    async with Line() as line:
+        await line.call.saving.caught_up()
+        send = line.backend.client.post
+        to_say = ["Take care."]
+
+        async def speak_meanwhile(path, **options):
+            if to_say:
+                line.call.save_turn("lakshmi", to_say.pop(), None)
+                await asyncio.sleep(0.01)
+            return await send(path, **options)
+
+        monkeypatch.setattr(line.backend.client, "post", speak_meanwhile)
+        line.call.saving.unsaved.append(
+            {"speaker": "caller", "text": "Bye.", "wait_seconds": None}
+        )
+    assert line.transcript()[1:] == [("caller", "Bye."), ("lakshmi", "Take care.")]
+    assert line.record()["status"] == "ended"
+
+
+async def test_a_tool_cancelled_while_it_waits_leaves_the_saving_alone(monkeypatch):
+    async with Line() as line:
+        await line.call.saving.caught_up()
+        send = line.backend.client.post
+        answered = asyncio.Event()
+
+        async def answer_late(path, **options):
+            await answered.wait()
+            return await send(path, **options)
+
+        monkeypatch.setattr(line.backend.client, "post", answer_late)
+        line.call.save_turn("caller", "Voyager, please.", None)
+        tool = asyncio.create_task(line.call.ask("card", card_id="IB-VOYAGER"))
+        await asyncio.sleep(0.01)
+        tool.cancel()
+        with suppress(asyncio.CancelledError):
+            await tool
+        answered.set()
+    assert line.transcript()[1:] == [("caller", "Voyager, please.")]
+    assert line.record()["status"] == "ended"

@@ -27,6 +27,8 @@ class Saving:
         self.unsaved: list[dict[str, Any]] = []
         self.turns_saved = 0
         self.last: asyncio.Task[None] | None = None
+        # The end of the call sends what's left too, so only one of them can at a time.
+        self.sending = asyncio.Lock()
 
     def add(self, speaker: str, text: str, wait: float | None) -> None:
         """Save one thing said, after everything said before it."""
@@ -34,9 +36,12 @@ class Saving:
         self.last = self.soon(self.save_after(self.last))
 
     async def caught_up(self) -> None:
-        """Wait until everything said so far has gone, or can't."""
+        """Wait until everything said so far has gone, or can't.
+
+        A tool can be cancelled while it waits here, and the saving has to go on.
+        """
         if self.last:
-            await self.last
+            await asyncio.shield(self.last)
 
     async def save_after(self, before: asyncio.Task[None] | None) -> None:
         """Save what's been said, once everything before it has gone."""
@@ -55,12 +60,13 @@ class Saving:
         When only the backend's answer is lost, the turn is sent again, and its place
         tells the backend that it already has it.
         """
-        while self.unsaved:
-            try:
-                await self.backend.post(
-                    "turns", place=self.turns_saved, **self.unsaved[0]
-                )
-                self.turns_saved += 1
-            except Refused:
-                logger.warning("the backend refused to save something said")
-            self.unsaved.pop(0)
+        async with self.sending:
+            while self.unsaved:
+                try:
+                    await self.backend.post(
+                        "turns", place=self.turns_saved, **self.unsaved[0]
+                    )
+                    self.turns_saved += 1
+                except Refused:
+                    logger.warning("the backend refused to save something said")
+                self.unsaved.pop(0)
