@@ -115,10 +115,15 @@ function stubMicrophone(getUserMedia: () => Promise<unknown>) {
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
 }
 
+function pressStart() {
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByText("Start call"));
+}
+
 async function startCall(view: Partial<CallView> = {}) {
   stubBackend(view);
   render(<App />);
-  fireEvent.click(screen.getByText("Start call"));
+  pressStart();
   return screen.findByRole("status");
 }
 
@@ -144,9 +149,19 @@ it("asks the backend for nothing until Start call is pressed", async () => {
   const fetched = stubBackend();
   render(<App />);
   expect(fetched).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Start call"));
+  pressStart();
   await screen.findByRole("status");
   expect(fetched.mock.calls[0]).toEqual(["/api/calls", { method: "POST" }]);
+});
+
+it("starts no call until the visitor understands it's a demo", async () => {
+  const fetched = stubBackend();
+  render(<App />);
+  fireEvent.click(screen.getByText("Start call"));
+  expect((await screen.findByRole("alert")).textContent).toContain("Tick the");
+  expect(fetched).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it("says that she's an AI and that the call is written down", () => {
@@ -329,11 +344,12 @@ it("says so when Lakshmi doesn't join", async () => {
 
 it.each([
   [429, "Lines are busy."],
-  [503, "can't take your call"],
+  [503, "Lines are busy."],
+  [500, "can't take your call"],
 ])("explains a %i from the backend", async (status, says) => {
   stubBackend({}, status);
   render(<App />);
-  fireEvent.click(screen.getByText("Start call"));
+  pressStart();
   expect((await screen.findByRole("alert")).textContent).toContain(says);
 });
 
@@ -341,7 +357,7 @@ it("makes no call when the microphone is blocked", async () => {
   const fetched = stubBackend();
   stubMicrophone(() => Promise.reject(new Error("Permission denied")));
   render(<App />);
-  fireEvent.click(screen.getByText("Start call"));
+  pressStart();
   expect((await screen.findByRole("alert")).textContent).toContain(
     "allow it in your browser's settings",
   );

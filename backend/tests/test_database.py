@@ -10,7 +10,10 @@ from backend import database
 
 def test_it_holds_only_what_calls_produce():
     with closing(database.connect()) as db:
-        tables = db.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")
+        tables = db.execute(
+            "SELECT name FROM sqlite_schema "
+            "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        )
         assert {table["name"] for table in tables} == {
             "calls",
             "turns",

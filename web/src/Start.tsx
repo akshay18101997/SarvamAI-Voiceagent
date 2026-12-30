@@ -1,12 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CallButton, type Starting } from "./CallButton";
+import { PROBLEMS } from "./problems";
 import { NOBODY } from "./terms";
 
 export function Start({ starting, problem, onStart }: Readonly<Starting>) {
+  const [understood, setUnderstood] = useState(false);
+  const [reminded, setReminded] = useState(false);
   const alert = useRef<HTMLParagraphElement>(null);
+  const message = reminded ? PROBLEMS.notTicked : problem;
   useEffect(() => {
-    if (problem) alert.current?.scrollIntoView({ block: "nearest" });
-  }, [problem]);
+    if (message) alert.current?.scrollIntoView({ block: "nearest" });
+  }, [message]);
 
   return (
     <section className="panel start">
@@ -31,10 +35,32 @@ export function Start({ starting, problem, onStart }: Readonly<Starting>) {
         </li>
         <li>Your browser will ask to use your microphone.</li>
       </ul>
-      <CallButton label="Start call" starting={starting} onStart={onStart} />
-      {problem && (
+      <label className="tick">
+        <input
+          type="checkbox"
+          checked={understood}
+          onChange={(event) => {
+            setUnderstood(event.target.checked);
+            setReminded(false);
+          }}
+        />
+        I understand this is a demo and not a real bank
+      </label>
+      <CallButton
+        label="Start call"
+        ready={understood}
+        starting={starting}
+        onStart={
+          understood
+            ? onStart
+            : () => {
+                setReminded(true);
+              }
+        }
+      />
+      {message && (
         <p role="alert" ref={alert}>
-          {problem}
+          {message}
         </p>
       )}
     </section>

@@ -1,5 +1,7 @@
 import pytest
 
+from backend import keys
+
 
 @pytest.fixture(autouse=True)
 def made_up_settings(monkeypatch, tmp_path):
@@ -14,3 +16,4 @@ def made_up_settings(monkeypatch, tmp_path):
         "INDIA_BHARAT_NOW": "2027-01-11T10:00:00+05:30",
     }.items():
         monkeypatch.setenv(name, value)
+    monkeypatch.setattr(keys, "WRONG", {})

@@ -1,9 +1,21 @@
 import { expect, type Page } from "@playwright/test";
-import { openDesk, PASSCODE, pickUp, ring, startCall, test } from "./line";
+import {
+  openDesk,
+  PASSCODE,
+  pickUp,
+  ring,
+  startCall,
+  test,
+  UNDERSTOOD,
+} from "./line";
 import { standIn } from "./livekit";
 
 /** Press Tab until something has the focus, as someone without a mouse would. */
-async function tabTo(page: Page, role: "button" | "link", name: string) {
+async function tabTo(
+  page: Page,
+  role: "button" | "checkbox" | "link",
+  name: string,
+) {
   const target = page.getByRole(role, { name });
   await expect(async () => {
     await page.keyboard.press("Tab");
@@ -19,6 +31,8 @@ const heading = (page: Page, name: string | RegExp) =>
 test("a whole call can be made with only a keyboard", async ({ page }) => {
   await pickUp(page);
   await page.goto("/");
+  await tabTo(page, "checkbox", UNDERSTOOD);
+  await page.keyboard.press("Space");
   await tabTo(page, "button", "Start call");
   const created = page.waitForResponse("/api/calls");
   await page.keyboard.press("Enter");

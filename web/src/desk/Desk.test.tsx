@@ -110,6 +110,16 @@ it("refuses a wrong passcode", async () => {
   );
 });
 
+it("says how long to wait after too many wrong passcodes", async () => {
+  const detail = "Too many wrong passcodes. Try again in 1 minute.";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ detail }, { status: 429 })),
+  );
+  open("#/desk", "a guess");
+  expect((await screen.findByRole("alert")).textContent).toBe(detail);
+});
+
 it("says so when the backend doesn't answer", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
   open("#/desk");

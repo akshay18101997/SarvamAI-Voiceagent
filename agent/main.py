@@ -30,15 +30,18 @@ from livekit.plugins.anthropic.models import Effort
 from agent import prompt
 from agent.api import Backend, Refused
 from agent.call import APOLOGY, SECONDS_TO_SAVE, LiveCall
+from agent.logs import keep_customers_out
 from agent.speech import spell_out
 from agent.tools import Tools
 from agent.wording import CarefulWords
 
 load_dotenv(override=True)
+keep_customers_out()
 
 logger = logging.getLogger("lakshmi")
 
-AGENT_NAME = "lakshmi"
+# The online Lakshmi has a name of her own. The backend asks for her by it.
+AGENT_NAME = os.getenv("LAKSHMI_NAME") or "lakshmi"
 DEFAULT_MODEL = "claude-haiku-5-5"
 STT_MODEL = "assemblyai/assemblyai-stt-3-7-realtime-agent"
 STT_LANGUAGE = "en-IN"
@@ -137,18 +140,6 @@ def claude(name: str) -> anthropic.LLM:
         max_tokens=2048,
         caching="ephemeral",
     )
-
-
-def drop_what_was_said(record: logging.LogRecord) -> bool:
-    """Take the caller's and Lakshmi's words out of LiveKit's own log lines."""
-    for field in [name for name in vars(record) if name.startswith("lk.pii.")]:
-        delattr(record, field)
-    return True
-
-
-logging.getLogger("livekit.agents").addFilter(drop_what_was_said)
-# HTTP/2's own log lines show every header, and one of them is the Claude key.
-logging.getLogger("hpack").setLevel(logging.WARNING)
 
 
 def voice_session(silence_seconds: float | None) -> AgentSession:

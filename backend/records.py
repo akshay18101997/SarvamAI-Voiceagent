@@ -92,13 +92,15 @@ class Objection(Record):
 
 
 class CallLimits(Record):
-    """How long a call lasts, how many there can be, and when one stops counting."""
+    """How long a call lasts, how many there can be, and how long they're kept."""
 
     max_minutes: int
     warn_after_minutes: int
     silence_seconds: int
     max_at_once: int
     max_per_visitor_per_hour: int
+    max_per_day: int
+    keep_days: int
     never_started_minutes: int
     crashed_minutes: int
 

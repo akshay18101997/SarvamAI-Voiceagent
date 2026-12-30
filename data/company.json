@@ -12,6 +12,8 @@
     "silence_seconds": 15,
     "max_at_once": 5,
     "max_per_visitor_per_hour": 20,
+    "max_per_day": 30,
+    "keep_days": 7,
     "never_started_minutes": 2,
     "crashed_minutes": 10
   },

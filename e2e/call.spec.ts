@@ -1,5 +1,13 @@
 import { expect } from "@playwright/test";
-import { ASHA, pickUp, ring, startCall, test } from "./line";
+import {
+  ASHA,
+  pickUp,
+  pressStart,
+  ring,
+  startCall,
+  test,
+  UNDERSTOOD,
+} from "./line";
 import { show, standIn, TALK } from "./livekit";
 
 const alert = '[role="alert"]';
@@ -13,6 +21,22 @@ test("opening the page doesn't create a call", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start call" })).toBeVisible();
   expect(asked.filter((url) => url.includes("/api/"))).toEqual([]);
   expect(asked.filter((url) => url.includes("127.0.0.1:9"))).toEqual([]);
+});
+
+test("no call starts until the visitor says they understand it's a demo", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (request) => asked.push(request.url()));
+  await page.goto("/");
+  const start = page.getByRole("button", { name: "Start call" });
+  await expect(start).toHaveAttribute("aria-disabled", "true");
+  await start.dispatchEvent("click");
+  await expect(page.locator(alert)).toContainText("Tick the box");
+  expect(asked.filter((url) => url.includes("/api/"))).toEqual([]);
+  await page.getByLabel(UNDERSTOOD).check();
+  await expect(page.locator(alert)).toBeHidden();
+  await expect(start).toHaveAttribute("aria-disabled", "false");
 });
 
 test("the card, the details and the reference appear as they happen", async ({
@@ -197,7 +221,7 @@ test("a busy line says so, in the backend's words", async ({
 }) => {
   for (let calls = 0; calls < 5; calls++) await ring(request);
   await page.goto("/");
-  await page.getByRole("button", { name: "Start call" }).click();
+  await pressStart(page);
   await expect(page.locator(alert)).toContainText("lines are busy");
   await expect(page.getByRole("button", { name: "Start call" })).toBeVisible();
 });
@@ -208,7 +232,7 @@ test("a visitor's twenty-first call in an hour is refused", async ({
 }) => {
   for (let calls = 0; calls < 20; calls++) await (await ring(request)).end();
   await page.goto("/");
-  await page.getByRole("button", { name: "Start call" }).click();
+  await pressStart(page);
   await expect(page.locator(alert)).toContainText("20 calls");
 });
 
@@ -228,13 +252,13 @@ test("a dropped call says so, and keeps what was saved", async ({ page }) => {
 test("the visitor is told when a call can't be taken", async ({ page }) => {
   await page.route("/api/calls", (route) => route.fulfill({ status: 503 }));
   await page.goto("/");
-  await page.getByRole("button", { name: "Start call" }).click();
+  await pressStart(page);
   await expect(page.locator(alert)).toContainText("can't take your call");
 });
 
 test("the visitor is told when a call doesn't connect", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start call" }).click();
+  await pressStart(page);
   await expect(page.locator(alert)).toContainText("didn't connect");
   await expect(page.getByRole("button", { name: "Start call" })).toBeVisible();
 });

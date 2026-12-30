@@ -94,7 +94,7 @@ def test_a_caller_sees_only_their_own_call():
         response = client.get(f"/api/calls/{guess}")
         assert response.status_code == 404
         assert "Asha" not in response.text
-    assert client.get("/api/calls").status_code == 405
+    assert client.get("/api/calls").status_code in (404, 405)
 
 
 def test_the_page_shows_the_card_lakshmi_is_talking_about():

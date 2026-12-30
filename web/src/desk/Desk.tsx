@@ -42,11 +42,14 @@ function Passcode({ onOpen }: Readonly<PasscodeProps>) {
       await readDesk("calls", typed);
       onOpen(typed);
     } catch (error) {
-      setProblem(
-        error instanceof Refused && error.status === 401
-          ? "That isn't the team's passcode. Check it and try again."
-          : UNAVAILABLE,
-      );
+      const status = error instanceof Refused ? error.status : 0;
+      if (status === 401)
+        setProblem("That isn't the team's passcode. Check it and try again.");
+      else
+        setProblem(
+          (status === 429 && error instanceof Refused && error.message) ||
+            UNAVAILABLE,
+        );
     }
   }
 

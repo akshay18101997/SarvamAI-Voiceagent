@@ -23,8 +23,9 @@ export function Caller() {
       try {
         setCall(await ask<Call>("/api/calls", { method: "POST" }));
       } catch (error) {
-        const said = error instanceof Refused && error.status === 429;
-        setProblem(said ? error.message : PROBLEMS.unavailable);
+        const said =
+          error instanceof Refused && [429, 503].includes(error.status);
+        setProblem((said && error.message) || PROBLEMS.unavailable);
       }
     } catch {
       setProblem(PROBLEMS.microphone);

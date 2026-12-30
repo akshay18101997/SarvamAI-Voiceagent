@@ -8,6 +8,7 @@ from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).parent / "india_bharat.db"
 
+# AUTOINCREMENT keeps a deleted application's reference from being given out again.
 # Every time is saved as text in India time, such as 2027-01-11T10:00:00+05:30.
 TABLES = """
 BEGIN IMMEDIATE;
@@ -48,7 +49,7 @@ CREATE TABLE IF NOT EXISTS key_facts_read (
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS applications (
-    application_id INTEGER PRIMARY KEY,
+    application_id INTEGER PRIMARY KEY AUTOINCREMENT,
     call_id TEXT NOT NULL UNIQUE REFERENCES calls,
     card_id TEXT NOT NULL,
     full_name TEXT NOT NULL,
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS applications (
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS callbacks (
-    callback_id INTEGER PRIMARY KEY,
+    callback_id INTEGER PRIMARY KEY AUTOINCREMENT,
     call_id TEXT NOT NULL UNIQUE REFERENCES calls,
     full_name TEXT NOT NULL,
     mobile TEXT NOT NULL,

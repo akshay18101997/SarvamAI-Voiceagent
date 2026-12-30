@@ -1,4 +1,6 @@
 export const PROBLEMS = {
+  notTicked:
+    "Tick the box above to say you understand this is a demo, then start the call.",
   microphone:
     "Lakshmi can't hear you, because your browser isn't letting this page use a microphone. Check that one is connected, allow it in your browser's settings for this page, then start the call again.",
   unavailable:

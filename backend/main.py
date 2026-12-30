@@ -1,28 +1,83 @@
 """The India Bharat Bank backend."""
 
-import hmac
+import asyncio
+import logging
 import os
+import sqlite3
+import traceback
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from datetime import timedelta
+from pathlib import Path
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from livekit import api
 from pydantic import BaseModel
 
 from backend import calls, desk, records, rules
 from backend.calls import BANK
 from backend.keys import agent_only
+from backend.visitors import scrambled_address
 
 load_dotenv(override=True)
 
-AGENT_NAME = "lakshmi"
+logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="India Bharat Bank")
+# The online Lakshmi has a name of her own, so she never answers a call from someone's
+# computer, and theirs never answers one from the public page.
+AGENT_NAME = os.getenv("LAKSHMI_NAME") or "lakshmi"
+WEB_APP = Path("web") / "dist"
+SECONDS_BETWEEN_CLEANUPS = 60 * 60
+
+
+async def keep_deleting_old_calls() -> None:
+    """Delete the calls that are too old, even when nobody visits."""
+    while True:
+        try:
+            await asyncio.to_thread(calls.delete_old_calls)
+        except sqlite3.Error as error:
+            logger.error("old calls weren't deleted: %s", type(error).__name__)
+        await asyncio.sleep(SECONDS_BETWEEN_CLEANUPS)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Look after the saved calls for as long as the backend runs."""
+    cleaning = asyncio.create_task(keep_deleting_old_calls())
+    yield
+    cleaning.cancel()
+
+
+# FastAPI's own pages about the API would have no demo notice.
+app = FastAPI(
+    title="India Bharat Bank", lifespan=lifespan, docs_url=None, redoc_url=None
+)
 app.include_router(calls.router)
 app.include_router(desk.router)
+
+
+@app.middleware("http")
+async def answer(
+    request: Request, handle: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Keep the site out of search engines, and customers out of the log.
+
+    An error's own words can hold what someone sent, so the log gets only its type and
+    where it happened.
+    """
+    try:
+        response = await handle(request)
+    except Exception as error:
+        places = "".join(traceback.format_tb(error.__traceback__)[-3:])
+        logger.error("a request failed: %s\n%s", type(error).__name__, places)
+        response = JSONResponse({"detail": ""}, status_code=500)
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 class Call(BaseModel):
@@ -62,16 +117,6 @@ def say_what_to_ask_again(_: Request, error: RequestValidationError) -> JSONResp
     return JSONResponse({"detail": " ".join(said)}, status_code=422)
 
 
-def scrambled_address(request: Request) -> str:
-    """Return a visitor's address, scrambled so the database never holds the real one.
-
-    The secret matters: a plain hash of an address can be undone by trying them all.
-    """
-    address = request.client.host if request.client else ""
-    secret = os.environ["LIVEKIT_API_SECRET"]
-    return hmac.new(secret.encode(), address.encode(), "sha256").hexdigest()
-
-
 @app.get("/api/health", operation_id="health")
 def health() -> dict[str, str]:
     """Check that the backend is running."""
@@ -81,6 +126,10 @@ def health() -> dict[str, str]:
 @app.post("/api/calls", operation_id="create_call")
 def create_call(request: Request) -> Call:
     """Create a call and ask Lakshmi to join it."""
+    if os.getenv("CALLS", "on").strip().lower() == "off":
+        raise HTTPException(
+            503, "Calls are switched off for now. Please come back another day."
+        )
     call_id = uuid4().hex
     token = (
         api.AccessToken()
@@ -124,3 +173,9 @@ def get_knowledge() -> Knowledge:
         scripts=BANK.scripts,
         now=calls.stamp(rules.now(BANK.company)),
     )
+
+
+# In production the backend serves the web app too. This comes last, because it answers
+# every address the operations above don't.
+if WEB_APP.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_APP, html=True))

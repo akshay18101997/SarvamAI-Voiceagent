@@ -22,6 +22,13 @@ from backend.keys import agent_only
 BANK = records.load()
 CARDS = {card.card_id: card for card in BANK.cards}
 CHECKS = TypeAdapter(list[rules.CardCheck])
+SAVED_ON_A_CALL = [
+    "turns",
+    "eligibility_checks",
+    "key_facts_read",
+    "applications",
+    "callbacks",
+]
 
 Status = Literal["waiting", "in_progress", "ended"]
 Outcome = Literal[
@@ -267,13 +274,32 @@ def end_abandoned_calls(db: sqlite3.Connection, now: dt.datetime) -> None:
             finish(db, call["call_id"], None, since + allowed)
 
 
+def forget_old_calls(db: sqlite3.Connection, now: dt.datetime) -> None:
+    """Delete everything about the calls made too long ago to keep."""
+    oldest = stamp(now - dt.timedelta(days=BANK.company.calls.keep_days))
+    for table in SAVED_ON_A_CALL:
+        db.execute(
+            f"DELETE FROM {table} WHERE call_id IN "  # noqa: S608
+            "(SELECT call_id FROM calls WHERE created_at <= ?)",
+            [oldest],
+        )
+    db.execute("DELETE FROM calls WHERE created_at <= ?", [oldest])
+
+
 @contextmanager
 def open_calls() -> Iterator[tuple[sqlite3.Connection, dt.datetime]]:
-    """Open the calls as they stand now, with the abandoned ones ended."""
+    """Open the calls as they stand now, with the old and abandoned ones dealt with."""
     with transaction() as db:
         now = rules.now(BANK.company)
+        forget_old_calls(db, now)
         end_abandoned_calls(db, now)
         yield db, now
+
+
+def delete_old_calls() -> None:
+    """Delete the calls that are too old to keep."""
+    with open_calls():
+        pass
 
 
 def find(db: sqlite3.Connection, call_id: str) -> sqlite3.Row:
@@ -308,6 +334,16 @@ def add_call(call_id: str, visitor: str) -> None:
     """Save a new call, unless there are too many already."""
     limits = BANK.company.calls
     with open_calls() as (db, now):
+        [today] = db.execute(
+            "SELECT count(*) FROM calls WHERE created_at >= ?",
+            [stamp(now.replace(hour=0, minute=0, second=0, microsecond=0))],
+        ).fetchone()
+        if today >= limits.max_per_day:
+            raise HTTPException(
+                429,
+                "Lakshmi has taken all the calls she can today. "
+                "Please come back tomorrow.",
+            )
         [made] = db.execute(
             "SELECT count(*) FROM calls WHERE visitor = ? AND created_at > ?",
             [visitor, stamp(now - dt.timedelta(hours=1))],

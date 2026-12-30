@@ -10,7 +10,8 @@ import {
 const { AGENT_API_KEY, DESK_PASSCODE, INDIA_BHARAT_DB } = process.env;
 
 export const DEMO =
-  "Demo only. India Bharat Bank is a made-up bank, not connected to any real bank. Please don't give real personal details.";
+  "Demo only. India Bharat Bank is a made-up bank, not connected to Bharat Bank or any other real bank. Please don't give real personal details.";
+export const UNDERSTOOD = "I understand this is a demo and not a real bank";
 export const PASSCODE = DESK_PASSCODE ?? "";
 export const ASHA = {
   full_name: "Asha Menon",
@@ -102,10 +103,16 @@ export async function pickUp(page: Page) {
   };
 }
 
-/** Press Start call, and have Lakshmi join. */
+/** Tick the demo box, and press Start call. */
+export async function pressStart(page: Page) {
+  await page.getByLabel(UNDERSTOOD).check();
+  await page.getByRole("button", { name: "Start call" }).click();
+}
+
+/** Start a call, and have Lakshmi join. */
 export async function startCall(page: Page) {
   const created = page.waitForResponse("/api/calls");
-  await page.getByRole("button", { name: "Start call" }).click();
+  await pressStart(page);
   const { call_id } = (await (await created).json()) as { call_id: string };
   const line = new Line(page.request, call_id);
   await line.lakshmi("start");
