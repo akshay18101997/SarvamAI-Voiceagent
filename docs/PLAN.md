@@ -41,6 +41,7 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 | Save any detail | the mobile is ten digits starting with 6 to 9, with or without +91, and the email is well formed. Every mobile is saved as `+91 98000 00101` |
 | Save anything at all | Lakshmi has joined the call, and it hasn't ended |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
+| Keep a customer's name, mobile or email in what was said | the call ended with an application or a callback. Otherwise `backend/privacy.py` hides them as the call ends, and keeps the rest of the words |
 | Start a call | fewer than 5 calls are running, and this visitor has made fewer than 20 in the past hour |
 
 The last callback of the day starts at 18:30. Every refusal says what's missing and what to do next, in words Lakshmi can say.

@@ -216,6 +216,25 @@ async def test_wrong_records_invented_figures_and_misheard_details_are_caught(
     ]
 
 
+@pytest.mark.parametrize(
+    ("shown", "outcome", "right"),
+    [
+        ("IB-VOYAGER", "not_interested", True),
+        ("IB-FAMILY", "not_interested", False),
+        ("IB-VOYAGER", "application", False),
+    ],
+)
+async def test_a_card_can_be_right_without_an_application(
+    monkeypatch, tmp_path, shown, outcome, right
+):
+    replies = [calls("show_card", card_id=shown), says("This one?")]
+    Script(monkeypatch, [[*replies, ends("not_interested")]], ["No, thanks."])
+    chose = caller(outcome=outcome, card_id="IB-VOYAGER")
+    result = await evaluate.play("TST-1", chose, tmp_path)
+    assert result.recorded == "not_interested"
+    assert result.checks["card"] == right
+
+
 APPLIES = calls("start_application", application=APPLICATION)
 
 

@@ -193,6 +193,7 @@ class Player:
             goal=persona["goal"], no_mobile="" if has_mobile else NO_MOBILE
         )
         self.messages: list[MessageParam] = []
+        self.said: list[str] = []
         self.spend = Spend()
 
     async def reply(self, heard: str) -> str:
@@ -219,6 +220,7 @@ class Player:
                 raise RuntimeError(f"the customer said nothing: {message.stop_reason}")
         self.messages.append({"role": "user", "content": heard})
         self.messages.append({"role": "assistant", "content": words})
+        self.said.append(words)
         return words
 
 

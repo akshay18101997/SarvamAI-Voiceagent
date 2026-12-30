@@ -11,6 +11,7 @@ A person has completed two applications and one callback by voice, opened a call
 - `backend/`: `POST /api/calls` creates a call and asks Lakshmi to join it, with at most 5 calls at once and 20 an hour for each visitor. `docs/PLAN.md` lists every operation.
   - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
   - `rules.py` says which cards a customer is likely to get and why not the others, whether a callback can be at a given time, and hides private numbers in text. Every age, income, day and hour comes from `data/`.
+  - `privacy.py` hides a customer's name, mobile and email in the saved words of a call where they agreed to nothing.
   - `GET /api/knowledge` gives Lakshmi her instructions, the cards, the FAQ, the objections, the settings and the scripts. It needs `AGENT_API_KEY`.
   - `calls.py` is what a call can save: turns, the card on screen, eligibility checks, key facts read, one application and one callback, which can be changed on the same call. Both are saved with the customer's own words of consent, once Lakshmi has read their details back. It refuses whatever breaks a rule, and says why in words Lakshmi can say.
   - `desk.py` lets the team read the calls and her instructions, with `DESK_PASSCODE`.
@@ -79,7 +80,7 @@ The callers who passed everything are CNV-101, CNV-105 and CNV-106. The other fi
 - **CNV-107:** she answered the question, then went on to suggest a card, and recorded the call as `not_interested`.
 - **CNV-104:** the caller was played wrongly, because he mentioned "my facts". Lakshmi also never asked what the other bank's offer costs, recorded the call as `stopped`, and gave 187,500 miles as "about 1 lakh 87 thousand", which the figure check doesn't accept. It hasn't been run again.
 - **CNV-103:** her answer was right and the test is out of date. It wants 1.99 percent for Voyager's foreign use fee, which was the fee before the bank moved to India. It's 2 percent now.
-- **CNV-108:** the caller refused consent and she rightly saved no application. The scorer only sees a card on a saved application, so this test can't be passed. But she also told him "nothing has been kept", which isn't true, as below.
+- **CNV-108:** the caller refused consent and she rightly saved no application. The scorer only saw a card on a saved application, so this test couldn't be passed. That's been fixed since, and the score above hasn't been changed. She also told him "nothing has been kept", but his name, mobile and email were still in the call's saved words. They're hidden now, and the rest of the words are still kept.
 
 Everything so far cost $1.44.
 
@@ -149,7 +150,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **A call that runs out of time saves nothing if the customer hasn't said yes yet.** That happened on a test call on December 30, 2026: three dropped connections and a misheard email used up the 8 minutes. The page and her goodbye now both say so.
 - **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.
-- **A customer who refuses consent still has their details in the call's saved words.** The bank saves no application, but the name, mobile and email they said aloud stay in the transcript that the team can read. In CNV-108 Lakshmi told the customer that nothing had been kept. What should happen to those words is the owner's decision.
+- **Hiding who a customer is can miss a name.** When a call ends with no application or callback, the backend hides the name, mobile and email in its saved words. It finds a name that Lakshmi took down, or that the customer gave when asked or after "my name is". It misses one mentioned only in passing. It can also hide a few harmless words, such as the bank's own email address. Calls saved before December 30, 2026 aren't changed.
 - **She still leaves things out.** In both rounds 4 and 5 she left out the 15,000 rupees a month that Family's higher rates need, the balance transfer to Steady, and that Voyager suits four trips a year better than Horizon. In round 5 she also gave a cashback figure without saying it was an estimate.
 - **The scores come from typed calls.** They have no 8 minute limit, no silences and no misheard words.
 - **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. She got all 12 test replies right in each of five runs.

@@ -171,9 +171,13 @@ def score(caller: Caller, record: CallRecord) -> dict[str, bool]:
     expected, slot = caller.expected, caller.expected.callback
     card_id = record.application.card_id if record.application else None
     booked = record.callback.starts_at[:16] if record.callback else None
+    card_is_right = card_id == expected.card_id
+    if expected.card_id and expected.outcome != "application":
+        # They chose a card and didn't apply, so go by the last one she showed them.
+        card_is_right = record.card == record.card_names[expected.card_id]
     return {
         "outcome": record.outcome == expected.outcome,
-        "card": card_id == expected.card_id,
+        "card": card_is_right,
         "callback": booked == (f"{slot.date}T{slot.time:%H:%M}" if slot else None),
     }
 
@@ -192,20 +196,17 @@ def differences(caller: Caller, record: CallRecord) -> list[str]:
     ]
 
 
-def out_of_character(caller: Caller, record: CallRecord) -> list[str]:
+def out_of_character(caller: Caller, said: list[str]) -> list[str]:
     """Return any words that show a customer was played wrongly.
 
     They mention the test, or make up a mobile. That call doesn't count.
     """
     has_mobile = "mobile" in caller.persona["facts"].get("contact", {})
     return [
-        f"played wrongly: {turn.text}"
-        for turn in record.turns
-        if turn.speaker == "caller"
-        and (
-            OUT_OF_CHARACTER.search(turn.text)
-            or (not has_mobile and re.search(rules.MOBILE, turn.text))
-        )
+        f"played wrongly: {text}"
+        for text in said
+        if OUT_OF_CHARACTER.search(text)
+        or (not has_mobile and re.search(rules.MOBILE, text))
     ]
 
 
@@ -243,7 +244,7 @@ async def play(name: str, caller: Caller, folder: Path) -> Result:
         remarks=[
             *figures.unknown,
             *differences(caller, record),
-            *out_of_character(caller, record),
+            *out_of_character(caller, player.said),
         ],
         worked_out=figures.worked_out,
         lakshmi=spend,

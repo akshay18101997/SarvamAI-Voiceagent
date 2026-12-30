@@ -15,7 +15,7 @@ from pydantic import (
     TypeAdapter,
 )
 
-from backend import records, rules
+from backend import privacy, records, rules
 from backend.database import transaction
 from backend.keys import agent_only
 
@@ -202,16 +202,43 @@ def no_card_is_likely(db: sqlite3.Connection, call_id: str) -> bool:
     return bool(checks) and not any(check.likely for check in checks)
 
 
+def forget_customer(
+    db: sqlite3.Connection, call_id: str, details: Details | None
+) -> None:
+    """Hide who the customer is in what was said on a call."""
+    turns = db.execute(
+        "SELECT turn_id, speaker, text FROM turns WHERE call_id = ? ORDER BY turn_id",
+        [call_id],
+    ).fetchall()
+    said = [(turn["speaker"], turn["text"]) for turn in turns]
+    kept = (
+        privacy.hide_customer(
+            said, details.full_name, details.mobile, details.email or ""
+        )
+        if details
+        else privacy.hide_customer(said)
+    )
+    db.executemany(
+        "UPDATE turns SET text = ? WHERE turn_id = ?",
+        [(text, turn["turn_id"]) for text, turn in zip(kept, turns, strict=True)],
+    )
+
+
 def finish(
     db: sqlite3.Connection, call_id: str, outcome: Outcome | None, at: dt.datetime
 ) -> None:
-    """End a call. What was saved and checked counts for more than what Lakshmi says."""
-    ON_SCREEN.pop(call_id, None)
+    """End a call. What was saved and checked counts for more than what Lakshmi says.
+
+    A customer who agreed to nothing can't be found in the call's words afterwards.
+    """
+    details = ON_SCREEN.pop(call_id, None)
     saved: Outcome | None = None
     if application_on(db, call_id):
         saved = "application"
     elif callback_on(db, call_id):
         saved = "callback"
+    if not saved:
+        forget_customer(db, call_id, details)
     if not saved and no_card_is_likely(db, call_id):
         outcome = "not_eligible"
     elif outcome in (None, "application", "callback"):
