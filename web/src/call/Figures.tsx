@@ -1,5 +1,5 @@
-import type { Bank, Card } from "./api";
-import { percent, plural, rupees } from "./format";
+import { percent, plural, rupees } from "../shared/format";
+import type { Bank, Card } from "../types";
 
 interface Figure {
   label: string;

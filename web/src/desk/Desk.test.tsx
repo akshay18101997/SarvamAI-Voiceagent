@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../App";
-import type { CallRecord } from "../api";
+import type { CallRecord } from "../types";
 
 const PASSCODE = "a-made-up-passcode";
 const at = (minute: number) =>

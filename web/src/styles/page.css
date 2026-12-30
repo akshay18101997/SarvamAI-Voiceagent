@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#edf2f3, #0d161f);
+  --panel: light-dark(#ffffff, #16222e);
+  --ink: light-dark(#1b2a38, #dbe5ea);
+  --quiet-ink: light-dark(#51606d, #a6b4be);
+  --lagoon: #0b6e6e;
+  --lagoon-text: light-dark(#0b6e6e, #6ccac4);
+  --hibiscus: #c2334d;
+  --hibiscus-text: light-dark(#b0304a, #f08a9b);
+  --accent-font: "Newsreader Variable", serif;
+  --mono-font: "Spline Sans Mono Variable", monospace;
+  scroll-padding-top: 7rem;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem/1.5 "Figtree Variable",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+header {
+  display: contents;
+}
+
+.demo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #e8b04a;
+  color: #1b2a38;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.bank {
+  max-width: 72rem;
+  margin: 1rem auto;
+  padding: 0 1.5rem;
+  color: var(--lagoon-text);
+  font-weight: 600;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ask, type CallView } from "./api";
+import { ask } from "../api";
+import type { CallView } from "../types";
 
 const EVERY = 1000;
 

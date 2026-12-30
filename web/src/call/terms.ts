@@ -1,5 +1,5 @@
-import type { Bank, Card } from "./api";
-import { percent, plural, rupees } from "./format";
+import { percent, plural, rupees } from "../shared/format";
+import type { Bank, Card } from "../types";
 
 /** Goes wherever a page says that someone will call or send something. */
 export const NOBODY = "This is a demo, so nobody will contact you.";

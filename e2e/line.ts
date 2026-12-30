@@ -21,7 +21,7 @@ export const ASHA = {
 const CONSENT = { consent: true, consent_words: "yes, please go ahead" };
 
 /** Plays Lakshmi's part, and the caller's, through the API. */
-export class Line {
+class Line {
   private turns = 0;
 
   constructor(

@@ -19,7 +19,7 @@ export function rupees(amount: number) {
   }).format(amount);
 }
 
-export function count(amount: number) {
+function count(amount: number) {
   return amount.toLocaleString("en-IN");
 }
 

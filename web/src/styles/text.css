@@ -1,0 +1,55 @@
+h1,
+h2,
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin-bottom: 1rem;
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.panel :is(ul, .steps) {
+  padding-left: 1.25rem;
+}
+
+.tagline {
+  font: italic 1.25rem/1.4 var(--accent-font);
+}
+
+.mono,
+.figure,
+.reference {
+  font-family: var(--mono-font);
+}
+
+.note {
+  color: var(--quiet-ink);
+  font-size: 0.875rem;
+}
+
+a {
+  color: var(--lagoon-text);
+}

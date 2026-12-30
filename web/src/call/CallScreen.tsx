@@ -1,7 +1,5 @@
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
-import { DisconnectReason } from "livekit-client";
-import { useCallback, useState } from "react";
-import type { Call } from "./api";
+import type { Call } from "../types";
 import { Beside } from "./Beside";
 import type { Starting } from "./CallButton";
 import { Conversation } from "./Conversation";
@@ -10,8 +8,7 @@ import { KeyFacts } from "./KeyFacts";
 import { PROBLEMS } from "./problems";
 import { Start } from "./Start";
 import { useCallView } from "./useCallView";
-
-type Stop = "hungUp" | "microphone" | "connection" | "nobody";
+import { type Stop, useStop } from "./useStop";
 
 /** What to say when a call stops, before Lakshmi joined it and after. */
 const BEFORE: Record<Stop, string> = {
@@ -26,32 +23,12 @@ const AFTER: Record<Stop, string> = {
   connection: PROBLEMS.dropped,
   nobody: PROBLEMS.dropped,
 };
-const AS_USUAL: (DisconnectReason | undefined)[] = [
-  DisconnectReason.CLIENT_INITIATED,
-  DisconnectReason.ROOM_DELETED,
-];
 
 type Props = Readonly<{ call: Call } & Starting>;
 
 export function CallScreen({ call, ...button }: Props) {
-  const [stop, setStop] = useState<Stop>();
+  const { stop, onRoom, onAlone, onHangUp } = useStop();
   const view = useCallView(call.call_id, !stop);
-
-  // LiveKitRoom connects again whenever one of these changes.
-  const onError = useCallback(() => {
-    setStop((first) => first ?? "connection");
-  }, []);
-  const onDisconnected = useCallback((reason?: DisconnectReason) => {
-    setStop(
-      (first) => first ?? (AS_USUAL.includes(reason) ? "hungUp" : "connection"),
-    );
-  }, []);
-  const onMediaDeviceFailure = useCallback(() => {
-    setStop((first) => first ?? "microphone");
-  }, []);
-  const onAlone = useCallback(() => {
-    setStop((first) => first ?? "nobody");
-  }, []);
 
   if (stop && view && view.status !== "waiting")
     return <Ended {...button} view={view} dropped={AFTER[stop]} />;
@@ -66,17 +43,10 @@ export function CallScreen({ call, ...button }: Props) {
       serverUrl={call.server_url}
       token={call.participant_token}
       audio
-      onError={onError}
-      onDisconnected={onDisconnected}
-      onMediaDeviceFailure={onMediaDeviceFailure}
+      {...onRoom}
     >
       <RoomAudioRenderer />
-      <Conversation
-        onAlone={onAlone}
-        onHangUp={() => {
-          setStop("hungUp");
-        }}
-      />
+      <Conversation onAlone={onAlone} onHangUp={onHangUp} />
       <Beside view={view} />
       {view && <KeyFacts view={view} />}
     </LiveKitRoom>

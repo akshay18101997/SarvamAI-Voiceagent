@@ -1,5 +1,5 @@
-import type { CallSummary } from "../api";
-import { length } from "../format";
+import { length } from "../shared/format";
+import type { CallSummary } from "../types";
 
 const OUTCOMES: Record<string, string> = {
   application: "Application received",

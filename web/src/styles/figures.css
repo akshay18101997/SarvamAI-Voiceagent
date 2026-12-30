@@ -1,0 +1,110 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.beside .figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.figures dt {
+  font-size: 0.875rem;
+}
+
+.figures dt::first-letter {
+  text-transform: uppercase;
+}
+
+.figures dd {
+  margin: 0;
+}
+
+.figure {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.reference {
+  margin: 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.pairs {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pairs dt {
+  color: var(--quiet-ink);
+  font-size: 0.875rem;
+}
+
+.pairs dd {
+  margin: 0;
+}
+
+.instructions {
+  white-space: pre-wrap;
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+}
+
+/* Each reference is on a line of its own, and never split. */
+td .mono {
+  white-space: pre;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+/* A phone is too narrow for the table, so each call gets a block with labels. */
+@media (width < 48rem) {
+  thead {
+    display: none;
+  }
+
+  tbody,
+  tr {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--page);
+  }
+
+  td {
+    padding: 0;
+  }
+
+  td[data-label]::before {
+    display: block;
+    color: var(--quiet-ink);
+    content: attr(data-label);
+    font-size: 0.875rem;
+  }
+
+  td:last-child {
+    align-self: end;
+  }
+}

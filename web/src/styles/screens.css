@@ -1,0 +1,114 @@
+@media (width >= 48rem) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  .panel {
+    padding: 2rem;
+  }
+
+  .pairs > div {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (width >= 60rem) {
+  .call {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .call .key-facts {
+    grid-column: 1 / -1;
+  }
+
+  .call .empty {
+    align-self: stretch;
+  }
+
+  .beside .pairs > div {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .conversation {
+    position: sticky;
+    top: 4rem;
+  }
+}
+
+/* On a phone, the conversation, the details and a card's costs share one screen. */
+@media (width < 60rem) {
+  header:has(+ main .call) .bank {
+    margin: 0.5rem auto;
+  }
+
+  .call,
+  .call .beside {
+    gap: 0.75rem;
+  }
+
+  .call .panel {
+    padding: 1rem;
+  }
+
+  .call h1 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .call .state,
+  .call .end {
+    padding-block: 0.5rem;
+  }
+
+  .call .lines {
+    height: clamp(8rem, 100svh - 36rem, 32rem);
+    margin-top: 0.75rem;
+  }
+
+  .call .beside .figures {
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .call .beside .pairs > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* The Key Fact Statement prints by itself, on one A4 page. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    font-size: 14px;
+  }
+
+  body:has(.key-facts) :is(.panel:not(.key-facts), nav, button) {
+    display: none;
+  }
+
+  .demo {
+    position: static;
+  }
+
+  .panel {
+    padding: 0;
+  }
+
+  .pairs {
+    gap: 0.25rem;
+  }
+
+  .pairs > div {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+}

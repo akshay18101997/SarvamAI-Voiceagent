@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ask, type Call, Refused } from "./api";
+import { ask, Refused } from "../api";
+import type { Call } from "../types";
 import { CallScreen } from "./CallScreen";
 import { Start } from "./Start";
 import { PROBLEMS } from "./problems";

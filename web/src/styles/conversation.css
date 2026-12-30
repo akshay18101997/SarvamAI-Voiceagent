@@ -1,0 +1,59 @@
+.state {
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--page);
+  font-weight: 600;
+}
+
+.state[data-state="listening"] {
+  background: var(--lagoon);
+  color: #ffffff;
+}
+
+.state[data-state="thinking"] {
+  background: #e8b04a;
+  color: #1b2a38;
+}
+
+.state[data-state="speaking"] {
+  background: #8fc1e3;
+  color: #1b2a38;
+}
+
+/* The bottom is where this starts, so the latest line stays in view. */
+.lines {
+  display: flex;
+  flex-direction: column-reverse;
+  height: clamp(10rem, 40vh, 32rem);
+  margin-top: 1rem;
+  overflow-y: auto;
+}
+
+.lines ol,
+.said {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li,
+.said li {
+  max-width: 85%;
+  padding: 0.625rem 1rem;
+  border-radius: 1rem;
+  background: var(--page);
+}
+
+.hers {
+  justify-self: start;
+}
+
+.yours {
+  justify-self: end;
+}
+
+.said p {
+  margin: 0;
+}

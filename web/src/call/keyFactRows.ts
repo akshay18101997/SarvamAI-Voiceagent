@@ -1,24 +1,20 @@
-import type { CallView } from "./api";
-import { Figures } from "./Figures";
-import { inFigures, percent, plural, rupees } from "./format";
-import { Mono, type Pair, Pairs } from "./Pairs";
+import { inFigures, percent, plural, rupees } from "../shared/format";
+import type { Pair } from "../shared/Pairs";
+import type { Bank, Card } from "../types";
 import { feeTerms, NOBODY, rewardTerms } from "./terms";
 
-/** The one-page Key Fact Statement for the card that was applied for. */
-export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
-  const { application, application_card: card, bank } = view;
-  if (!application || !card) return null;
-  const { shared_fees: fees, repayment } = bank;
-  const gst = percent(bank.gst_percent);
-  const moving: Pair[] = card.balance_transfer
-    ? [
-        [
-          "Moving a balance",
-          `${percent(card.balance_transfer.fee_percent)} of the amount, then no interest for ${plural(card.balance_transfer.interest_free_months, "month")}.`,
-        ],
-      ]
-    : [];
-  const rows: Pair[] = [
+/** Every row of a card's Key Fact Statement, in order. */
+export function keyFacts(card: Card, bank: Bank): Pair[] {
+  return [
+    ...payingRows(card, bank),
+    ...feeRows(card, bank),
+    ...rewardRows(card, bank),
+    ...rightsRows(bank),
+  ];
+}
+
+function payingRows(card: Card, { repayment }: Bank): Pair[] {
+  return [
     ["Annual fee", feeTerms(card)],
     [
       "Interest",
@@ -32,6 +28,19 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
       "Minimum payment",
       `${percent(repayment.minimum_payment_percent)} of your balance, or ${rupees(repayment.minimum_payment_floor)} if that's higher.`,
     ],
+  ];
+}
+
+function feeRows(card: Card, { shared_fees: fees, repayment }: Bank): Pair[] {
+  const moving: Pair[] = card.balance_transfer
+    ? [
+        [
+          "Moving a balance",
+          `${percent(card.balance_transfer.fee_percent)} of the amount, then no interest for ${plural(card.balance_transfer.interest_free_months, "month")}.`,
+        ],
+      ]
+    : [];
+  return [
     [
       "Late payment",
       `${rupees(fees.late_payment)}, only when a payment is more than ${plural(fees.late_payment_after_days, "day")} late.`,
@@ -50,6 +59,11 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
       "Extra cards",
       `${plural(card.free_additional_cards, "card")} for your family free, then ${rupees(fees.extra_additional_card_a_year)} a year for each one more.`,
     ],
+  ];
+}
+
+function rewardRows(card: Card, bank: Bank): Pair[] {
+  return [
     ["Rewards", rewardTerms(card, bank) || "This card has no rewards."],
     [
       "Welcome offer",
@@ -57,9 +71,14 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
         ? inFigures(card.welcome_offer)
         : "This card has no welcome offer.",
     ],
+  ];
+}
+
+function rightsRows({ applications, email }: Bank): Pair[] {
+  return [
     [
       "Closing the card",
-      `At any time. We do it within ${plural(bank.applications.closure_working_days, "working day")} once you've paid what you owe.`,
+      `At any time. We do it within ${plural(applications.closure_working_days, "working day")} once you've paid what you owe.`,
     ],
     [
       "Your application",
@@ -68,28 +87,7 @@ export function KeyFacts({ view }: Readonly<{ view: CallView }>) {
     ["Your details", "We share them only if you clearly agree."],
     [
       "Complaints",
-      `Write to ${bank.email}, or ask Lakshmi to book you a call from a person on our team. ${NOBODY}`,
+      `Write to ${email}, or ask Lakshmi to book you a call from a person on our team. ${NOBODY}`,
     ],
   ];
-
-  return (
-    <section className="panel key-facts" aria-labelledby="key-facts-title">
-      <h2 id="key-facts-title">Key Fact Statement: {card.name}</h2>
-      <p>
-        For application <Mono text={application.reference} />. We add {gst} GST
-        to every fee and to the interest.
-      </p>
-      <Figures card={card} bank={bank} />
-      <Pairs pairs={rows} />
-      <p className="note">{bank.name}</p>
-      <button
-        className="quiet"
-        onClick={() => {
-          window.print();
-        }}
-      >
-        Print this page
-      </button>
-    </section>
-  );
 }

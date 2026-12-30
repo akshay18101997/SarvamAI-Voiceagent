@@ -1,8 +1,8 @@
-import type { CallView } from "./api";
+import { Title } from "../shared/Title";
+import type { CallView } from "../types";
 import { CallButton, type Starting } from "./CallButton";
 import { KeyFacts } from "./KeyFacts";
-import { SavedPanels } from "./Saved";
-import { Title } from "./Title";
+import { SavedPanels } from "./SavedPanels";
 
 interface Props extends Starting {
   view: CallView;

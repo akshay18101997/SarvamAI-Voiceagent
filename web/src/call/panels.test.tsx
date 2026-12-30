@@ -1,0 +1,97 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import cards from "../../../data/cards.json";
+import {
+  callback,
+  horizon,
+  region,
+  saved,
+  startCall,
+} from "../../testing/call";
+import { App } from "../App";
+
+it("shows the card's costs from the records, with GST", async () => {
+  await startCall({ card: horizon });
+  const { textContent } = await region("India Bharat Horizon");
+  expect(textContent).toContain("Annual fee₹9,999plus 18% GST");
+  expect(textContent).toContain("Yearly interest35.88%plus 18% GST");
+  expect(textContent).toContain("2.99% a month");
+  expect(textContent).toContain("₹12,50,000");
+  expect(textContent).toContain("1.5 milesfor every ₹1");
+});
+
+it.each([
+  ["IB-EVERYDAY", ["3.75% a month", "There's no annual fee", "₹1,000 a month"]],
+  ["IB-FAMILY", ["₹1,80,000", "₹15,000 or more", "everything earns 0.5%"]],
+  ["IB-STEADY", ["RewardsNone", "costs 3% of it", "for 6 months"]],
+])("explains the terms of %s", async (id, terms) => {
+  await startCall({ card: cards.find(({ card_id }) => card_id === id) });
+  const { textContent } = await region(/India Bharat/);
+  for (const term of terms) expect(textContent).toContain(term);
+});
+
+it("shows the details until they're saved", async () => {
+  await startCall({ details: saved.details });
+  const { textContent } = await region("Your details");
+  expect(textContent).toContain("Asha Menon");
+  expect(textContent).toContain("+91 98000 00101");
+  expect(textContent).toContain("Is something wrong? Tell Lakshmi.");
+});
+
+it("shows the details for a callback, which have no email", async () => {
+  await startCall({ details: { ...saved.details, email: null } });
+  const { textContent } = await region("Your details");
+  expect(textContent).toContain("+91 98000 00101");
+  expect(textContent).not.toContain("Email");
+});
+
+it("has something beside the conversation from the start", async () => {
+  await startCall();
+  expect(screen.getByText(/When Lakshmi recommends a card/)).toBeTruthy();
+});
+
+it("shows the reference and the Key Fact Statement", async () => {
+  await startCall({ ...saved, callback });
+  const received = (await region("Application received")).textContent;
+  expect(received).toContain("APP-0001");
+  expect(received).toContain("asha.menon@example.com");
+  expect(received).toContain("within 5 working days");
+  expect(received).not.toMatch(/approved/i);
+  expect((await region("Callback booked")).textContent).toContain(
+    "Tuesday, 12 January 2027, 11:00 AM, India time. This is a demo, so nobody will contact you.",
+  );
+  const facts = (await region(/Key Fact Statement/)).textContent;
+  for (const fact of ["₹9,999", "35.88%", "₹750", "₹29.90", "7 working days"])
+    expect(facts).toContain(fact);
+  for (const fact of [
+    "Interest starts the same day, at 35.88% a year.",
+    "They expire 3 years after you earn them.",
+    "2,00,000 miles after spending ₹1,25,000 in the first 90 days.",
+    "Write to cards@indiabharatbank.example",
+  ])
+    expect(facts).toContain(fact);
+});
+
+it("says that nobody will be in touch wherever it mentions a call or a link", async () => {
+  const nobody = "This is a demo, so nobody will contact you.";
+  render(<App />);
+  expect(
+    screen.getByText(/booking a call from a person/).textContent,
+  ).toContain(nobody);
+  cleanup();
+  await startCall({ ...saved, callback });
+  for (const name of [
+    "Application received",
+    "Callback booked",
+    /Key Fact Statement/,
+  ])
+    expect((await region(name)).textContent).toContain(nobody);
+});
+
+it("prints the Key Fact Statement", async () => {
+  const print = vi.fn();
+  vi.stubGlobal("print", print);
+  await startCall(saved);
+  fireEvent.click(await screen.findByText("Print this page"));
+  expect(print).toHaveBeenCalledOnce();
+});

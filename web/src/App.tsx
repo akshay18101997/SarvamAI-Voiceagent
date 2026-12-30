@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { Caller } from "./Caller";
+import { Caller } from "./call/Caller";
 import { Desk } from "./desk/Desk";
 
 const DEMO =

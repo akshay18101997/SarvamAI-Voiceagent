@@ -1,4 +1,4 @@
-import { Title } from "../Title";
+import { Title } from "../shared/Title";
 import { useDesk } from "./useDesk";
 
 export function InstructionsPage({ passcode }: Readonly<{ passcode: string }>) {

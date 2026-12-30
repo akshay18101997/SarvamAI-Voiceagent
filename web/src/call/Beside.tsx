@@ -1,6 +1,7 @@
-import type { CallView } from "./api";
+import type { CallView } from "../types";
 import { CardPanel } from "./CardPanel";
-import { DetailsPanel, SavedPanels } from "./Saved";
+import { DetailsPanel } from "./DetailsPanel";
+import { SavedPanels } from "./SavedPanels";
 
 /** What goes beside the conversation. It's never empty, so the page keeps its shape. */
 export function Beside({ view }: Readonly<{ view?: CallView }>) {
