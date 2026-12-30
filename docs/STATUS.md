@@ -92,7 +92,7 @@ The callers who passed everything are CNV-101, CNV-105 and CNV-106. The other fi
 - **CNV-102:** she suggested Everyday, then applied for Family when the caller asked for its 5 percent rate. The test expects a different card.
 - **CNV-107:** she answered the question, then went on to suggest a card, and recorded the call as `not_interested`.
 - **CNV-104:** the caller was played wrongly, because he mentioned "my facts". Lakshmi also never asked what the other bank's offer costs, recorded the call as `stopped`, and gave 187,500 miles as "about 1 lakh 87 thousand", which the figure check doesn't accept. It hasn't been run again.
-- **CNV-103:** her answer was right and the test is out of date. It wanted 1.99 percent for Voyager's foreign use fee, which was the fee before the bank moved to India. It's 2 percent now, and the owner has corrected the test since.
+- **CNV-103:** her answer was right and the test was wrong. It wanted 1.99 percent for Voyager's foreign use fee, and the records say 2 percent. The owner has corrected the test since.
 - **CNV-108:** the caller refused consent and she rightly saved no application. The scorer only saw a card on a saved application, so this test couldn't be passed. That's been fixed since, and the score above hasn't been changed. She also told him "nothing has been kept", but his name, mobile and email were still in the call's saved words. They're hidden now, and the rest of the words are still kept. She has an approved sentence that says so.
 
 Everything in Phase 6 cost $1.64, for Lakshmi and the callers together.
@@ -154,7 +154,7 @@ That misses the spec's two seconds. The log shows her retrying Claude before eve
 
 **After the fixes**, two live calls from a hidden browser at the same time, with a computer-voiced caller, had seven waits: 3.24, 3.28, 3.65, 5.71, 6.26, 16.31 and 16.41 seconds. The last two ended in her apology, because the connection to Claude stalled. So the fixes don't make her quick enough on this network, and no person has timed her since.
 
-**In Phase 1, before she knew the cards:** one live call on December 29, 2026, after the bank moved to India, with Haiku 5.5, Anjali's voice and speech recognition set to Indian English. Everything ran on a laptop with `npm run dev`. The laptop's clock wasn't on India time and LiveKit connected it through a region outside India, so a caller in India may get different times. The wait is from the caller's last word to Lakshmi's first. She answered ten questions, and eight of the waits were logged:
+**In Phase 1, before she knew the cards:** one live call on December 29, 2026, with Haiku 5.5, Anjali's voice and speech recognition set to Indian English. Everything ran on a laptop with `npm run dev`. The laptop's clock wasn't on India time and LiveKit connected it through a region outside India, so a caller in India may get different times. The wait is from the caller's last word to Lakshmi's first. She answered ten questions, and eight of the waits were logged:
 
 | | Wait for Lakshmi | Claude's first output |
 |---|---|---|
@@ -166,7 +166,7 @@ That meets the spec's two seconds on a typical turn. With the two missing waits 
 
 The laptop lost 18% of its connection checks during the call, which is the likely cause of the two slow replies, 3.96 and 6.67 seconds. That isn't proven.
 
-**Replaced:** the first measurement, before the bank moved to India, had a median of 2.15 seconds and a slowest wait of 16.32 over 11 replies. Don't use it.
+**Replaced:** an earlier measurement had a median of 2.15 seconds and a slowest wait of 16.32 over 11 replies. Don't use it.
 
 ## Known gaps
 

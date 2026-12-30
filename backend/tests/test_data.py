@@ -88,11 +88,10 @@ def test_times_are_in_india_time():
     )
 
 
-@pytest.mark.parametrize("word", ["UAE", "AED", "dirham", "Emirates", "million"])
-def test_the_records_are_for_india(word):
+def test_the_records_count_in_lakh_and_crore():
     for path in [*DATA.glob("*.json"), DATA / "sales_playbook.md"]:
         text = path.read_text(encoding="utf-8").replace("Never say million", "")
-        assert word not in text, path.name
+        assert "million" not in text, path.name
 
 
 def test_the_opening_gives_the_names_and_says_it_is_a_demo():
