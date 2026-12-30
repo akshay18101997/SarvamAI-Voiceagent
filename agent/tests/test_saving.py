@@ -11,7 +11,7 @@ import pytest
 
 from agent.call import APOLOGY, CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, Line, ended
-from agent.tests.stub_claude import calls, ends, loses, says
+from agent.tests.stub_claude import calls, ends, loses, says, shows
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -104,6 +104,7 @@ async def test_nothing_said_reaches_the_logs(caplog, capfd):
     async with Line(
         calls("check_eligibility", customer=ASHA),
         calls("read_key_facts", card_id="IB-VOYAGER"),
+        shows(APPLICATION),
         says("I have Asha Menon, 98000 00101 and asha.menon@example.com."),
         calls("start_application", application={**APPLICATION, "mobile": "12345"}),
         calls("start_application", application=APPLICATION),

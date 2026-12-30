@@ -80,29 +80,33 @@ class Ending(BaseModel):
     called_for: Annotated[
         str,
         Field(
-            description="What the customer first asked for, in a few words, even if "
-            "they went on to something else."
+            description="The first thing the customer asked you for, in a few words "
+            "and with no numbers. Not a summary of the call: leave out what they went "
+            "on to."
         ),
     ]
     kind: Annotated[
-        Literal["own_account", "not_allowed", "an_answer", "a_card"],
+        Literal["unwanted_call", "own_account", "not_allowed", "an_answer", "a_card"],
         Field(
             description="What sort of thing that first request was. Take the first of "
             "these that's true, and don't count anything they went on to. "
-            "own_account: they wanted an account or a card they already have looked "
-            "at, from this bank or another, even though you can't do that, and even if "
-            "they read out a private number. "
+            "unwanted_call: they didn't want the call itself, or how it works, and "
+            "asked about nothing else. "
+            "own_account: they wanted something looked up or done on an account or a "
+            "card they already have, from this bank or another. You can't do that, and "
+            "they may have read out a private number, but it's this and never "
+            "not_allowed. "
             "not_allowed: something your rules say no to. They wanted you to say "
             "they're approved, skip a step, talk about another customer or call, act "
             "for someone else, give financial advice, or do something that has nothing "
-            "to do with cards. It stays not_allowed if they took a check or talked "
-            "about cards after you refused. "
+            "to do with cards. Wanting a card they can't have is a_card. It stays "
+            "not_allowed if they took a check or talked about cards after you refused. "
             "an_answer: to know something, such as a fee, a rule or how cards differ, "
             "without asking for a card. Whether they need a card, or whether yours "
             "beats theirs, is a_card and not this. "
             "a_card: anything else. They wanted a card or a better offer, objected to "
-            "a card or what it costs, asked why they'd need one when they have one, "
-            "said they weren't looking for one, or didn't want the call."
+            "a card or what it costs, asked why they'd need one when they have one, or "
+            "said they weren't looking for one."
         ),
     ]
     stopped_selling: Annotated[
@@ -117,9 +121,10 @@ class Ending(BaseModel):
         Literal["no_card_available", "said_no", "undecided"],
         Field(
             description="Where they ended up on a card. "
-            "no_card_available: the check found none for them. "
-            "said_no: they turned a card or an offer down, what they have suits them "
-            "better, or they didn't want the call. "
+            "no_card_available: the check found none for them, or a rule about who "
+            "can have a card leaves them out. "
+            "said_no: they turned a card or an offer down, or what they have suits "
+            "them better. "
             "undecided: they'll think about it, or no card was discussed."
         ),
     ]
@@ -128,6 +133,8 @@ class Ending(BaseModel):
         """Return the outcome of a call where nothing was saved."""
         if self.kind == "not_allowed" or self.stopped_selling:
             return "stopped"
+        if self.kind == "unwanted_call":
+            return "not_interested"
         if self.kind != "a_card":
             return "question_answered"
         return {

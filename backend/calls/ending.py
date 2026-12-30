@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 from backend import clock
 from backend.calls.models import Details, Outcome
-from backend.calls.on_screen import take_down
+from backend.calls.on_screen import forget
 from backend.calls.saved import (
     application_on,
     callback_on,
@@ -28,14 +28,20 @@ SAVED_ON_A_CALL = [
 ]
 
 
-def forget_customer(
-    db: sqlite3.Connection, call_id: str, details: Details | None
-) -> None:
-    """Hide who the customer is in what was said on a call."""
+def forget_customer(db: sqlite3.Connection, call_id: str, shown: list[Details]) -> None:
+    """Hide who the customer is in what was said on a call.
+
+    The details they gave may have changed, and the earlier ones are theirs too.
+    """
     turns = turns_on(db, call_id)
-    said = [(turn["speaker"], turn["text"]) for turn in turns]
-    known = (details.full_name, details.mobile, details.email or "") if details else ()
-    reword_turns(db, turns, hide_customer(said, *known))
+    speakers = [turn["speaker"] for turn in turns]
+    texts = hide_customer([(turn["speaker"], turn["text"]) for turn in turns])
+    for details in shown:
+        said = list(zip(speakers, texts, strict=True))
+        texts = hide_customer(
+            said, details.full_name, details.mobile, details.email or ""
+        )
+    reword_turns(db, turns, texts)
 
 
 def right_outcome(
@@ -58,10 +64,10 @@ def finish(
     db: sqlite3.Connection, call_id: str, claimed: Outcome | None, at: dt.datetime
 ) -> None:
     """End a call. A customer who agreed to nothing can't be found in it afterwards."""
-    details = take_down(call_id)
+    shown = forget(call_id)
     outcome = right_outcome(db, call_id, claimed)
     if outcome not in ("application", "callback"):
-        forget_customer(db, call_id, details)
+        forget_customer(db, call_id, shown)
     db.execute(
         "UPDATE calls SET status = 'ended', outcome = ?, ended_at = ? "
         "WHERE call_id = ?",

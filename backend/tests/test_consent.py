@@ -25,7 +25,7 @@ def test_consent_needs_words_the_customer_really_said(action, words):
 def test_consent_is_found_whatever_the_punctuation(words):
     line = Line()
     line.said("Yes, I'm sure.")
-    response = line.lakshmi("callback", **{**CALLBACK, "consent_words": words})
+    response = line.save("callback", **{**CALLBACK, "consent_words": words})
     assert response.json()["consent_words"] == words
 
 
@@ -45,13 +45,13 @@ def test_details_are_saved_only_once_they_have_been_read_back(action, change):
     asked = {**(APPLICATION if action == "application" else CALLBACK), **change}
     [corrected] = change.values()
     line.said(f"Sorry, it's {corrected}.")
-    refused = line.lakshmi(action, **asked)
+    refused = line.save(action, **asked)
     assert refused.status_code == 409
     assert "I need to check your details with you first" in refused.json()["detail"]
     assert f"{corrected}" in refused.json()["detail"]
     assert rows(f"{action}s") == 0
     line.said(f"I have {corrected.upper()}. Is that right?", speaker="lakshmi")
-    assert line.lakshmi(action, **asked).status_code == 200
+    assert line.save(action, **asked).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -73,7 +73,7 @@ def test_a_mobile_can_be_read_back_in_words(said, saved):
     line.said(said, speaker="lakshmi")
     line.said("Yes, please go ahead.")
     asked = {**CALLBACK, "mobile": "98000 00109"}
-    assert (line.lakshmi("callback", **asked).status_code == 200) == saved
+    assert (line.save("callback", **asked).status_code == 200) == saved
 
 
 @pytest.mark.parametrize(
@@ -90,13 +90,13 @@ def test_an_email_can_be_read_back_in_words(said, saved):
     line.ready_for("IB-VOYAGER")
     line.said(said, speaker="lakshmi")
     asked = {**APPLICATION, "email": "asha.nair@example.com"}
-    assert (line.lakshmi("application", **asked).status_code == 200) == saved
+    assert (line.save("application", **asked).status_code == 200) == saved
 
 
 def test_a_mobile_read_back_with_a_digit_too_many_does_not_count():
     line = Line()
     line.said("Rohan Das, 98000 000109. Is that right?", speaker="lakshmi")
-    response = line.lakshmi("callback", **{**CALLBACK, "mobile": "98000 00109"})
+    response = line.save("callback", **{**CALLBACK, "mobile": "98000 00109"})
     assert "98000 00109. Is that right?" in response.json()["detail"]
 
 
@@ -104,7 +104,7 @@ def test_private_numbers_are_hidden_in_the_words_of_consent():
     line = Line()
     line.said("Yes, my Aadhaar is 2345 6789 0123.")
     words = "Yes, my Aadhaar is 2345 6789 0123"
-    response = line.lakshmi("callback", **{**CALLBACK, "consent_words": words})
+    response = line.save("callback", **{**CALLBACK, "consent_words": words})
     assert response.json()["consent_words"] == "Yes, my Aadhaar is [hidden]"
     assert b"2345 6789" not in database()
 
@@ -112,7 +112,7 @@ def test_private_numbers_are_hidden_in_the_words_of_consent():
 @pytest.mark.parametrize("consent", ["yes", "true", 1, None])
 def test_only_a_plain_yes_counts_as_consent(consent):
     line = Line()
-    response = line.lakshmi("callback", **{**CALLBACK, "consent": consent})
+    response = line.save("callback", **{**CALLBACK, "consent": consent})
     assert response.status_code == 422
     assert "consent" in response.json()["detail"]
 

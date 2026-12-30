@@ -11,8 +11,7 @@ def test_private_numbers_are_hidden_in_everything_said():
     private = "2345 6789 0123, 4111 1111 1111 1111 and ABCDE1234F"
     said = f"I'm on +91 98000 00101. My numbers are {private}."
     line.said(said)
-    line.said(f"R {private}, {CALLBACK['mobile']}", speaker="lakshmi")
-    line.lakshmi("callback", **{**CALLBACK, "topic": said, "full_name": f"R {private}"})
+    line.save("callback", **{**CALLBACK, "topic": said})
     hidden = "[hidden], [hidden] and [hidden]"
     saved = f"I'm on +91 98000 00101. My numbers are {hidden}."
     record = line.record()
@@ -23,7 +22,6 @@ def test_private_numbers_are_hidden_in_everything_said():
         "said_at": NOW,
     }
     assert record["callback"]["topic"] == saved
-    assert record["callback"]["full_name"] == f"R {hidden}"
     for number in [b"2345 6789 0123", b"4111 1111", b"ABCDE1234F"]:
         assert number not in database()
 
@@ -69,10 +67,10 @@ def test_nothing_a_customer_says_reaches_the_logs(caplog, capfd):
     line = Line()
     line.ready_for("IB-VOYAGER")
     line.said("I like mangoes")
-    line.lakshmi("application", **{**APPLICATION, "email": "asha.menon"})
-    line.lakshmi("application", **APPLICATION)
-    line.lakshmi("application", **APPLICATION)
-    line.lakshmi("callback", **CALLBACK)
+    line.save("application", **{**APPLICATION, "email": "asha.menon"})
+    line.save("application", **APPLICATION)
+    line.save("application", **APPLICATION)
+    line.save("callback", **CALLBACK)
     line.lakshmi("end", outcome=None)
     printed = caplog.text + "".join(capfd.readouterr())
     for private in ["Asha", "Rohan", "98000", "asha.menon", "mangoes", "Horizon"]:
@@ -90,6 +88,7 @@ def test_nothing_is_sent_to_another_computer(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", note)
     line = Line()
     line.ready_for("IB-VOYAGER")
-    assert line.lakshmi("application", **APPLICATION).status_code == 200
-    assert line.lakshmi("callback", **CALLBACK).status_code == 200
+    assert line.save("application", **APPLICATION).status_code == 200
+    line.agree_to(CALLBACK)
+    assert line.save("callback", **CALLBACK).status_code == 200
     assert set(reached) <= {"127.0.0.1", "::1"}

@@ -56,7 +56,7 @@ def test_an_application_is_refused_until_everything_is_in_place(
 ):
     line = Line()
     before(line)
-    response = line.lakshmi("application", **{**APPLICATION, "consent": consent})
+    response = line.save("application", **{**APPLICATION, "consent": consent})
     assert response.status_code == 409
     assert missing in response.json()["detail"]
     assert next_step in response.json()["detail"]
@@ -68,7 +68,7 @@ def test_an_application_is_saved_once_everything_is_in_place():
     line = Line()
     not_likely(line)
     everything(line)
-    response = line.lakshmi("application", **APPLICATION)
+    response = line.save("application", **APPLICATION)
     assert response.status_code == 200
     assert response.json() == {
         "reference": "APP-0001",
@@ -85,19 +85,20 @@ def test_an_application_is_saved_once_everything_is_in_place():
 def test_a_call_starts_only_one_application():
     line, other = Line(), Line()
     line.ready_for("IB-VOYAGER")
-    line.lakshmi("application", **APPLICATION)
+    line.save("application", **APPLICATION)
     line.lakshmi("key-facts", card_id="IB-FAMILY")
-    again = line.lakshmi("application", **{**APPLICATION, "card_id": "IB-FAMILY"})
+    again = line.save("application", **{**APPLICATION, "card_id": "IB-FAMILY"})
     assert again.status_code == 409
     assert "already have an application from this call, APP-0001" in again.text
     other.ready_for("IB-VOYAGER")
-    second = other.lakshmi("application", **APPLICATION)
+    second = other.save("application", **APPLICATION)
     assert second.json()["reference"] == "APP-0002"
 
 
 def test_two_applications_at_the_same_moment_save_one():
     line = Line()
     line.ready_for("IB-VOYAGER")
+    line.agree_to(APPLICATION)
     with ThreadPoolExecutor(8) as pool:
         tries = [
             pool.submit(line.lakshmi, "application", **APPLICATION) for _ in range(8)
@@ -109,7 +110,7 @@ def test_two_applications_at_the_same_moment_save_one():
 def test_an_application_is_never_called_approved():
     line = Line()
     line.ready_for("IB-VOYAGER")
-    response = line.lakshmi("application", **APPLICATION)
+    response = line.save("application", **APPLICATION)
     line.lakshmi("end", outcome="application")
     for text in [response.text, str(line.page()), str(line.record())]:
         assert "approv" not in text.lower()

@@ -75,6 +75,12 @@ def calls(tool: str, first: str = "", **arguments: Any) -> list[dict]:
     return message("tool_use", [*words, *block(2, start, delta)])
 
 
+def shows(asked: dict[str, Any]) -> list[dict]:
+    """Return a reply that puts the details about to be saved on the screen."""
+    details = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
+    return calls("show_details", details=details)
+
+
 def ends(
     decision: str = "undecided", kind: str = "a_card", stopped: bool = False
 ) -> list[dict]:

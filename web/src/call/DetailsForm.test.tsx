@@ -62,6 +62,22 @@ it("starts with what Lakshmi took down, a reminder and no autofill", async () =>
     expect(each.getAttribute("autocomplete")).toBe("off");
 });
 
+it("shows what's on the screen now, though Lakshmi changed it while it was open", async () => {
+  const view = { ...READY };
+  await openForm(undefined, view);
+  type(/Full name/, "Asha K Menon");
+  view.details = { ...saved.details, email: "asha.k@example.com" };
+  const details = await region("Your details");
+  await waitFor(
+    () => {
+      expect(details.textContent).toContain("asha.k@example.com");
+    },
+    { timeout: 3000 },
+  );
+  expect(box(/Full name/).value).toBe("Asha K Menon");
+  expect(box(/Email/).value).toBe(saved.details.email);
+});
+
 it("sends what was typed, tells Lakshmi without saying what, and closes", async () => {
   const fetched = await openForm();
   type(/Email/, " ");
@@ -103,7 +119,11 @@ it("shows what's wrong next to each field, and keeps what was typed", async () =
   expect(mobile.getAttribute("aria-invalid")).toBe("true");
   expect(mobile.value).toBe("12345");
   expect(document.activeElement).toBe(mobile);
-  expect(screen.getByText(/like asha@example.com/)).toBeTruthy();
+  const spoken = screen.getAllByRole("alert").map((each) => each.textContent);
+  expect(spoken).toEqual([
+    expect.stringContaining("ten digits"),
+    expect.stringContaining("like asha@example.com"),
+  ]);
   expect(box(/Full name/).getAttribute("aria-invalid")).toBe("false");
   expect(livekit.performRpc).not.toHaveBeenCalledWith(
     expect.objectContaining({ method: "details_typed" }),

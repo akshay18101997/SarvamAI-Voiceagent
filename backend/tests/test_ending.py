@@ -55,10 +55,11 @@ def test_nothing_is_saved_before_a_call_starts(action):
 def test_a_hang_up_gets_the_outcome_that_was_saved(claimed):
     nothing, booked, applied, both = (Line(f"203.0.113.{n}") for n in range(4))
     for line in [booked, both]:
-        line.lakshmi("callback", **CALLBACK)
+        line.save("callback", **CALLBACK)
     for line in [applied, both]:
         line.ready_for("IB-VOYAGER")
-        line.lakshmi("application", **APPLICATION)
+        line.agree_to(APPLICATION)
+        line.save("application", **APPLICATION)
     outcomes = []
     for line in [nothing, booked, applied, both]:
         line.lakshmi("end", outcome=claimed)
@@ -69,7 +70,7 @@ def test_a_hang_up_gets_the_outcome_that_was_saved(claimed):
 @pytest.mark.parametrize("claimed", ["stopped", "not_interested", "question_answered"])
 def test_what_was_saved_counts_for_more_than_what_lakshmi_says(claimed):
     line = Line()
-    line.lakshmi("callback", **CALLBACK)
+    line.save("callback", **CALLBACK)
     line.lakshmi("end", outcome=claimed)
     assert line.record()["outcome"] == "callback"
 
@@ -93,6 +94,6 @@ def test_only_the_last_check_decides_whether_someone_is_eligible():
 def test_a_callback_counts_even_when_no_card_is_likely():
     line = Line()
     line.lakshmi("eligibility", **{**ASHA, "monthly_income": 1000})
-    line.lakshmi("callback", **CALLBACK)
+    line.save("callback", **CALLBACK)
     line.lakshmi("end", outcome="callback")
     assert line.record()["outcome"] == "callback"

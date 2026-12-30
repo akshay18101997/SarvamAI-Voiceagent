@@ -139,7 +139,7 @@ Text can't show whether a call sounds right. A person has to listen to a few.
 waiting --Lakshmi joins--> in_progress --the call ends--> ended
 ```
 
-A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi doesn't choose it. When she ends the call she says what the customer first asked for, what sort of request that was, whether she had to stop selling, and what they decided about a card, and `agent/tool_inputs.py` works out the outcome. A request her rules refuse, or having to stop selling, gives `stopped`. A question, or a card the customer already has, gives `question_answered`. An application or a callback always comes from what was saved, never from what she says. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
+A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi doesn't choose it. When she ends the call she says what the customer first asked for, what sort of request that was, whether she had to stop selling, and what they decided about a card, and `agent/tool_inputs.py` works out the outcome. A request her rules refuse, or having to stop selling, gives `stopped`. A question, or a card the customer already has, gives `question_answered`. Not wanting the call at all gives `not_interested`. An application or a callback always comes from what was saved, never from what she says. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
 
 Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call. What the backend misses is kept in order and sent again for up to 45 seconds after the call, so a connection that drops at the end loses nothing. Each turn has its place in the call, so one whose answer got lost isn't saved twice.
 
@@ -170,7 +170,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: its place in the call, who, the text, and how long the customer waited |
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
 | `POST /api/calls/{call_id}/typed-details` | `type_details` | caller | Put the details the customer typed on their screen, without saving them. 422 names the fields that are wrong |
-| `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them |
+| `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them. 409 when they'd replace typed ones she hasn't read back |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
@@ -423,7 +423,10 @@ Each has a suggestion, so one yes can cover them all.
 - The form opens from the caller's page once a card's key facts have been read right through, or once Lakshmi has put details on the screen. Before that, nobody needs to give any.
 - The page sends the details to the backend, which checks them exactly as it checks Lakshmi's and keeps them in memory only, until the customer clearly says yes.
 - The page then tells Lakshmi that something was typed, with a LiveKit remote procedure call that carries no details. She fetches them from the backend, reads them back and asks the consent question as usual. If that message gets lost, she still can't save the wrong thing, because of the next rule.
-- When details are on the screen, the backend refuses an application or a callback with different ones. So what's saved is always what the customer could see. Capital letters and spacing don't count as a difference.
+- The backend refuses an application or a callback unless those exact details are on the screen. So what's saved is always what the customer could see. Capital letters and spacing don't count as a difference.
+- When the details on the screen change, whether they were typed or spoken, they need a new read-back and a new yes.
+- What Lakshmi heard can't replace what was typed until she has read the typed details back. Otherwise a name she misheard a moment earlier could overwrite the right one.
+- A name can't have digits in it or be longer than 100 characters, because anyone with a call's id can send one and it goes to Claude.
 - The form says that this is a demo and to use made-up details, and it turns off the browser's autofill, which would offer real ones.
 
 ### Phase 8: Save every ending, and know the holidays
@@ -445,13 +448,13 @@ Each has a suggestion, so one yes can cover them all.
 - [x] A separate helper labels 40 saved calls where nothing was saved, using the definitions and the words of the call alone. They include at least 10 that were labeled wrongly
 - [x] The new way of working out the outcome runs three times on those 40, for at most $0.15. It's used only if it's right at least 38 times in each run and beats what was recorded at the time. Otherwise it's dropped, and `docs/STATUS.md` says so. On December 30, 2026 it was right 34 times in each run, for $0.015, so it was dropped
 - [x] When she shows a card that can take over a balance, the tool's reply reminds her to give the fee, the months without interest and the rate after that, if the customer owes money on another bank's card
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ### Phase 10: Type your details
 
-- [x] `POST /api/calls/{call_id}/typed-details` takes a name, a mobile and an email or null. It returns 422 with the same words as Lakshmi's refusals when one isn't valid, 409 when the call isn't in progress or an application is saved, and 404 for an unknown call
+- [x] `POST /api/calls/{call_id}/typed-details` takes a name, a mobile and an email or null. It returns 422 with the same words as Lakshmi's refusals when one isn't valid, 409 when Lakshmi doesn't need details yet, the call isn't in progress or an application is saved, and 404 for an unknown call
 - [x] Typed details are in memory only. Tests show that they aren't in the database file or the logs, and that they're gone when the call ends without a yes
-- [x] An application or a callback with details that differ from the ones on the screen is refused with 409, and nothing is saved
+- [x] An application or a callback is refused with 409, and nothing is saved, when the screen shows other details or none
 - [x] Typed details still have to be read back, and still need a clear yes, before anything is saved. A yes from before they were typed doesn't count
 - [x] Scripted Claude: the customer types a different email, and Lakshmi's next words read it back. The saved application has the typed one
 - [x] The message through LiveKit carries no name, mobile or email
@@ -460,12 +463,12 @@ Each has a suggestion, so one yes can cover them all.
 - [x] The form has the demo's reminder, and its fields have autofill turned off
 - [x] While the customer is typing, Lakshmi doesn't ask whether they're still there
 - [x] `docs/SPEC.md` and the API and tools tables above match what was built
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ### Phase 11: Score it, release it and listen
 
 - [ ] After at most three rounds of changes, each followed by a full run: at least 21 of the 25 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask
-- [ ] A separate helper has written 8 new held-out customers, because the last 8 have been used. Nobody else has read them, and a script says they fit the rules
+- [x] A separate helper has written 8 new held-out customers, because the last 8 have been used. Nobody else has read them, and a script says they fit the rules
 - [ ] **(person)** Say when to score the 8. They're scored once, and nothing about Lakshmi changes because of it
 - [ ] A separate helper with a fresh start has reviewed the changes since version 1.0, and what it found is fixed or listed in `docs/STATUS.md`
 - [ ] The files and the new commits have been searched for keys, transcripts and databases, and none was found

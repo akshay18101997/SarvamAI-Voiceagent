@@ -10,10 +10,11 @@ from agent.evaluate.player import HANG_UP
 from agent.evaluate.scoring import NEVER
 from agent.tests.line import ASHA, CALLBACK, READ_BACK
 from agent.tests.script import BOOKED, SECRET, Script, caller
-from agent.tests.stub_claude import StubClaude, calls, ends, loses, says
+from agent.tests.stub_claude import StubClaude, calls, ends, loses, says, shows
 
 BOOKS = [
     says("What name and number? Someone can call on Tuesday at 11."),
+    shows(CALLBACK),
     says(READ_BACK),
     calls("schedule_callback", callback=CALLBACK),
     says("Your reference is CB-0001."),
@@ -131,6 +132,7 @@ async def test_wrong_records_invented_figures_and_misheard_details_are_caught(
         [
             [
                 says("Voyager costs 1,999 rupees a year."),
+                shows(wrong),
                 says("I have Rohan Das, on 98000 00103. Is that right?"),
                 calls("schedule_callback", callback=wrong),
                 says("Booked."),

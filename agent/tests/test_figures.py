@@ -160,6 +160,7 @@ def test_invented_figures_are_caught(said, heard):
     [
         "Horizon's fee is 2,999 rupees. Our other cards cost less.",
         "Horizon needs more. Cards that start at 45,000 may be closer.",
+        "Horizon suits you best. Unlike most travel cards, it costs 499 rupees.",
     ],
 )
 def test_talk_of_other_cards_doesnt_excuse_a_wrong_figure(said):

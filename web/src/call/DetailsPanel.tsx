@@ -37,13 +37,17 @@ export function DetailsPanel({ callId, details }: Readonly<Props>) {
         )}
       </div>
       {typing ? (
-        <DetailsForm
-          callId={callId}
-          details={details}
-          onClose={() => {
-            setTyping(false);
-          }}
-        />
+        <>
+          {/* Lakshmi can change these while the form is open. */}
+          {details && <DetailPairs details={details} />}
+          <DetailsForm
+            callId={callId}
+            details={details}
+            onClose={() => {
+              setTyping(false);
+            }}
+          />
+        </>
       ) : (
         <WhatLakshmiHas details={details} />
       )}

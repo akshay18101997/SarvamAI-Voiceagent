@@ -230,7 +230,8 @@ class LiveCall:
             return False
         self.ending = True
         self.outcome = outcome
-        self.session.shutdown()
+        # Nothing that was waiting to be said can come after the goodbye.
+        self.session.shutdown(drain=False)
         return True
 
     async def finish(self, last_words: str) -> None:

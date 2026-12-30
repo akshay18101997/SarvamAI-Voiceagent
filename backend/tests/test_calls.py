@@ -84,8 +84,8 @@ def test_an_unset_passcode_lets_nobody_in(monkeypatch):
 def test_a_caller_sees_only_their_own_call():
     asha, rohan = Line(), Line()
     asha.ready_for("IB-VOYAGER")
-    asha.lakshmi("application", **APPLICATION)
-    rohan.lakshmi("callback", **CALLBACK)
+    asha.save("application", **APPLICATION)
+    rohan.save("callback", **CALLBACK)
     assert asha.call_id != rohan.call_id
     assert asha.page()["application"]["full_name"] == "Asha Menon"
     assert asha.page()["callback"] is None
@@ -126,20 +126,28 @@ def test_details_are_on_the_page_before_anything_is_saved(tmp_path):
     assert line.page()["details"] is None
 
 
-def test_details_on_the_page_are_checked_and_masked():
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"mobile": "58000 00101"},
+        {"full_name": "Asha 2345 6789 0123"},
+        {"full_name": "2345/6789/0123"},
+        {"full_name": "Asha " * 21},
+        {"email": f"{'a' * 250}@example.com"},
+    ],
+)
+def test_details_are_checked_before_they_go_on_the_page(wrong):
     line = Line()
-    taken = {"full_name": "Asha 2345 6789 0123", "mobile": "98000 00101", "email": None}
-    line.lakshmi("details", **taken)
-    assert "2345" not in line.page()["details"]["full_name"]
-    refused = line.lakshmi("details", **{**taken, "mobile": "58000 00101"})
-    assert refused.status_code == 422
+    taken = {"full_name": "Asha Menon", "mobile": "98000 00101", "email": None}
+    assert line.lakshmi("details", **{**taken, **wrong}).status_code == 422
+    assert line.page()["details"] is None
 
 
 def test_the_page_keeps_the_card_that_was_applied_for():
     line = Line()
     line.ready_for("IB-VOYAGER")
     assert line.page()["application_card"] is None
-    line.lakshmi("application", **APPLICATION)
+    line.save("application", **APPLICATION)
     line.lakshmi("card", card_id="IB-STEADY")
     assert line.page()["application_card"]["card_id"] == "IB-VOYAGER"
     assert line.page()["card"]["card_id"] == "IB-STEADY"

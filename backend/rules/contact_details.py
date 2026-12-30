@@ -1,4 +1,4 @@
-"""Which mobile numbers and email addresses the bank accepts."""
+"""Which names, mobile numbers and email addresses the bank accepts."""
 
 import re
 
@@ -8,6 +8,18 @@ EMAIL = re.compile(
     r"[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*@(?:[a-z0-9-]+\.)+[a-z]{2,}",
     re.IGNORECASE | re.ASCII,
 )
+
+LONGEST_NAME = 100
+LONGEST_EMAIL = 254
+
+
+def full_name(text: str) -> str:
+    """Return a name without extra spaces, or say what to ask for."""
+    if len(text) > LONGEST_NAME or re.search(r"\d", text):
+        raise ValueError(
+            "That doesn't look like a name. Please tell me your full name again."
+        )
+    return " ".join(text.split())
 
 
 def indian_mobile(text: str) -> str:
@@ -24,7 +36,7 @@ def indian_mobile(text: str) -> str:
 def email_address(text: str) -> str:
     """Return a well-formed email, or say what to ask for."""
     email = text.strip()
-    if not EMAIL.fullmatch(email):
+    if len(email) > LONGEST_EMAIL or not EMAIL.fullmatch(email):
         raise ValueError(
             "That doesn't look like an email address. Please spell it out for me."
         )

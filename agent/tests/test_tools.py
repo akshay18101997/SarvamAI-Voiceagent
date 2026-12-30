@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from agent.call import CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
-from agent.tests.stub_claude import calls, ends, says
+from agent.tests.stub_claude import calls, ends, says, shows
 from backend.main import app
 
 pytestmark = pytest.mark.usefixtures("backend")
@@ -18,6 +18,7 @@ async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
         says("You're likely to get Voyager. Shall I read its key facts?"),
         calls("read_key_facts", card_id="IB-VOYAGER"),
         says("What's your name, mobile and email?"),
+        shows(APPLICATION),
         says("Asha Menon, 98000 00101, asha.menon@example.com. Do you want to apply?"),
         calls("start_application", application=APPLICATION),
         says("Your reference is A P P, 0 0 0 1."),
@@ -38,7 +39,14 @@ async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
         assert "APP-0001" in line.tool_result()
         await line.say("No, that's all.")
         await ended(line)
-    assert steps == ["eligibility", "card", "key-facts", "application", "end"]
+    assert steps == [
+        "eligibility",
+        "card",
+        "key-facts",
+        "details",
+        "application",
+        "end",
+    ]
     record = line.record()
     assert (record["status"], record["outcome"]) == ("ended", "application")
     assert record["application"]["full_name"] == "Asha Menon"
@@ -107,6 +115,7 @@ async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
 async def test_a_callback_is_booked_and_then_changed():
     friday = {**CALLBACK, "date": "2027-01-15", "time": "18:30"}
     async with Line(
+        shows(CALLBACK),
         says(READ_BACK),
         calls("schedule_callback", callback=CALLBACK),
         says("Booked."),
@@ -134,12 +143,23 @@ async def test_showing_a_card_puts_it_on_the_page():
 
 
 @pytest.mark.parametrize(
-    ("card_id", "reminds"), [("IB-STEADY", True), ("IB-VOYAGER", False)]
+    ("card_id", "reminders"),
+    [
+        ("IB-STEADY", ["23.88 percent", "the months without interest"]),
+        ("IB-FAMILY", ["need 15,000 rupees of spending", "stop at 2,500 rupees"]),
+        ("IB-EVERYDAY", ["say that they stop at 1,000 rupees a month."]),
+        ("IB-VOYAGER", ["give its yearly interest rate of 42 percent"]),
+    ],
 )
-async def test_showing_a_card_that_takes_a_balance_brings_a_reminder(card_id, reminds):
+async def test_showing_a_card_brings_a_reminder_of_its_terms(card_id, reminders):
     async with Line(calls("show_card", card_id=card_id), says("Here.")) as line:
-        await line.say("I owe 70,000 on another bank's card.")
-        assert ("the months without interest" in line.tool_result()) == reminds
+        await line.say("Tell me about it.")
+        told = line.tool_result()
+    assert all(reminder in told for reminder in reminders)
+    assert ("When you mention its rewards" in told) == (
+        card_id in ("IB-FAMILY", "IB-EVERYDAY")
+    )
+    assert ("If they owe money" in told) == (card_id == "IB-STEADY")
 
 
 async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():

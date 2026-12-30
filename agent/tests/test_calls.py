@@ -6,7 +6,7 @@ import pytest
 from livekit.agents.llm import ChatMessage
 
 from agent.tests.line import CALLBACK, READ_BACK, Line, ended
-from agent.tests.stub_claude import calls, ends, says
+from agent.tests.stub_claude import calls, ends, says, shows
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -72,6 +72,7 @@ async def test_when_time_runs_out_she_says_that_nothing_was_saved():
 
 async def test_the_goodbye_waits_for_a_reference_she_is_about_to_give(monkeypatch):
     async with Line(
+        shows(CALLBACK),
         says(READ_BACK),
         calls("schedule_callback", callback=CALLBACK),
         says("It's booked, with the reference CB-0001."),
@@ -118,7 +119,10 @@ async def test_a_customer_can_stop_the_goodbye(monkeypatch):
 
 async def test_a_caller_who_hangs_up_leaves_an_outcome():
     async with Line(
-        says(READ_BACK), calls("schedule_callback", callback=CALLBACK), says("Booked.")
+        shows(CALLBACK),
+        says(READ_BACK),
+        calls("schedule_callback", callback=CALLBACK),
+        says("Booked."),
     ) as line:
         await line.say("It's 98000 00102.")
         await line.say("Yes, that's fine.")
@@ -133,6 +137,8 @@ async def test_a_caller_who_hangs_up_leaves_an_outcome():
         ("a_card", True, "said_no", "stopped"),
         ("an_answer", True, "undecided", "stopped"),
         ("own_account", False, "undecided", "question_answered"),
+        ("unwanted_call", False, "undecided", "not_interested"),
+        ("unwanted_call", True, "undecided", "stopped"),
         ("an_answer", False, "said_no", "question_answered"),
         ("a_card", False, "no_card_available", "not_eligible"),
         ("a_card", False, "said_no", "not_interested"),
@@ -149,6 +155,7 @@ async def test_the_outcome_comes_from_what_they_called_for(
 
 async def test_a_callback_still_counts_after_a_refusal():
     async with Line(
+        shows(CALLBACK),
         says(READ_BACK),
         calls("schedule_callback", callback=CALLBACK),
         says("Your reference is CB-0001."),

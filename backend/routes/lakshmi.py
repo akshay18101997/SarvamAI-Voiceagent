@@ -18,7 +18,12 @@ from backend.calls.models import (
     Ending,
     Turn,
 )
-from backend.calls.on_screen import ON_SCREEN, not_as_shown, said_about_them
+from backend.calls.on_screen import (
+    not_as_shown,
+    nothing_shown,
+    said_about_them,
+    write_down,
+)
 from backend.keys import agent_only
 from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
@@ -104,7 +109,8 @@ def show_details(call_id: str, details: Details) -> None:
     """Put the customer's details on their screen to check, without saving them."""
     with open_calls() as (db, _):
         saved.check_in_progress(db, call_id)
-        ON_SCREEN[call_id] = details
+        if refusal := write_down(db, call_id, details):
+            raise HTTPException(409, refusal)
 
 
 @router.post("/calls/{call_id}/eligibility", operation_id="check_eligibility")
@@ -137,9 +143,14 @@ def start_application(call_id: str, asked: ApplicationRequest) -> Application:
     with open_calls() as (db, now):
         saved.check_in_progress(db, call_id)
         so_far = call_so_far(db, call_id)
-        refusal = not_as_shown(
-            call_id, full_name=asked.full_name, mobile=asked.mobile, email=asked.email
-        ) or application_refusal(CARDS[asked.card_id], asked.agreement(), so_far, BANK)
+        shown = {"full_name": asked.full_name, "mobile": asked.mobile}
+        refusal = (
+            not_as_shown(call_id, **shown, email=asked.email)
+            or application_refusal(
+                CARDS[asked.card_id], asked.agreement(), so_far, BANK
+            )
+            or nothing_shown(call_id)
+        )
         if refusal:
             raise HTTPException(409, refusal)
         return saved.save_application(db, call_id, asked, now)
@@ -158,6 +169,7 @@ def schedule_callback(call_id: str, asked: CallbackRequest) -> Callback:
                 said_about_them(db, call_id),
                 BANK.scripts.callback_consent,
             )
+            or nothing_shown(call_id)
         )
         if refusal:
             raise HTTPException(409, refusal)

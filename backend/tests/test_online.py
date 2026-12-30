@@ -155,8 +155,10 @@ def rows(table: str) -> int:
 def test_everything_about_a_call_is_deleted_after_seven_days(monkeypatch):
     old = Line()
     old.ready_for("IB-VOYAGER")
-    old.lakshmi("application", **APPLICATION)
-    old.lakshmi("callback", **CALLBACK)
+    old.save("application", **APPLICATION)
+    old.agree_to(CALLBACK)
+    old.save("callback", **CALLBACK)
+    assert rows("callbacks") == 1
     old.lakshmi("end", outcome=None)
     made = dt.datetime.fromisoformat("2027-01-11T10:00:00+05:30")
     week = dt.timedelta(days=7)
@@ -171,7 +173,7 @@ def test_everything_about_a_call_is_deleted_after_seven_days(monkeypatch):
         assert rows(table) == 0
     new = Line()
     new.ready_for("IB-VOYAGER")
-    saved = new.lakshmi("application", **APPLICATION).json()
+    saved = new.save("application", **APPLICATION).json()
     assert saved["reference"] == "APP-0002"
 
 

@@ -7,7 +7,7 @@ from pydantic import AfterValidator, BaseModel, StrictBool, StringConstraints
 
 from backend.records import CARDS
 from backend.rules.consent import Agreement
-from backend.rules.contact_details import email_address, indian_mobile
+from backend.rules.contact_details import email_address, full_name, indian_mobile
 from backend.rules.private_numbers import mask
 
 Status = Literal["waiting", "in_progress", "ended"]
@@ -29,6 +29,11 @@ def known_card(card_id: str) -> str:
     return card_id
 
 
+FullName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1),
+    AfterValidator(full_name),
+]
 CardId = Annotated[str, AfterValidator(known_card)]
 Mobile = Annotated[str, AfterValidator(indian_mobile)]
 Email = Annotated[str, AfterValidator(email_address)]
@@ -38,6 +43,12 @@ FreeText = Annotated[
     AfterValidator(mask),
 ]
 Quote = Annotated[str, AfterValidator(mask)]
+
+
+def read_aloud(name: str, mobile: str, email: str | None = None) -> list[str]:
+    """Return someone's details the way Lakshmi says them."""
+    details = [name, mobile.removeprefix("+91 "), email]
+    return [detail for detail in details if detail]
 
 
 class Turn(BaseModel):
@@ -61,16 +72,20 @@ class CardChoice(BaseModel):
 class Details(BaseModel):
     """The details Lakshmi has taken down. A callback doesn't need an email."""
 
-    full_name: FreeText
+    full_name: FullName
     mobile: Mobile
     email: Email | None
+
+    def read_aloud(self) -> list[str]:
+        """Return what Lakshmi has to say when she reads them back."""
+        return read_aloud(self.full_name, self.mobile, self.email)
 
 
 class ApplicationRequest(BaseModel):
     """What a customer gives to ask for a card."""
 
     card_id: CardId
-    full_name: FreeText
+    full_name: FullName
     mobile: Mobile
     email: Email
     consent: StrictBool
@@ -78,7 +93,7 @@ class ApplicationRequest(BaseModel):
 
     def agreement(self) -> Agreement:
         """Return what the customer has to have heard and agreed to."""
-        details = [self.full_name, self.mobile.removeprefix("+91 "), self.email]
+        details = read_aloud(self.full_name, self.mobile, self.email)
         return Agreement(details, self.consent, self.consent_words)
 
 
@@ -97,7 +112,7 @@ class Application(BaseModel):
 class CallbackRequest(BaseModel):
     """What a customer gives to be called back, at a date and time in India."""
 
-    full_name: FreeText
+    full_name: FullName
     mobile: Mobile
     date: dt.date
     time: dt.time
@@ -107,7 +122,7 @@ class CallbackRequest(BaseModel):
 
     def agreement(self) -> Agreement:
         """Return what the customer has to have heard and agreed to."""
-        details = [self.full_name, self.mobile.removeprefix("+91 ")]
+        details = read_aloud(self.full_name, self.mobile)
         return Agreement(details, self.consent, self.consent_words)
 
 

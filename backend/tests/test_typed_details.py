@@ -17,6 +17,9 @@ TYPED = {
 SHOWN = {**TYPED, "mobile": "+91 98000 00101"}
 
 
+MISHEARD = {**TYPED, "email": "asha.kay.menon@example.com"}
+
+
 def type_in(call_id: str, **details: str | None) -> Response:
     """Send what the customer typed, as the page does."""
     path = f"/api/calls/{call_id}/typed-details"
@@ -37,10 +40,14 @@ def test_typed_details_go_on_the_screen_and_nowhere_else(caplog):
 
 def test_typed_details_are_gone_when_the_call_ends_without_a_yes():
     line = Line()
-    type_in(line.call_id)
+    line.ready_for("IB-VOYAGER")
+    for name in ["zubeida khan", "Farida Khan"]:
+        type_in(line.call_id, full_name=name)
+        line.said(f"I have {name.title()}, {TYPED['email']}.", speaker="lakshmi")
     line.lakshmi("end", outcome="not_interested")
     assert line.page()["details"] is None
-    assert b"asha.k.menon" not in database()
+    for private in [b"Zubeida", b"Farida", b"Khan", b"asha.k.menon"]:
+        assert private not in database()
 
 
 @pytest.mark.parametrize(
@@ -58,6 +65,7 @@ def test_typed_details_are_gone_when_the_call_ends_without_a_yes():
 )
 def test_a_mistake_gets_lakshmis_words_and_names_the_field(typed, words, fields):
     line = Line()
+    line.lakshmi("key-facts", card_id="IB-VOYAGER")
     refused = type_in(line.call_id, **typed)
     by_voice = line.lakshmi("details", **{**TYPED, **typed})
     assert refused.status_code == by_voice.status_code == 422
@@ -67,18 +75,20 @@ def test_a_mistake_gets_lakshmis_words_and_names_the_field(typed, words, fields)
     assert line.page()["details"] is None
 
 
-def test_details_can_only_be_typed_during_a_call():
-    line = Line()
-    line.lakshmi("end", outcome="stopped")
+def test_details_can_only_be_typed_when_lakshmi_needs_them():
+    early, ended = Line(), Line()
+    ended.lakshmi("key-facts", card_id="IB-VOYAGER")
+    ended.lakshmi("end", outcome="stopped")
     waiting = ring("203.0.113.2").json()["call_id"]
-    refusals = [type_in(each) for each in (waiting, line.call_id, "no-such-call")]
-    assert [each.status_code for each in refusals] == [409, 409, 404]
+    calls = [waiting, early.call_id, ended.call_id, "no-such-call"]
+    assert [type_in(each).status_code for each in calls] == [409, 409, 409, 404]
+    assert early.page()["details"] is None
 
 
 def test_details_cant_be_typed_once_an_application_is_saved():
     line = Line()
     line.ready_for("IB-VOYAGER")
-    line.lakshmi("application", **APPLICATION)
+    line.save("application", **APPLICATION)
     refused = type_in(line.call_id)
     assert refused.status_code == 409
     assert "Your application is saved" in refused.json()["detail"]
@@ -100,7 +110,7 @@ def test_details_can_be_typed_from_the_key_facts_until_the_application():
     line = Line()
     line.ready_for("IB-VOYAGER")
     assert line.page()["can_type_details"]
-    line.lakshmi("application", **APPLICATION)
+    line.save("application", **APPLICATION)
     assert not line.page()["can_type_details"]
 
 
@@ -126,6 +136,45 @@ def test_the_same_details_written_another_way_can_be_saved():
     line.said("Asha Menon, 98000 00101, asha.menon@example.com?", speaker="lakshmi")
     line.said("Yes, please go ahead.")
     assert line.lakshmi("application", **APPLICATION).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("action", "asked"), [("application", APPLICATION), ("callback", CALLBACK)]
+)
+def test_details_the_customer_cant_see_are_never_saved(action, asked):
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    refused = line.lakshmi(action, **asked)
+    assert refused.status_code == 409
+    assert "have to be on your screen" in refused.json()["detail"]
+
+
+def test_what_lakshmi_heard_waits_until_she_has_read_back_what_was_typed():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    type_in(line.call_id)
+    refused = line.lakshmi("details", **MISHEARD)
+    assert refused.status_code == 409
+    assert TYPED["email"] in refused.json()["detail"]
+    assert line.page()["details"] == SHOWN
+    line.said(f"Asha Menon, 98000 00101, {TYPED['email']}?", speaker="lakshmi")
+    assert line.lakshmi("details", **MISHEARD).status_code == 204
+    assert line.page()["details"]["email"] == MISHEARD["email"]
+
+
+def test_a_yes_to_other_details_doesnt_count_once_they_change():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    asked = {**APPLICATION, **MISHEARD}
+    line.lakshmi("details", **TYPED)
+    line.said("Yes, please go ahead.")
+    line.lakshmi("details", **MISHEARD)
+    line.said(f"Asha Menon, 98000 00101, {MISHEARD['email']}?", speaker="lakshmi")
+    assert line.lakshmi("application", **asked).status_code == 409
+    line.lakshmi("details", **MISHEARD)
+    line.said("Yes, please go ahead.")
+    line.lakshmi("details", **MISHEARD)
+    assert line.lakshmi("application", **asked).status_code == 200
 
 
 def test_a_callback_doesnt_need_the_email_on_the_screen():

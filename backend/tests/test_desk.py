@@ -21,10 +21,11 @@ def test_the_team_sees_every_call_newest_first(monkeypatch):
 def test_the_teams_list_gives_each_call_its_card_and_references():
     looked, booked, applied = Line(), Line(), Line()
     looked.lakshmi("card", card_id="IB-FAMILY")
-    booked.lakshmi("callback", **CALLBACK)
+    booked.save("callback", **CALLBACK)
     applied.ready_for("IB-VOYAGER")
-    applied.lakshmi("application", **APPLICATION)
-    applied.lakshmi("callback", **CALLBACK)
+    applied.save("application", **APPLICATION)
+    applied.agree_to(CALLBACK)
+    applied.save("callback", **CALLBACK)
     applied.lakshmi("card", card_id="IB-STEADY")
     calls = TestClient(app).get("/api/desk/calls", headers=TEAM).json()
     assert [(call["card"], call["references"]) for call in calls] == [
@@ -39,7 +40,7 @@ def test_the_team_sees_a_call_in_full():
     line = Line()
     line.ready_for("IB-VOYAGER")
     line.lakshmi("turns", place=3, speaker="lakshmi", text="Hello", wait_seconds=1.8)
-    line.lakshmi("application", **APPLICATION)
+    line.save("application", **APPLICATION)
     line.lakshmi("end", outcome=None)
     record = line.record()
     assert record["turns"][3]["wait_seconds"] == 1.8

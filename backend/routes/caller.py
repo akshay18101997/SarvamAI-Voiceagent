@@ -11,13 +11,12 @@ from pydantic import BaseModel
 from backend.calls.ending import open_calls
 from backend.calls.limits import add_call
 from backend.calls.models import Application, Callback, Details, Status
-from backend.calls.on_screen import ON_SCREEN, type_in
+from backend.calls.on_screen import ON_SCREEN, can_type, type_in
 from backend.calls.saved import (
     application_on,
     callback_on,
     check_in_progress,
     find,
-    key_facts_heard,
 )
 from backend.records import BANK, CARDS, Card, Company
 from backend.visitors import scrambled_address
@@ -95,15 +94,12 @@ def get_call(call_id: str) -> CallView:
     with open_calls() as (db, _):
         call = find(db, call_id)
         application = application_on(db, call_id)
-        details = ON_SCREEN.get(call_id)
-        needed = details or key_facts_heard(db, call_id)
+        shown = ON_SCREEN.get(call_id)
         return CallView(
             status=call["status"],
             card=CARDS.get(call["card_id"]),
-            details=details,
-            can_type_details=bool(needed)
-            and call["status"] == "in_progress"
-            and not application,
+            details=shown.details if shown else None,
+            can_type_details=can_type(db, call_id),
             application=application,
             application_card=CARDS[application.card_id] if application else None,
             callback=callback_on(db, call_id),
@@ -120,5 +116,7 @@ def type_details(call_id: str, details: Details) -> Details:
             raise HTTPException(
                 409, "Your application is saved, so its details can't be changed here."
             )
+        if not can_type(db, call_id):
+            raise HTTPException(409, "Lakshmi doesn't need your details yet.")
         type_in(db, call_id, details)
         return details

@@ -18,7 +18,7 @@ from backend.tests.line import CALLBACK, NOW, Line, rows
 )
 def test_a_callback_at_a_refused_time_gives_the_hours(date, time, reason):
     line = Line()
-    response = line.lakshmi("callback", **{**CALLBACK, "date": date, "time": time})
+    response = line.save("callback", **{**CALLBACK, "date": date, "time": time})
     assert response.status_code == 409
     assert reason in response.json()["detail"]
     assert "Monday to Friday, from 10 AM to 7 PM India time" in response.text
@@ -28,7 +28,7 @@ def test_a_callback_at_a_refused_time_gives_the_hours(date, time, reason):
 
 def test_a_callback_needs_a_clear_yes():
     line = Line()
-    response = line.lakshmi("callback", **{**CALLBACK, "consent": False})
+    response = line.save("callback", **{**CALLBACK, "consent": False})
     assert response.status_code == 409
     assert "I need a clear yes" in response.json()["detail"]
     assert rows("callbacks") == 0
@@ -36,7 +36,7 @@ def test_a_callback_needs_a_clear_yes():
 
 def test_a_callback_is_saved_in_india_time():
     line = Line()
-    response = line.lakshmi("callback", **CALLBACK)
+    response = line.save("callback", **CALLBACK)
     assert response.status_code == 200
     assert response.json() == {
         "reference": "CB-0001",
@@ -52,12 +52,12 @@ def test_a_callback_is_saved_in_india_time():
 
 def test_a_customer_can_change_their_callback_on_the_same_call(monkeypatch):
     line, other = Line(), Line()
-    first = line.lakshmi("callback", **CALLBACK).json()
-    other.lakshmi("callback", **CALLBACK)
+    first = line.save("callback", **CALLBACK).json()
+    other.save("callback", **CALLBACK)
     monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:03:00+05:30")
     line.said("Sorry, make it Friday at 6:30. Yes, that's fine.")
     friday = {"date": "2027-01-15", "time": "18:30", "consent_words": "that's fine"}
-    changed = line.lakshmi("callback", **{**CALLBACK, **friday})
+    changed = line.save("callback", **{**CALLBACK, **friday})
     assert changed.status_code == 200
     assert changed.json() == {
         **first,
@@ -76,6 +76,6 @@ def test_a_customer_can_change_their_callback_on_the_same_call(monkeypatch):
 )
 def test_a_refused_change_leaves_the_callback_as_it_was(change):
     line = Line()
-    first = line.lakshmi("callback", **CALLBACK).json()
-    assert line.lakshmi("callback", **{**CALLBACK, **change}).status_code == 409
+    first = line.save("callback", **CALLBACK).json()
+    assert line.save("callback", **{**CALLBACK, **change}).status_code == 409
     assert line.page()["callback"] == first

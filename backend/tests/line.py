@@ -73,6 +73,19 @@ class Line:
         path = f"/api/calls/{self.call_id}/{action}"
         return self.client.post(path, json=body, headers=LAKSHMI)
 
+    def save(self, action: str, **asked: object) -> Response:
+        """Put the details on the screen, as Lakshmi does, then ask to save them."""
+        shown = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
+        self.lakshmi("details", **shown)
+        return self.lakshmi(action, **asked)
+
+    def agree_to(self, asked: dict) -> None:
+        """Read back details that replace others, and have the customer say yes."""
+        shown = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
+        self.lakshmi("details", **shown)
+        self.said(", ".join(filter(None, shown.values())), speaker="lakshmi")
+        self.said("Yes, please go ahead.")
+
     def page(self) -> dict:
         """Return what the caller sees."""
         return self.client.get(f"/api/calls/{self.call_id}").json()

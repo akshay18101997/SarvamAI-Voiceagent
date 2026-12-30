@@ -13,8 +13,10 @@ from backend.tests.line import APPLICATION, CALLBACK, Line
 def test_every_mobile_is_saved_the_same_way(mobile):
     line = Line()
     line.ready_for("IB-VOYAGER")
-    applied = line.lakshmi("application", **{**APPLICATION, "mobile": mobile})
-    booked = line.lakshmi("callback", **{**CALLBACK, "mobile": mobile})
+    applied = line.save("application", **{**APPLICATION, "mobile": mobile})
+    callback = {**CALLBACK, "mobile": mobile}
+    line.agree_to(callback)
+    booked = line.save("callback", **callback)
     assert applied.json()["mobile"] == booked.json()["mobile"] == "+91 98000 00101"
 
 
@@ -41,7 +43,7 @@ def test_well_formed_emails_are_accepted(email):
     line = Line()
     line.ready_for("IB-VOYAGER")
     line.said(f"Your email is {email}.", speaker="lakshmi")
-    response = line.lakshmi("application", **{**APPLICATION, "email": f" {email} "})
+    response = line.save("application", **{**APPLICATION, "email": f" {email} "})
     assert response.json()["email"] == email
 
 
@@ -54,6 +56,6 @@ def test_well_formed_emails_are_accepted(email):
 def test_other_emails_are_refused(email):
     line = Line()
     line.ready_for("IB-VOYAGER")
-    response = line.lakshmi("application", **{**APPLICATION, "email": email})
+    response = line.save("application", **{**APPLICATION, "email": email})
     assert response.status_code == 422
     assert "email" in response.json()["detail"]

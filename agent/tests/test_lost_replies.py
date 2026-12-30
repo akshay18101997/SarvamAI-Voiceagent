@@ -6,7 +6,7 @@ import pytest
 from agent import call
 from agent.call import APOLOGY
 from agent.tests.line import CALLBACK, READ_BACK, Line, ended
-from agent.tests.stub_claude import calls, loses, says
+from agent.tests.stub_claude import calls, loses, says, shows
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -69,6 +69,7 @@ async def test_a_reply_lost_before_its_first_word_is_tried_once_more():
 
 async def test_a_booking_is_saved_once_when_the_reply_about_it_is_lost():
     async with Line(
+        shows(CALLBACK),
         says(READ_BACK),
         calls("schedule_callback", callback=CALLBACK),
         loses("Rohan, your"),

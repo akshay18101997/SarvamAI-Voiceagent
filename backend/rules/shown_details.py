@@ -9,7 +9,7 @@ def tidy(text: str | None) -> str:
 
 
 def shown_details_refusal(
-    asked: Mapping[str, str], shown: Mapping[str, str | None]
+    asked: Mapping[str, str | None], shown: Mapping[str, str | None]
 ) -> str | None:
     """Refuse a name, a mobile or an email that isn't the one on the screen.
 

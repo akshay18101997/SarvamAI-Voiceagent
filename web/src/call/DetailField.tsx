@@ -27,7 +27,7 @@ export function DetailField(props: Readonly<Props>) {
         }}
       />
       {problem && (
-        <p id={problemId} className="problem">
+        <p id={problemId} className="problem" role="alert">
           {problem}
         </p>
       )}
