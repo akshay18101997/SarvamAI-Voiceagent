@@ -142,6 +142,11 @@ def test_it_says_how_a_figure_was_worked_out():
         ("Voyager earns 7.2 lakh miles, and Horizon 12.8 lakh.", "60,000 a month"),
         ("Voyager's miles cover the fee, with GST, at 3 lakh 50 thousand.", ""),
         ("Thank you, that's eleven years.", "Ninety-six months"),
+        (
+            "Horizon's miles are worth about 4 lakh rupees a year.",
+            "1 lakh a month, about half of it abroad",
+        ),
+        ("Voyager's miles are worth about 3 lakh rupees.", "I spend 1 lakh a month"),
     ],
 )
 def test_invented_figures_are_caught(said, heard):

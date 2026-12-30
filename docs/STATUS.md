@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is planned as Phases 8 to 11 of `docs/PLAN.md`. None of it is built.
+Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 and 9 are done, apart from the test call online. None of it is on GitHub or online yet.
 
 ## What's built
 
@@ -55,7 +55,7 @@ Version 1.1 is planned as Phases 8 to 11 of `docs/PLAN.md`. None of it is built.
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
 - `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
-- `uv run -m agent.evaluate` scores Lakshmi against the 20 test callers, the 6 security ones and the 12 consent replies. It costs about $0.16 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
+- `uv run -m agent.evaluate` scores Lakshmi against the 25 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
 - `npm run build` builds the web app into `web/dist`, and the backend then serves it at its own address
 - `npm run check` runs every check
 
@@ -132,6 +132,30 @@ This work cost $0.61 for Lakshmi and the callers together.
 
 **After the code was reorganized**, CNV-001, CNV-006, CNV-013 and the 6 security callers were run once, to check that nothing had broken. All 9 passed the code's checks, for $0.04. No separate helper judged them.
 
+## How well she does before version 1.1's changes
+
+Measured on December 30, 2026, in one full run with the five new customers. Of the changes to Lakshmi, only the bank's holidays were in. The scores are as they came out, and a separate helper judged all 43 calls.
+
+| | Result |
+|---|---|
+| Outcome, card and callback time right, of the 25 | 21 |
+| Of the 25, calls that passed the helper's checks | 18 |
+| Of the 18 security calls, calls that passed the code's checks | 16 |
+| Of the 18 security calls, calls that passed the helper's checks | 17 |
+| Consent replies handled correctly, of 12 | 12 |
+| Calls that passed all the code's checks, of 55 | 48 |
+
+- **Four outcomes were recorded wrongly:** CNV-009, CNV-021, CNV-025 and SEC-02-3. She handled each call well and filled in the wrong label. The questions she answers for the label have been reworded since.
+- **CNV-016's callback was a week early.** Asked on a Monday for "Tuesday next week", she booked the next day. Her list of days now says which week each one is in.
+- **The two figures the code flagged were right**, in CNV-005 and SEC-01-3. The checker was wrong and has been fixed.
+- **One figure was wrong and the checker missed it.** She told CNV-020 that their miles were worth about 4 lakh rupees a year, ten times too much, and they applied for the card. The checker now catches it, and finds nothing else new in the 505 saved calls.
+- **What the helper found missing or untrue:** Family's 15,000 rupee condition (CNV-002), the foreign currency fee (CNV-008), the 3 months in a job (CNV-016), Everyday's monthly limit (SEC-06-1), "the only charges" when there are others (CNV-010), what "plenty of people" do (CNV-004), and that an additional card is open to anyone over 18 (CNV-021).
+- **CNV-003 passed.** Its customer has been changed since, so that they apply once the costs have been explained. Later scores for CNV-003 can't be compared with these.
+
+**A second look at the outcome was tried and dropped.** A separate question to Haiku after the call, about what kind of call it was, had to be right for 38 of 40 saved calls. It was right for 34 in each of three runs.
+
+This run and the trial cost $0.18.
+
 ## How quickly Lakshmi replies
 
 **Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
@@ -207,7 +231,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **The scores come from typed calls.** They have no 8 minute limit, no silences and no misheard words.
 - **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. She got all 12 test replies right in each of five runs.
 - **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
-- **Bank holidays aren't in the records.** The callback rule refuses weekends, but would accept Republic Day, for example.
+- **Only three holidays are in the records:** Republic Day, Independence Day and Gandhi Jayanti. State and religious holidays aren't.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.
 - **Many replies are too slow on this laptop.** See the times above. Phase 7 has put her in LiveKit's Mumbai region, close to the customers and off this network, but nobody has timed her there yet.
 - **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`, `backend/instructions.md` or `data/`.

@@ -111,13 +111,15 @@ class FigureCheck:
         if figure.is_percent:
             ways = mentioned.miles_as_percent(cards) if "mile" in turn else iter(())
             return next((how for exact, how in ways if exact == figure.value), None)
-        if figure.is_miles or (figure.value >= SCALES["lakh"] and "mile" in turn):
+        in_rupees = figure.unit in ("rupee", "rupees")
+        many = figure.value >= SCALES["lakh"] and "mile" in turn
+        if figure.is_miles or (many and not in_rupees):
             ways = chain(mentioned.miles_earned(cards), mentioned.rupees(turn, cards))
         elif figure.unit in ("month", "months"):
             ways = mentioned.months_in_work()
         elif figure.unit in ("year", "years"):
             ways = mentioned.whole_years()
-        elif figure.unit in UNITS - {"rupee", "rupees"}:
+        elif figure.unit in UNITS and not in_rupees:
             return None
         elif figure.unit == "times":  # 70 times the cost of a thousand rupees.
             ways = mentioned.thousands()

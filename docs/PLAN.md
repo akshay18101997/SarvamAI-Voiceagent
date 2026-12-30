@@ -440,7 +440,7 @@ Each has a suggestion, so one yes can cover them all.
 ### Phase 9: Fair scores, and customers nobody has tested
 
 - [x] The five new customers are in `data/evals/conversations.json`, as CNV-021 to CNV-025. They're written from the bank's rules and not from what Lakshmi does today, and `--check` says they fit
-- [ ] A full run before anything about Lakshmi changes, judged by a separate helper. `docs/STATUS.md` records the scores as they are
+- [x] A full run before anything about Lakshmi changes, judged by a separate helper. `docs/STATUS.md` records the scores as they are
 - [x] A separate helper labels 40 saved calls where nothing was saved, using the definitions and the words of the call alone. They include at least 10 that were labeled wrongly
 - [x] The new way of working out the outcome runs three times on those 40, for at most $0.15. It's used only if it's right at least 38 times in each run and beats what was recorded at the time. Otherwise it's dropped, and `docs/STATUS.md` says so. On December 30, 2026 it was right 34 times in each run, for $0.015, so it was dropped
 - [x] When she shows a card that can take over a balance, the tool's reply reminds her to give the fee, the months without interest and the rate after that, if the customer owes money on another bank's card

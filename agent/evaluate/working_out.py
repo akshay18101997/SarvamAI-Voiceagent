@@ -115,17 +115,12 @@ class Mentioned:
         yield from self.sums(turn, cards, said, own)
         if "mile" in turn:
             yield from self.spending_to_cover_a_fee(cards)
-        for amount, how in self.rewards(turn, cards):
-            yield amount, how
-            if "year" in turn:
-                yield amount * 12, f"({how}) x 12 months"
-
-    def rewards(self, turn: str, cards: list[Card]) -> Iterator[tuple[float, str]]:
-        """Work out what the miles or the cashback on the spending are worth."""
-        if "mile" in turn:
-            yield from self.worth_of_miles(cards)
+            yield from self.worth_of_miles(turn, cards)
         if any(word in turn for word in ("back", "percent", "earn", "a year")):
-            yield from self.cashback(cards)
+            for amount, how in self.cashback(cards):
+                yield amount, how
+                if "year" in turn:
+                    yield amount * 12, f"({how}) x 12 months"
 
     def sums(
         self, turn: str, cards: list[Card], said: list[float], own: list[float]
@@ -221,10 +216,18 @@ class Mentioned:
                     f"the spending that covers {card.annual_fee:,g} + GST",
                 )
 
-    def worth_of_miles(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
-        """Work out what miles are worth in rupees."""
+    def worth_of_miles(
+        self, turn: str, cards: list[Card]
+    ) -> Iterator[tuple[float, str]]:
+        """Work out what miles are worth in rupees.
+
+        The miles earned already cover a year, so only miles she has named are
+        multiplied by 12.
+        """
         terms = self.bank.company.miles
         said = [(miles, f"{miles:,g} miles") for miles in self.miles]
+        if "year" in turn:
+            said += [(miles * 12, f"{how} x 12 months") for miles, how in said]
         for miles, how in [*said, *self.miles_earned(cards)]:
             yield miles * terms.worth / terms.miles, f"the worth of {how}"
 
