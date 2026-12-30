@@ -468,7 +468,7 @@ Each has a suggestion, so one yes can cover them all.
 
 ### Phase 11: Score it, release it and listen
 
-- [ ] After at most three rounds of changes, each followed by a full run: at least 21 of the 25 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask
+- [ ] After at most three rounds of changes, and a fourth that the owner agreed to, each followed by a full run: at least 21 of the 25 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask
 - [x] A separate helper has written 8 new held-out customers, because the last 8 have been used. Nobody else has read them, and a script says they fit the rules
 - [ ] **(person)** Say when to score the 8. They're scored once, and nothing about Lakshmi changes because of it
 - [x] A separate helper with a fresh start has reviewed the changes since version 1.0, and what it found is fixed or listed in `docs/STATUS.md`

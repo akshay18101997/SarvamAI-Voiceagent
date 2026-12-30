@@ -54,7 +54,20 @@ def reward_limits(rewards: dict[str, Any]) -> list[str]:
         limits.append(f"they stop at {most:,.0f} rupees a month")
     if not limits:
         return []
-    return [f"When you mention its rewards, say that {' and that '.join(limits)}."]
+    return [
+        f"When you mention its rewards, say that {' and that '.join(limits)}, "
+        "even if that makes no difference to them."
+    ]
+
+
+def fee_abroad(card: dict[str, Any]) -> list[str]:
+    """Say when to give a travel card's fee for spending abroad."""
+    if card["rewards"]["type"] != "miles":
+        return []
+    return [
+        "When you compare it with another card, give its fee for spending abroad, "
+        f"{card['foreign_currency_fee_percent']:g} percent."
+    ]
 
 
 def card_shown(card: dict[str, Any]) -> str:
@@ -66,6 +79,7 @@ def card_shown(card: dict[str, Any]) -> str:
             f"interest rate of {card['yearly_interest_percent']:g} percent in the same "
             "turn.",
             *reward_limits(card["rewards"]),
+            *fee_abroad(card),
             *([EXPLAIN_MOVING] if card["balance_transfer"] else []),
         ]
     )

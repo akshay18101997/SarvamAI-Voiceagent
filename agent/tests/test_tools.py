@@ -147,8 +147,9 @@ async def test_showing_a_card_puts_it_on_the_page():
     [
         ("IB-STEADY", ["23.88 percent", "the months without interest"]),
         ("IB-FAMILY", ["need 15,000 rupees of spending", "stop at 2,500 rupees"]),
-        ("IB-EVERYDAY", ["say that they stop at 1,000 rupees a month."]),
+        ("IB-EVERYDAY", ["say that they stop at 1,000 rupees a month, even if"]),
         ("IB-VOYAGER", ["give its yearly interest rate of 42 percent"]),
+        ("IB-HORIZON", ["give its fee for spending abroad, 1.5 percent."]),
     ],
 )
 async def test_showing_a_card_brings_a_reminder_of_its_terms(card_id, reminders):
@@ -160,6 +161,7 @@ async def test_showing_a_card_brings_a_reminder_of_its_terms(card_id, reminders)
         card_id in ("IB-FAMILY", "IB-EVERYDAY")
     )
     assert ("If they owe money" in told) == (card_id == "IB-STEADY")
+    assert ("spending abroad" in told) == (card_id in ("IB-VOYAGER", "IB-HORIZON"))
 
 
 async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():
