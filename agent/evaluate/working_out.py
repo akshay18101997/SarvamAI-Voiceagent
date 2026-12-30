@@ -88,6 +88,12 @@ class Mentioned:
             for months in said:
                 yield needed - months, f"{needed} - {months:g}"
 
+    def whole_years(self) -> Iterator[tuple[float, str]]:
+        """Turn months the customer gave into years, when they come out exactly."""
+        for months in sorted(self.heard.others):
+            if months % 12 == 0:
+                yield months / 12, f"{months:g} / 12 months"
+
     def rupees(self, turn: str, cards: list[Card]) -> Iterator[tuple[float, str]]:
         """Work out amounts of money from the ones already mentioned."""
         gst = self.bank.company.gst_percent

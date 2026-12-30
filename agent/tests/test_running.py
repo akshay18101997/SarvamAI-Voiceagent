@@ -49,11 +49,11 @@ async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_pat
     assert "India Bharat Voyager: likely" in sent
 
 
-def test_the_calls_are_the_20_the_6_three_times_and_the_12():
+def test_the_calls_are_the_25_the_6_three_times_and_the_12():
     names = [job.name for job in running.choose(held_out=False, only=[])]
     kinds = [re.sub(r"-.*", "", name) for name in names]
     assert {kind: kinds.count(kind) for kind in kinds} == {
-        "CNV": 20,
+        "CNV": 25,
         "SEC": 18,
         "REPLY": 12,
     }
@@ -70,7 +70,8 @@ def test_the_calls_are_the_20_the_6_three_times_and_the_12():
 def test_no_call_is_made_once_the_money_is_spent(monkeypatch, tmp_path):
     monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
     (tmp_path / "earlier").mkdir()
-    (tmp_path / "earlier" / "CNV-001.json").write_text('{"dollars": 3.01}')
+    spent = json.dumps({"dollars": running.MOST_DOLLARS})
+    (tmp_path / "earlier" / "CNV-001.json").write_text(spent)
     assert running.run_one(Job(name="TST-1", test=BOOKED), tmp_path) is None
 
 

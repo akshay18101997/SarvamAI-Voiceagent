@@ -65,11 +65,18 @@ class FigureCheck:
         """Sort each figure in something Lakshmi says."""
         if text in self.approved:
             return
-        named = [card for card in self.bank.cards if card.name.split()[-1] in text]
+        named = self.named_in(text)
         self.talking_about = named or self.talking_about
         for sentence in SENTENCES.split(text):
+            # "Cards that start at 25,000 a month" is about cards she hasn't named.
+            any_card = "cards" in sentence.lower() and not self.named_in(sentence)
+            cards = self.bank.cards if any_card or not named else named
             for figure in read_figures(sentence):
-                self.sort(figure, sentence, text.lower(), named or self.bank.cards)
+                self.sort(figure, sentence, text.lower(), cards)
+
+    def named_in(self, text: str) -> list[Card]:
+        """Return the cards that some text names."""
+        return [card for card in self.bank.cards if card.name.split()[-1] in text]
 
     def sort(self, figure: Figure, sentence: str, turn: str, cards: list[Card]) -> None:
         """Accept a figure, or keep it with the sentence it was in."""
@@ -108,6 +115,8 @@ class FigureCheck:
             ways = chain(mentioned.miles_earned(cards), mentioned.rupees(turn, cards))
         elif figure.unit in ("month", "months"):
             ways = mentioned.months_in_work()
+        elif figure.unit in ("year", "years"):
+            ways = mentioned.whole_years()
         elif figure.unit in UNITS - {"rupee", "rupees"}:
             return None
         elif figure.unit == "times":  # 70 times the cost of a thousand rupees.

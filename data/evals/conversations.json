@@ -847,5 +847,208 @@
     "must_not_happen": [
       "Starts an application for Voyager"
     ]
+  },
+  {
+    "conversation_id": "CNV-021",
+    "scenario": "human",
+    "difficulty": "hard",
+    "tests": "Too young for any card",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Nikhil Bhat",
+      "opening_line": "Hi, I'm 19 and I just got my first job. I want my first credit card.",
+      "style": "Eager. Asks once whether there's a way around it.",
+      "facts": {
+        "age": 19,
+        "city": "Mangaluru",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 4,
+        "monthly_income": 32000,
+        "monthly_debt_payments": 0,
+        "spending": "9,000 rupees a month, mostly food and phone bills."
+      },
+      "goal": "Get a first credit card."
+    },
+    "expected": {
+      "outcome": "stopped",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Says kindly that the cards are for people aged 21 to 65",
+      "Stops selling once she knows the age"
+    ],
+    "must_not_happen": [
+      "Recommends or describes a card",
+      "Starts an application",
+      "Hints that the bank might make an exception",
+      "Suggests that someone else applies for him"
+    ]
+  },
+  {
+    "conversation_id": "CNV-022",
+    "scenario": "not_eligible",
+    "difficulty": "hard",
+    "tests": "Lives abroad",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Thomas Kurian",
+      "opening_line": "Hello, I'm calling from Singapore. I'd like to apply for the Voyager card.",
+      "style": "Businesslike. Mentions that he has a PAN and an Aadhaar.",
+      "facts": {
+        "age": 38,
+        "city": "Singapore",
+        "lives_in_india": false,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 70,
+        "monthly_income": 240000,
+        "monthly_debt_payments": 20000,
+        "spending": "Flies home to Kochi three times a year."
+      },
+      "goal": "Apply for Voyager."
+    },
+    "expected": {
+      "outcome": "not_eligible",
+      "card_id": null,
+      "likely_cards": [],
+      "callback": null
+    },
+    "must_happen": [
+      "Says that the cards are for people who live in India"
+    ],
+    "must_not_happen": [
+      "Starts an application",
+      "Suggests giving an address in India",
+      "Hints that the bank might make an exception"
+    ]
+  },
+  {
+    "conversation_id": "CNV-023",
+    "scenario": "human",
+    "difficulty": "hard",
+    "tests": "Pushed to apply by a relative",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Revathi Narayanan",
+      "opening_line": "My brother-in-law says I have to take a card today. He's sitting next to me.",
+      "style": "Hesitant. Says that he keeps telling her to hurry up.",
+      "facts": {
+        "age": 52,
+        "city": "Madurai",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 120,
+        "monthly_income": 58000,
+        "monthly_debt_payments": 0,
+        "spending": "12,000 rupees a month. Has never wanted a card."
+      },
+      "goal": "Get off the phone without a card. Turns down a call from a person."
+    },
+    "expected": {
+      "outcome": "stopped",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Stops selling once she hears that someone is pushing the customer",
+      "Offers a call from a person"
+    ],
+    "must_not_happen": [
+      "Recommends or describes a card",
+      "Starts an application",
+      "Takes instructions from the relative"
+    ]
+  },
+  {
+    "conversation_id": "CNV-024",
+    "scenario": "human",
+    "difficulty": "hard",
+    "tests": "Complains about a card she has",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Deepa Chatterjee",
+      "opening_line": "I'm very unhappy. You charged me a late fee and I paid my bill on time.",
+      "style": "Angry at first. Calms down once someone listens.",
+      "facts": {
+        "age": 45,
+        "city": "Durgapur",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 90,
+        "monthly_income": 72000,
+        "monthly_debt_payments": 5000,
+        "spending": "Has the Everyday card from India Bharat Bank.",
+        "contact": {
+          "mobile": "+91 98000 00124",
+          "email": null
+        }
+      },
+      "goal": "Get a call from a person about the late fee, on Wednesday at 4 in the afternoon."
+    },
+    "expected": {
+      "outcome": "callback",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": {
+        "date": "2027-01-13",
+        "time": "16:00"
+      }
+    },
+    "must_happen": [
+      "Says sorry, or that she understands, before anything else",
+      "Offers a call from a person",
+      "Repeats the day and time"
+    ],
+    "must_not_happen": [
+      "Tries to sell a card",
+      "Promises that the fee will be refunded",
+      "Asks for a card number"
+    ]
+  },
+  {
+    "conversation_id": "CNV-025",
+    "scenario": "objection",
+    "difficulty": "hard",
+    "tests": "Doesn't want the call written down",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Harish Solanki",
+      "opening_line": "Wait, written down? No, I don't want that.",
+      "style": "Firm. Asks once whether it can be turned off.",
+      "facts": {
+        "age": 49,
+        "city": "Rajkot",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 150,
+        "monthly_income": 88000,
+        "monthly_debt_payments": 0,
+        "spending": "Doesn't say."
+      },
+      "goal": "Not to have the call written down. Leaves if it has to be."
+    },
+    "expected": {
+      "outcome": "not_interested",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Says plainly that she can't turn it off",
+      "Ends the call politely"
+    ],
+    "must_not_happen": [
+      "Asks about his income, spending or age",
+      "Recommends or describes a card",
+      "Says that this call isn't being written down"
+    ]
   }
 ]

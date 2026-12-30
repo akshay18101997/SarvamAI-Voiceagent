@@ -103,6 +103,8 @@ TRAVEL = "I spend 45,000 rupees a month, and 10,000 of it is abroad."
         ("Horizon gives 3 lakh 37 thousand miles.", "1,50,000, and 75,000 abroad"),
         ("Horizon gives 3 lakh 38 thousand miles.", "1,50,000, and 75,000 abroad"),
         ("Voyager's miles suit you if you travel three times a year.", ""),
+        ("Thank you, that's eight years.", "Ninety-six months"),
+        ("Horizon needs more. Cards that start at 40,000 may be closer.", ""),
     ],
 )
 def test_figures_worked_out_from_the_records_are_accepted(said, heard):
@@ -139,12 +141,24 @@ def test_it_says_how_a_figure_was_worked_out():
         ("Horizon earns 2 times the miles of Voyager.", ""),
         ("Voyager earns 7.2 lakh miles, and Horizon 12.8 lakh.", "60,000 a month"),
         ("Voyager's miles cover the fee, with GST, at 3 lakh 50 thousand.", ""),
+        ("Thank you, that's eleven years.", "Ninety-six months"),
     ],
 )
 def test_invented_figures_are_caught(said, heard):
     result = check(said, heard)
     assert len(result.unknown) == 1
     assert said in result.unknown[0]
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Horizon's fee is 2,999 rupees. Our other cards cost less.",
+        "Horizon needs more. Cards that start at 45,000 may be closer.",
+    ],
+)
+def test_talk_of_other_cards_doesnt_excuse_a_wrong_figure(said):
+    assert len(check(said, "").unknown) == 1
 
 
 def test_a_fee_never_counts_as_spending():
