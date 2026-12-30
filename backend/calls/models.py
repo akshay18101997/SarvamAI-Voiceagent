@@ -19,6 +19,7 @@ Outcome = Literal[
     "not_eligible",
     "question_answered",
     "stopped",
+    "broke_down",
     "no_outcome",
 ]
 

@@ -1,11 +1,14 @@
 """Keep what customers say out of the logs.
 
-LiveKit's own log lines can hold the words, and so can an error's message.
+LiveKit's own log lines can hold the words, and so can an error's message. When a
+service refuses, its code and category say why, such as that the credit has run out.
 """
 
 import logging
 import traceback
 from typing import Any
+
+from livekit.agents import APIStatusError
 
 PLACES = 3
 make_record = logging.getLogRecordFactory()
@@ -15,11 +18,20 @@ def without_error_words(*args: Any, **kwargs: Any) -> logging.LogRecord:
     """Make a log line where an error is its type and where it happened."""
     record = make_record(*args, **kwargs)
     if record.exc_info:
-        kind, _, trace = record.exc_info
+        _, error, trace = record.exc_info
         places = "".join(traceback.format_tb(trace)[-PLACES:])
-        record.exc_text = f"{kind.__name__ if kind else 'Error'}\n{places}".strip()
+        record.exc_text = f"{what_went_wrong(error)}\n{places}".strip()
         record.exc_info = None
     return record
+
+
+def what_went_wrong(error: BaseException | None) -> str:
+    """Return an error's type, with the code and category if a service refused."""
+    kind = type(error).__name__ if error else "Error"
+    if not isinstance(error, APIStatusError):
+        return kind
+    category = error.body.get("category") if isinstance(error.body, dict) else None
+    return f"{kind} {error.status_code} {category or ''}".strip()
 
 
 def drop_what_was_said(record: logging.LogRecord) -> bool:

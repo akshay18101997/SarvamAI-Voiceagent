@@ -36,6 +36,7 @@ class CallView(BaseModel):
     """What the caller's own page shows."""
 
     status: Status
+    broke_down: bool
     card: Card | None
     details: Details | None
     can_type_details: bool
@@ -97,6 +98,7 @@ def get_call(call_id: str) -> CallView:
         shown = ON_SCREEN.get(call_id)
         return CallView(
             status=call["status"],
+            broke_down=call["outcome"] == "broke_down",
             card=CARDS.get(call["card_id"]),
             details=shown.details if shown else None,
             can_type_details=can_type(db, call_id),

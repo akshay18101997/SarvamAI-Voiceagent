@@ -121,7 +121,7 @@ On Render's free service, every deploy or restart deletes the saved calls and st
 - **Lakshmi:** `lk agent logs`, or `lk agent logs --log-type=build` if a deploy failed.
 - **Each call:** the team's pages, at `/#/desk` on the public address, with `DESK_PASSCODE`.
 
-Our logs hold no names, numbers, words or internet addresses. Lakshmi's have the reply time of each turn, split into its parts. An error shows its type and where it happened, but not its message, because that can quote a customer. Render and LiveKit keep records of their own about connections, which we don't control.
+Our logs hold no names, numbers, words or internet addresses. Lakshmi's have the reply time of each turn, split into its parts. An error shows its type and where it happened, but not its message, because that can quote a customer. When a service refuses, the code and category it gave are there too, such as `APIStatusError 429` and why. Render and LiveKit keep records of their own about connections, which we don't control.
 
 ## Go back a version
 

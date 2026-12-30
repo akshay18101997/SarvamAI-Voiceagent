@@ -74,6 +74,7 @@ export const callback = {
 };
 const blank: CallView = {
   status: "in_progress",
+  broke_down: false,
   card: null,
   details: null,
   can_type_details: false,

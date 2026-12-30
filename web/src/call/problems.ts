@@ -9,6 +9,8 @@ export const PROBLEMS = {
     "The call didn't connect. Check your internet connection, then start the call again.",
   notJoined:
     "Lakshmi didn't join the call. Wait a minute, then start the call again.",
+  brokeDown:
+    "Lakshmi isn't available right now. The problem is on our side, so please try again later.",
   dropped:
     "The call dropped. Check your internet connection, then start another call.",
   notSent:

@@ -11,6 +11,8 @@ import httpx
 from livekit.agents import (
     AgentSession,
     AgentStateChangedEvent,
+    CloseEvent,
+    CloseReason,
     ConversationItemAddedEvent,
     ErrorEvent,
     ToolError,
@@ -66,6 +68,7 @@ class LiveCall:
         session.on("agent_state_changed", self.on_lakshmis_state)
         session.on("user_state_changed", self.on_callers_state)
         session.on("error", self.on_error)
+        session.on("close", self.on_close)
 
     def soon(self, work: Coroutine[Any, Any, None]) -> asyncio.Task[None]:
         """Run something alongside the call, and keep hold of it until it's done."""
@@ -147,6 +150,11 @@ class LiveCall:
             self.soon(self.finish(APOLOGY))
         else:
             self.soon(self.ask_to_say_it_again())
+
+    def on_close(self, event: CloseEvent) -> None:
+        """Note when a call ended because she could no longer hear, think or speak."""
+        if event.reason is CloseReason.ERROR:
+            self.outcome = "broke_down"
 
     async def ask_to_say_it_again(self) -> None:
         """Apologize for a lost reply, after whatever was heard of it.

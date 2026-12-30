@@ -1,12 +1,14 @@
 import { DisconnectReason } from "livekit-client";
 import { useCallback, useState } from "react";
 
-export type Stop = "hungUp" | "microphone" | "connection" | "nobody";
+export type Stop =
+  "hungUp" | "lakshmiLeft" | "microphone" | "connection" | "nobody";
 
-const AS_USUAL: (DisconnectReason | undefined)[] = [
-  DisconnectReason.CLIENT_INITIATED,
-  DisconnectReason.ROOM_DELETED,
-];
+function whoStopped(reason?: DisconnectReason): Stop {
+  if (reason === DisconnectReason.CLIENT_INITIATED) return "hungUp";
+  if (reason === DisconnectReason.ROOM_DELETED) return "lakshmiLeft";
+  return "connection";
+}
 
 /** Remember why a call stopped. The first reason is the one that counts. */
 export function useStop() {
@@ -17,9 +19,7 @@ export function useStop() {
     setStop((first) => first ?? "connection");
   }, []);
   const onDisconnected = useCallback((reason?: DisconnectReason) => {
-    setStop(
-      (first) => first ?? (AS_USUAL.includes(reason) ? "hungUp" : "connection"),
-    );
+    setStop((first) => first ?? whoStopped(reason));
   }, []);
   const onMediaDeviceFailure = useCallback(() => {
     setStop((first) => first ?? "microphone");

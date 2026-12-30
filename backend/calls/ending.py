@@ -52,6 +52,8 @@ def right_outcome(
         return "application"
     if callback_on(db, call_id):
         return "callback"
+    if claimed == "broke_down":
+        return claimed
     checks = latest_check(db, call_id)
     if checks and not any(check.likely for check in checks):
         return "not_eligible"

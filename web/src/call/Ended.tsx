@@ -6,19 +6,19 @@ import { SavedPanels } from "./SavedPanels";
 
 interface Props extends Starting {
   view: CallView;
-  dropped: string;
+  stopped: string;
 }
 
 /** What the caller is left with once a call is over. */
 export function Ended({
   view,
-  dropped,
+  stopped,
   starting,
   problem,
   onStart,
 }: Readonly<Props>) {
   const nothingSaved = !view.application && !view.callback;
-  const alert = problem || dropped;
+  const alert = problem || stopped;
   return (
     <div className="ended">
       <section className="panel">

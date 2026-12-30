@@ -91,6 +91,7 @@ type Status = "waiting" | "in_progress" | "ended";
 
 export interface CallView {
   status: Status;
+  broke_down: boolean;
   card: Card | null;
   details: Details | null;
   can_type_details: boolean;

@@ -8,6 +8,7 @@ const OUTCOMES: Record<string, string> = {
   not_eligible: "Not eligible",
   question_answered: "Question answered",
   stopped: "Lakshmi stopped selling",
+  broke_down: "Call broke down",
   no_outcome: "No outcome",
 };
 

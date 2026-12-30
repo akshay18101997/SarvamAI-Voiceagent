@@ -13,12 +13,14 @@ import { type Stop, useStop } from "./useStop";
 /** What to say when a call stops, before Lakshmi joined it and after. */
 const BEFORE: Record<Stop, string> = {
   hungUp: "",
+  lakshmiLeft: PROBLEMS.brokeDown,
   microphone: PROBLEMS.microphone,
   connection: PROBLEMS.notConnected,
   nobody: PROBLEMS.notJoined,
 };
 const AFTER: Record<Stop, string> = {
   hungUp: "",
+  lakshmiLeft: "",
   microphone: PROBLEMS.microphone,
   connection: PROBLEMS.dropped,
   nobody: PROBLEMS.dropped,
@@ -30,8 +32,10 @@ export function CallScreen({ call, ...button }: Props) {
   const { stop, onRoom, onAlone, onHangUp } = useStop();
   const view = useCallView(call.call_id, !stop);
 
-  if (stop && view && view.status !== "waiting")
-    return <Ended {...button} view={view} dropped={AFTER[stop]} />;
+  if (stop && view && view.status !== "waiting") {
+    const stopped = view.broke_down ? PROBLEMS.brokeDown : AFTER[stop];
+    return <Ended {...button} view={view} stopped={stopped} />;
+  }
   if (stop) {
     const problem = button.starting ? "" : button.problem || BEFORE[stop];
     return <Start {...button} problem={problem} />;

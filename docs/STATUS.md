@@ -33,13 +33,13 @@ Version 1.1 is online, and nobody has called it yet. It was released on December
 - `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings.
 - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
 - `tools.py` has the seven things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back.
-- `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. Once nobody has been on the call for 15 seconds, she ends it.
+- `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. When her speech or Claude fails for good, it ends the call as `broke_down`. Once nobody has been on the call for 15 seconds, she ends it.
 - `typed_details.py` hears from the page when a customer types their details, and has Lakshmi read them back. The message itself carries no details.
 - `saving.py` saves everything said, in order. What the backend misses is kept and sent again, for up to 45 seconds after the call ends.
 - `waits.py` times each reply. The log splits it into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
 - `speech.py` spells out mobiles, emails and reference numbers for the voice.
 - `wording.py` changes "you qualify", "you're approved" and the like to "you're likely to qualify", before it's spoken or saved. It knows a list of phrases, so it can't catch every way of saying it.
-- `logs.py` keeps what was said out of the log, including in errors. `check.py` checks your keys and times Claude.
+- `logs.py` keeps what was said out of the log, including in errors. A refusal shows its code and category. `check.py` checks your keys and times Claude.
 - `evaluate/` scores her against the test callers, and is never part of a live call. Haiku 5.5 plays each one, and the real Lakshmi answers in text, with her own tools, rules, clock and a separate database. Transcripts go in `agent/transcripts/`, which git ignores.
 
 **`web/`** has the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one, and every fee and rate comes from the backend.

@@ -67,7 +67,19 @@ def test_a_hang_up_gets_the_outcome_that_was_saved(claimed):
     assert outcomes == ["no_outcome", "callback", "application", "application"]
 
 
-@pytest.mark.parametrize("claimed", ["stopped", "not_interested", "question_answered"])
+def test_the_caller_is_told_when_a_call_breaks_down():
+    broken, ordinary = Line("203.0.113.1"), Line("203.0.113.2")
+    broken.lakshmi("eligibility", **{**ASHA, "monthly_income": 1})
+    assert broken.page()["broke_down"] is False
+    broken.lakshmi("end", outcome="broke_down")
+    ordinary.lakshmi("end", outcome=None)
+    assert broken.page()["broke_down"] is True
+    assert ordinary.page()["broke_down"] is False
+
+
+@pytest.mark.parametrize(
+    "claimed", ["stopped", "not_interested", "question_answered", "broke_down"]
+)
 def test_what_was_saved_counts_for_more_than_what_lakshmi_says(claimed):
     line = Line()
     line.save("callback", **CALLBACK)

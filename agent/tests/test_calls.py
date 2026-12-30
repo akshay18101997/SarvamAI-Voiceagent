@@ -3,6 +3,7 @@
 import asyncio
 
 import pytest
+from livekit.agents import CloseReason
 from livekit.agents.llm import ChatMessage
 
 from agent.tests.line import CALLBACK, READ_BACK, Line, ended
@@ -115,6 +116,13 @@ async def test_a_customer_can_stop_the_goodbye(monkeypatch):
         await line.say("That's all. Oh, one more thing!")
         assert "Carry on with the call" in line.tool_result()
         assert not line.session._closing_task
+
+
+async def test_a_call_that_breaks_down_is_saved_as_one():
+    async with Line() as line:
+        line.session._close_soon(reason=CloseReason.ERROR)
+        await ended(line)
+    assert line.record()["outcome"] == "broke_down"
 
 
 async def test_a_caller_who_hangs_up_leaves_an_outcome():

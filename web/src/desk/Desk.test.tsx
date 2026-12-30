@@ -143,6 +143,7 @@ it("lists the calls", async () => {
       { ...waiting, call_id: "4", status: "waiting" },
       { ...going, call_id: "3", status: "in_progress" },
       { ...waiting, call_id: "2", ended_at: at(2), outcome: "no_outcome" },
+      { ...going, call_id: "5", ended_at: at(0), outcome: "broke_down" },
       RECORD,
     ],
   });
@@ -153,6 +154,7 @@ it("lists the calls", async () => {
     "11 Jan, 10:00 AMWaiting for LakshmiNoneNoneNoneOpen file",
     "11 Jan, 10:00 AMStill goingNoneNoneStill goingOpen file",
     "11 Jan, 10:00 AMNever startedNoneNoneNoneOpen file",
+    "11 Jan, 10:00 AMCall broke downNoneNone0:00Open file",
     "11 Jan, 10:00 AMApplication receivedIndia Bharat VoyagerAPP-0001\nCB-00015:00Open file",
   ]);
   fireEvent.click(screen.getByText("Refresh"));

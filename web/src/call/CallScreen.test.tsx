@@ -42,14 +42,31 @@ it("keeps the reference after a call, and can start another", async () => {
   expect(await screen.findByRole("status")).toBeTruthy();
 });
 
-it("says so when nothing was saved on a call", async () => {
-  await startCall({ status: "ended", card: horizon });
+it.each([
+  ["Lakshmi", DisconnectReason.ROOM_DELETED],
+  ["the caller", DisconnectReason.CLIENT_INITIATED],
+])(
+  "says so when nothing was saved and %s ended the call",
+  async (_, reason) => {
+    await startCall({ status: "ended", card: horizon });
+    await region("India Bharat Horizon");
+    act(() => {
+      room().onDisconnected(reason);
+    });
+    expect(screen.getByText(/You haven't applied for a card/)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  },
+);
+
+it("says it isn't the caller's fault when a call breaks down", async () => {
+  await startCall({ status: "ended", broke_down: true, card: horizon });
   await region("India Bharat Horizon");
   act(() => {
     room().onDisconnected(DisconnectReason.ROOM_DELETED);
   });
-  expect(screen.getByText(/You haven't applied for a card/)).toBeTruthy();
-  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Lakshmi isn't available right now. The problem is on our side, so please try again later.",
+  );
 });
 
 it.each([
@@ -73,6 +90,13 @@ it.each([
       room().onError();
     },
     "didn't connect",
+  ],
+  [
+    "waiting",
+    () => {
+      room().onDisconnected(DisconnectReason.ROOM_DELETED);
+    },
+    "isn't available right now",
   ],
   [
     "waiting",

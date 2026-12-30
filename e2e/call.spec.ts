@@ -127,6 +127,21 @@ test("a dropped call says so, and keeps what was saved", async ({ page }) => {
   await expect(page.getByText("APP-0001").first()).toBeVisible();
 });
 
+test("a call that breaks down says it's the bank's problem", async ({
+  page,
+}) => {
+  const livekit = await pickUp(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  await expect(page.getByText("Connecting")).toBeVisible();
+  await line.end("broke_down");
+  await livekit.drop();
+  await expect(page.locator(alert)).toContainText(
+    "Lakshmi isn't available right now. The problem is on our side",
+  );
+  await expect(page.locator(alert)).not.toContainText("internet connection");
+});
+
 test("the visitor is told when a call can't be taken", async ({ page }) => {
   await page.route("/api/calls", (route) => route.fulfill({ status: 503 }));
   await page.goto("/");
