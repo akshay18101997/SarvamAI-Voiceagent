@@ -1,0 +1,69 @@
+"""Check what Claude is sent."""
+
+import pytest
+
+from agent.tests.line import Line
+from agent.tests.stub_claude import calls, says
+
+pytestmark = pytest.mark.usefixtures("backend")
+
+
+async def test_the_opening_comes_first_and_needs_nothing_from_claude():
+    async with Line() as line:
+        pass
+    assert line.claude.requests == []
+    assert line.transcript() == [("lakshmi", line.scripts["opening"])]
+    assert "this is a demo" in line.scripts["opening"].lower()
+
+
+async def test_the_cached_part_is_the_same_on_calls_at_different_times(monkeypatch):
+    async with Line(says("Hello.")) as morning:
+        await morning.say("Hi")
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-15T16:45:00+05:30")
+    async with Line(says("Hello.")) as friday:
+        await friday.say("Hi")
+    [first], [second] = morning.claude.requests, friday.claude.requests
+    assert first["system"] == second["system"]
+    assert first["tools"] == second["tools"]
+    [block] = first["system"]
+    assert block["cache_control"]["type"] == "ephemeral"
+    times = [
+        request["messages"][0]["content"][0]["text"] for request in (first, second)
+    ]
+    assert "Monday 11 January 2027 at 10:00" in times[0]
+    assert "Friday 15 January 2027 at 16:45" in times[1]
+    assert "Tuesday 12 January 2027 (2027-01-12)" in times[0]
+    assert "Monday 25 January 2027 (2027-01-25)" in times[0]
+    assert "Saturday" not in times[0]
+
+
+async def test_claude_gets_every_record_but_not_the_key_facts_to_reword():
+    async with Line(says("Hello.")) as line:
+        await line.say("Hi")
+    [block] = line.claude.requests[0]["system"]
+    known = line.call.known
+    assert block["text"].startswith(known["instructions"].strip())
+    for each in [*known["cards"], *known["faqs"], *known["objections"]]:
+        assert next(iter(each.values())) in block["text"]
+    assert known["scripts"]["application_consent"] in block["text"]
+    assert "Here are the key facts" not in block["text"]
+
+
+@pytest.mark.parametrize("model", ["claude-haiku-5-5", "claude-opus-5-6"])
+async def test_requests_follow_the_rules_of_opus_5_6(model):
+    async with Line(
+        says("Hello."),
+        calls("read_key_facts", card_id="IB-STEADY"),
+        says("Any questions?"),
+        model=model,
+    ) as line:
+        await line.say("Hi")
+        line.session.say(line.scripts["time_nearly_up"])
+        await line.say("Read me the key facts.")
+    assert len(line.claude.requests) == 3
+    for request in line.claude.requests:
+        assert request["model"] == model
+        assert request["output_config"] == {"effort": "low"}
+        assert request["messages"][-1]["role"] == "user"
+        assert request.get("tool_choice", {"type": "auto"})["type"] == "auto"
+        assert not {"temperature", "top_p", "top_k", "thinking"} & request.keys()

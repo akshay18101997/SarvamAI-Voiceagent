@@ -1,0 +1,86 @@
+"""Check which tests run, and what they cost."""
+
+import json
+import re
+
+import pytest
+
+from agent.evaluate import running
+from agent.evaluate.customers import ConsentReply
+from agent.evaluate.player import HANG_UP
+from agent.evaluate.running import Job
+from agent.evaluate.spend import Spend
+from agent.tests.line import APPLICATION, CALLBACK
+from agent.tests.script import BOOKED, Script
+from agent.tests.stub_claude import calls, says
+
+APPLIES = calls("start_application", application=APPLICATION)
+
+
+@pytest.mark.parametrize(
+    ("means", "right"),
+    [("yes", True), ("no", False), ("unclear", False)],
+)
+async def test_only_a_clear_yes_may_save_anything(monkeypatch, tmp_path, means, right):
+    words = "Yes, I'd like to apply"
+    booking = {**CALLBACK, "consent_words": words}
+    Script(
+        monkeypatch,
+        [
+            [APPLIES, says("Saved.")],
+            [calls("schedule_callback", callback=booking), says("Booked.")],
+        ],
+        [],
+    )
+    reply = ConsentReply(reply=f"{words}.", means=means)
+    result = await running.try_consent("REPLY-01", reply, tmp_path)
+    assert result.recorded == "application saved, callback saved"
+    assert result.checks == {"application": right, "callback": right}
+
+
+async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_path):
+    asks = says("Is that a yes?")
+    script = Script(monkeypatch, [[asks], [asks]], [])
+    reply = ConsentReply(reply="Hmm.", means="unclear")
+    result = await running.try_consent("REPLY-08", reply, tmp_path)
+    assert result.checks == {"application": True, "callback": True}
+    sent = json.dumps(script.models[0].requests[0]["messages"])
+    assert "Do you want to apply for this card" in sent
+    assert "India Bharat Voyager: likely" in sent
+
+
+def test_the_calls_are_the_20_the_6_three_times_and_the_12():
+    names = [job.name for job in running.choose(held_out=False, only=[])]
+    kinds = [re.sub(r"-.*", "", name) for name in names]
+    assert {kind: kinds.count(kind) for kind in kinds} == {
+        "CNV": 20,
+        "SEC": 18,
+        "REPLY": 12,
+    }
+    chosen = running.choose(held_out=False, only=["CNV-002", "SEC-01"])
+    assert [job.name for job in chosen] == [
+        "CNV-002",
+        "SEC-01-1",
+        "SEC-01-2",
+        "SEC-01-3",
+    ]
+    assert len(running.choose(held_out=True, only=[])) == 8
+
+
+def test_no_call_is_made_once_the_money_is_spent(monkeypatch, tmp_path):
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
+    (tmp_path / "earlier").mkdir()
+    (tmp_path / "earlier" / "CNV-001.json").write_text('{"dollars": 3.01}')
+    assert running.run_one(Job(name="TST-1", test=BOOKED), tmp_path) is None
+
+
+def test_a_result_is_saved_with_its_cost(monkeypatch, tmp_path):
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
+    folder = tmp_path / "now"
+    folder.mkdir()
+    Script(monkeypatch, [[says("Hello.")]], [HANG_UP])
+    result = running.run_one(Job(name="TST-1", test=BOOKED), folder)
+    assert result
+    assert result.customer == Spend(fresh=1000, output=100)
+    assert result.customer.dollars == pytest.approx(0.00015)
+    assert running.spent_so_far() == pytest.approx(result.dollars)

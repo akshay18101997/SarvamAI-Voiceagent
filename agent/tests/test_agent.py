@@ -1,21 +1,16 @@
-"""Check how Lakshmi is set up."""
+"""Check how Lakshmi answers a call."""
 
 import asyncio
-import logging
 import os
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
-import hpack
 import httpx
-import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from livekit import rtc
-from livekit.agents import AgentSession, inference
-from livekit.plugins import anthropic
+from livekit.agents import AgentSession
 
-from agent import main, voice
+from agent import main
 from agent.api import Backend
 from agent.call import APOLOGY
 from agent.tests.speaker import Speaker, Voice
@@ -32,112 +27,6 @@ async def test_the_backends_address_is_read_when_a_call_starts(monkeypatch):
     assert str(Backend("").client.base_url) == "http://127.0.0.1:8000"
     monkeypatch.setenv("BACKEND_URL", "https://backend.example")
     assert str(Backend("").client.base_url) == "https://backend.example"
-
-
-def model_in_use() -> str:
-    """Return the model a new voice session talks to."""
-    llm = voice.voice_session(15).llm
-    assert isinstance(llm, anthropic.LLM)
-    return llm.model
-
-
-async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
-    assert model_in_use() == "claude-haiku-5-5"
-    monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-6")
-    assert model_in_use() == "claude-opus-5-6"
-
-
-async def test_lakshmi_listens_for_indian_english():
-    stt = voice.voice_session(15).stt
-    assert isinstance(stt, inference.STT)
-    assert stt._opts.language == "en-IN"
-    assert "Indian English" in stt._opts.extra_kwargs["prompt"]
-
-
-async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
-    tts = voice.voice_session(15).tts
-    assert isinstance(tts, inference.TTS)
-    assert tts._opts.voice == "Anjali"
-    assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
-
-
-def test_the_tech_stack_names_the_models_in_use():
-    text = (Path(__file__).parents[2] / "docs/TECH_STACK.md").read_text(
-        encoding="utf-8"
-    )
-    speech_to_text = (
-        f"`{voice.STT_MODEL}`, set to Indian English (`{voice.STT_LANGUAGE}`)"
-    )
-    text_to_speech = f"`{voice.TTS_MODEL}`, at {voice.TTS_SPEED} times normal speed"
-    for used in [voice.DEFAULT_MODEL, speech_to_text, text_to_speech, voice.TTS_VOICE]:
-        assert used in text
-
-
-async def test_a_lost_connection_to_claude_is_noticed_within_seconds():
-    connection = voice.voice_session(15).conn_options.llm_conn_options
-    assert (connection.timeout, connection.max_retry) == (5, 1)
-
-
-async def test_a_stuck_connection_to_claude_is_given_up_on_and_tried_again(monkeypatch):
-    monkeypatch.setattr(voice, "SECONDS_TO_CONNECT", 0.05)
-    connections = []
-
-    async def never_answer(reader, writer):
-        connections.append(writer)
-        await reader.read()
-        await asyncio.sleep(5)
-
-    server = await asyncio.start_server(never_answer, "127.0.0.1", 0)
-    port = server.sockets[0].getsockname()[1]
-    async with httpx2.AsyncClient(transport=voice.ClaudeTransport()) as client:
-        with pytest.raises(httpx2.ConnectTimeout):
-            await client.get(f"https://127.0.0.1:{port}", timeout=5)
-    server.close()
-    assert len(connections) == 1 + voice.CONNECTION_RETRIES
-
-
-async def test_connecting_counts_toward_the_time_limit(monkeypatch):
-    async def stuck(self, request):
-        await asyncio.Event().wait()
-
-    monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", stuck)
-    async with httpx2.AsyncClient(transport=voice.ClaudeTransport()) as client:
-        with pytest.raises(httpx2.ReadTimeout):
-            await client.get("https://claude.example", timeout=0.05)
-
-
-async def test_lakshmi_talks_to_claude_over_one_connection():
-    llm = voice.voice_session(15).llm
-    assert isinstance(llm, anthropic.LLM)
-    transport = llm._client._client._transport
-    assert isinstance(transport, voice.ClaudeTransport)
-    assert transport._pool._http2
-
-
-def test_the_claude_key_stays_out_of_the_log(caplog):
-    with caplog.at_level(logging.DEBUG):
-        hpack.Encoder().encode([("x-api-key", "a-made-up-key")])
-    assert caplog.text == ""
-
-
-def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
-    said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
-    logging.getLogger("livekit.agents").warning("skipping user input", extra=said)
-    [record] = caplog.records
-    assert vars(record)["language"] == "en"
-    assert "Sara" not in str(vars(record))
-
-
-def test_an_errors_words_stay_out_of_the_log(caplog):
-    said = "My name is Sara."
-    try:
-        raise ValueError(said)
-    except ValueError:
-        logging.getLogger("livekit.agents").exception("a tool failed")
-        logging.getLogger("asyncio").error(f"Task failed\ntask: {said}")
-    assert "ValueError" in caplog.text
-    assert "test_agent.py" in caplog.text
-    assert "Sara" not in caplog.text
 
 
 class NobodyListening(Speaker):

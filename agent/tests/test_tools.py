@@ -1,0 +1,170 @@
+"""Check Lakshmi's seven tools."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from agent.call import CUT_OFF
+from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
+from agent.tests.stub_claude import calls, ends, says
+from backend.main import app
+
+pytestmark = pytest.mark.usefixtures("backend")
+
+
+async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
+    steps = []
+    async with Line(
+        calls("check_eligibility", customer=ASHA),
+        says("You're likely to get Voyager. Shall I read its key facts?"),
+        calls("read_key_facts", card_id="IB-VOYAGER"),
+        says("What's your name, mobile and email?"),
+        says("Asha Menon, 98000 00101, asha.menon@example.com. Do you want to apply?"),
+        calls("start_application", application=APPLICATION),
+        says("Your reference is A P P, 0 0 0 1."),
+        ends(),
+    ) as line:
+        post = line.backend.post
+
+        async def note(action, **details):
+            if action != "turns":
+                steps.append(action)
+            return await post(action, **details)
+
+        monkeypatch.setattr(line.backend, "post", note)
+        await line.say("Yes. I'm 34, I earn 90,000 and I pay 12,500 on loans.")
+        await line.say("Yes please, read them.")
+        await line.say("Asha Menon, 98000 00101, asha.menon@example.com")
+        await line.say("Yes, I'd like to apply.")
+        assert "APP-0001" in line.tool_result()
+        await line.say("No, that's all.")
+        await ended(line)
+    assert steps == ["eligibility", "card", "key-facts", "application", "end"]
+    record = line.record()
+    assert (record["status"], record["outcome"]) == ("ended", "application")
+    assert record["application"]["full_name"] == "Asha Menon"
+    assert record["application"]["consent_words"] == "Yes, I'd like to apply"
+    said = line.transcript()
+    assert said[0] == ("lakshmi", line.scripts["opening"])
+    assert ("lakshmi", line.scripts["key_facts"]["IB-VOYAGER"]) in said
+    assert said[-2:] == [
+        ("caller", "No, that's all."),
+        ("lakshmi", line.scripts["goodbye"]),
+    ]
+    assert not line.claude.replies
+
+
+async def test_an_application_without_the_key_facts_is_refused():
+    async with Line(
+        calls("check_eligibility", customer=ASHA),
+        calls("start_application", application=APPLICATION),
+        says("I need to read you the key facts first."),
+    ) as line:
+        await line.say("Yes, I'd like to apply.")
+        assert "Refused, and nothing was saved" in line.tool_result()
+        assert "haven't heard all the key facts" in line.tool_result()
+    assert line.record()["application"] is None
+    assert line.record()["outcome"] == "no_outcome"
+
+
+async def test_the_key_facts_are_read_word_for_word(monkeypatch):
+    async with Line(
+        calls("read_key_facts", card_id="IB-STEADY"), says("Any questions?")
+    ) as line:
+        spoken = []
+        say = line.session.say
+        monkeypatch.setattr(
+            line.session,
+            "say",
+            lambda text, **options: (
+                spoken.append((text, options)) or say(text, **options)
+            ),
+        )
+        await line.say("Read them, please.")
+        script = line.scripts["key_facts"]["IB-STEADY"]
+        assert spoken == [(script, {"add_to_chat_ctx": False})]
+        assert f"You have just read this aloud: {script}" in line.tool_result()
+        assert line.claude.requests[-1]["messages"][-1]["role"] == "user"
+    assert [read["card_id"] for read in line.record()["key_facts_read"]] == [
+        "IB-STEADY"
+    ]
+
+
+async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
+    async with Line(calls("read_key_facts", card_id="IB-STEADY"), says("Yes?")) as line:
+        say = line.session.say
+        monkeypatch.setattr(
+            line.session,
+            "say",
+            lambda text, **options: say(text, **options).interrupt(),
+        )
+        await line.say("Read them, please.")
+        assert "don't count as read" in line.tool_result()
+        assert line.claude.requests[-1]["messages"][-1]["role"] == "user"
+    assert line.record()["key_facts_read"] == []
+    assert line.transcript()[2][1].startswith(CUT_OFF)
+
+
+async def test_a_callback_is_booked_and_then_changed():
+    friday = {**CALLBACK, "date": "2027-01-15", "time": "18:30"}
+    async with Line(
+        says(READ_BACK),
+        calls("schedule_callback", callback=CALLBACK),
+        says("Booked."),
+        calls("schedule_callback", callback=friday),
+        says("Changed."),
+        ends(),
+    ) as line:
+        await line.say("It's 98000 00102.")
+        await line.say("Yes, that's fine.")
+        assert "CB-0001, for Tuesday 12 January at 11:00 AM" in line.tool_result()
+        await line.say("Actually, make it Friday at 6:30.")
+        assert "CB-0001, for Friday 15 January at 06:30 PM" in line.tool_result()
+        await line.say("That's all.")
+        await ended(line)
+    record = line.record()
+    assert record["callback"]["starts_at"] == "2027-01-15T18:30:00+05:30"
+    assert record["outcome"] == "callback"
+
+
+async def test_showing_a_card_puts_it_on_the_page():
+    async with Line(calls("show_card", card_id="IB-FAMILY"), says("Here.")) as line:
+        await line.say("Tell me about Family.")
+        page = await line.backend.client.get(f"/api/calls/{line.backend.call_id}")
+    assert page.json()["card"]["name"] == "India Bharat Family"
+
+
+async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():
+    taken = {key: APPLICATION[key] for key in ("full_name", "mobile", "email")}
+    async with Line(calls("show_details", details=taken), says(READ_BACK)) as line:
+        await line.say("It's asha.menon@example.com")
+        path = f"/api/calls/{line.backend.call_id}"
+        page = TestClient(app).get(path).json()
+        assert "nothing is saved yet" in line.tool_result()
+    assert page["details"] == {**taken, "mobile": "+91 98000 00101"}
+    assert page["application"] is None
+
+
+async def test_each_card_that_is_not_likely_comes_with_its_reason():
+    async with Line(
+        calls("check_eligibility", customer={**ASHA, "monthly_income": 30000}),
+        says("Everyday is likely."),
+    ) as line:
+        await line.say("I earn 30,000.")
+        result = line.tool_result().splitlines()
+    assert result[0] == "India Bharat Everyday: likely"
+    assert result[1].startswith("India Bharat Family: not at the moment. ")
+    assert "income" in result[1]
+
+
+async def test_she_has_exactly_the_seven_tools_in_the_plan():
+    async with Line(says("Hello.")) as line:
+        await line.say("Hi")
+    assert {tool["name"] for tool in line.claude.requests[0]["tools"]} == {
+        "show_card",
+        "check_eligibility",
+        "read_key_facts",
+        "show_details",
+        "start_application",
+        "schedule_callback",
+        "end_call",
+    }

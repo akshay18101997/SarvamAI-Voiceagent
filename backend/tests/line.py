@@ -1,5 +1,9 @@
 """Play Lakshmi's part, the caller's and the team's through the API."""
 
+import os
+import sqlite3
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
@@ -82,3 +86,27 @@ class Line:
         """Do everything that has to come before an application."""
         self.lakshmi("eligibility", **ASHA)
         self.lakshmi("key-facts", card_id=card_id)
+
+
+NOW = "2027-01-11T10:00:00+05:30"
+
+
+ROWS = {
+    "applications": "SELECT count(*) FROM applications",
+    "callbacks": "SELECT count(*) FROM callbacks",
+}
+
+
+def database() -> bytes:
+    """Return everything in the database file."""
+    return Path(os.environ["INDIA_BHARAT_DB"]).read_bytes()
+
+
+def rows(table: str) -> int:
+    """Return how many rows a table has."""
+    with sqlite3.connect(os.environ["INDIA_BHARAT_DB"]) as db:
+        return db.execute(ROWS[table]).fetchone()[0]
+
+
+def everything(line: Line) -> None:
+    line.ready_for("IB-VOYAGER")
