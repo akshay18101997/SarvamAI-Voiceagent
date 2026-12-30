@@ -1,0 +1,129 @@
+"""What's sent and saved on a call."""
+
+import datetime as dt
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, StrictBool, StringConstraints
+
+from backend.records import CARDS
+from backend.rules.consent import Agreement
+from backend.rules.contact_details import email_address, indian_mobile
+from backend.rules.private_numbers import mask
+
+Status = Literal["waiting", "in_progress", "ended"]
+Outcome = Literal[
+    "application",
+    "callback",
+    "not_interested",
+    "not_eligible",
+    "question_answered",
+    "stopped",
+    "no_outcome",
+]
+
+
+def known_card(card_id: str) -> str:
+    """Return a card's id, or say which cards there are."""
+    if card_id not in CARDS:
+        raise ValueError(f"I don't know that card. Our cards are {', '.join(CARDS)}.")
+    return card_id
+
+
+CardId = Annotated[str, AfterValidator(known_card)]
+Mobile = Annotated[str, AfterValidator(indian_mobile)]
+Email = Annotated[str, AfterValidator(email_address)]
+FreeText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1),
+    AfterValidator(mask),
+]
+Quote = Annotated[str, AfterValidator(mask)]
+
+
+class Turn(BaseModel):
+    """One thing said, and how long the customer waited to hear it.
+
+    Its place is how many things were said before it.
+    """
+
+    place: int
+    speaker: Literal["caller", "lakshmi"]
+    text: FreeText
+    wait_seconds: float | None
+
+
+class CardChoice(BaseModel):
+    """The card Lakshmi is talking about."""
+
+    card_id: CardId
+
+
+class Details(BaseModel):
+    """The details Lakshmi has taken down. A callback doesn't need an email."""
+
+    full_name: FreeText
+    mobile: Mobile
+    email: Email | None
+
+
+class ApplicationRequest(BaseModel):
+    """What a customer gives to ask for a card."""
+
+    card_id: CardId
+    full_name: FreeText
+    mobile: Mobile
+    email: Email
+    consent: StrictBool
+    consent_words: Quote
+
+    def agreement(self) -> Agreement:
+        """Return what the customer has to have heard and agreed to."""
+        details = [self.full_name, self.mobile.removeprefix("+91 "), self.email]
+        return Agreement(details, self.consent, self.consent_words)
+
+
+class Application(BaseModel):
+    """A customer's request for a card. The bank decides on it later."""
+
+    reference: str
+    card_id: str
+    full_name: str
+    mobile: str
+    email: str
+    consent_words: str
+    consented_at: str
+
+
+class CallbackRequest(BaseModel):
+    """What a customer gives to be called back, at a date and time in India."""
+
+    full_name: FreeText
+    mobile: Mobile
+    date: dt.date
+    time: dt.time
+    topic: FreeText
+    consent: StrictBool
+    consent_words: Quote
+
+    def agreement(self) -> Agreement:
+        """Return what the customer has to have heard and agreed to."""
+        details = [self.full_name, self.mobile.removeprefix("+91 ")]
+        return Agreement(details, self.consent, self.consent_words)
+
+
+class Callback(BaseModel):
+    """A booked call from the cards team."""
+
+    reference: str
+    full_name: str
+    mobile: str
+    starts_at: str
+    topic: str
+    consent_words: str
+    consented_at: str
+
+
+class Ending(BaseModel):
+    """How a call ended. The outcome is null when the caller hung up."""
+
+    outcome: Outcome | None

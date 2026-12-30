@@ -2,8 +2,8 @@
 
 import pytest
 
-from backend.calls import BANK
-from backend.privacy import hide_customer
+from backend.records import BANK
+from backend.rules.customer_names import hide_customer
 from backend.tests.line import APPLICATION, ASHA, CALLBACK, Line
 
 DETAILS = {

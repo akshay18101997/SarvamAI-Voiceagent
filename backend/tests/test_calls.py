@@ -9,7 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 from livekit import api
 
-from backend.main import AGENT_NAME, app
+from backend.main import app
+from backend.routes.caller import agent_name
 from backend.tests.line import APPLICATION, ASHA, CALLBACK, LAKSHMI, TEAM, Line, ring
 
 client = TestClient(app)
@@ -39,7 +40,7 @@ def test_create_call_lets_the_caller_in_and_sends_for_lakshmi():
     assert claims.video.room == call["call_id"]
     assert claims.video.can_publish_sources == ["microphone"]
     assert claims.room_config
-    assert [agent.agent_name for agent in claims.room_config.agents] == [AGENT_NAME]
+    assert [agent.agent_name for agent in claims.room_config.agents] == [agent_name()]
 
 
 def test_every_operation_is_described():

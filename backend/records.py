@@ -229,3 +229,7 @@ def load(data: Path = ROOT / "data") -> Bank:
         eligibility=read(EligibilityRules, "eligibility.json"),
         scripts=read(Scripts, "scripts.json"),
     )
+
+
+BANK = load()
+CARDS = {card.card_id: card for card in BANK.cards}

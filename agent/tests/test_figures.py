@@ -3,7 +3,7 @@
 import pytest
 
 from agent.figures import FigureCheck, read_figures
-from backend.calls import BANK
+from backend.records import BANK
 
 
 def check(said: str, *heard: str) -> FigureCheck:

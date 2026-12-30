@@ -3,7 +3,7 @@
 import pytest
 
 from agent.wording import CarefulWords
-from backend.calls import BANK
+from backend.records import BANK
 
 
 def careful(text: str, size: int) -> str:

@@ -25,8 +25,9 @@ from pydantic import BaseModel
 from agent.api import Backend
 from agent.call import LiveCall
 from agent.main import DEFAULT_MODEL, MAX_TOOL_STEPS, Lakshmi
-from backend import desk, rules
 from backend.main import app
+from backend.routes import desk
+from backend.rules.private_numbers import mask
 
 # Nobody is waiting on the line, so a slow connection shouldn't count against her.
 PATIENT = APIConnectOptions(timeout=30, max_retry=3)
@@ -130,7 +131,7 @@ class TypedCall(LiveCall):
 
     async def ask(self, action: str, **details: Any) -> Any:
         """Do something for Claude, and note whether the backend allowed it."""
-        sent = rules.mask(json.dumps(details, ensure_ascii=False))
+        sent = mask(json.dumps(details, ensure_ascii=False))
         try:
             answer = await super().ask(action, **details)
         except ToolError as refusal:
@@ -143,7 +144,7 @@ class TypedCall(LiveCall):
         """Note how she said the call went, which the backend may overrule."""
         for used in event.function_calls:
             if used.name == "end_call":
-                self.notes.append((self.turns, f"end {rules.mask(used.arguments)}"))
+                self.notes.append((self.turns, f"end {mask(used.arguments)}"))
 
     async def say(self, text: str) -> str:
         """Say something to Lakshmi, and return everything she answers."""

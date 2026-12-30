@@ -20,11 +20,12 @@ from agent.api import Backend
 from agent.call import APOLOGY
 from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
-from backend.main import AGENT_NAME, app
+from backend.main import app
+from backend.routes.caller import agent_name
 
 
 def test_the_backend_sends_for_the_name_she_answers_to():
-    assert AGENT_NAME == main.AGENT_NAME == "lakshmi"
+    assert agent_name() == main.AGENT_NAME == "lakshmi"
 
 
 async def test_the_backends_address_is_read_when_a_call_starts(monkeypatch):

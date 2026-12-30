@@ -5,16 +5,20 @@ import sqlite3
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from backend import calls, rules
+from backend.calls import saved
+from backend.calls.ending import open_calls
+from backend.calls.models import Application, Callback, Outcome, Status
 from backend.keys import desk_only
+from backend.records import BANK, CARDS
+from backend.rules.eligibility import CardCheck, Customer
 
 
 class CallSummary(BaseModel):
     """One line in the team's list of calls."""
 
     call_id: str
-    status: calls.Status
-    outcome: calls.Outcome | None
+    status: Status
+    outcome: Outcome | None
     created_at: str
     started_at: str | None
     ended_at: str | None
@@ -34,8 +38,8 @@ class TurnRecord(BaseModel):
 class EligibilityRecord(BaseModel):
     """One eligibility check on a call."""
 
-    customer: rules.Customer
-    result: list[rules.CardCheck]
+    customer: Customer
+    result: list[CardCheck]
     checked_at: str
 
 
@@ -52,8 +56,8 @@ class CallRecord(CallSummary):
     turns: list[TurnRecord]
     eligibility_checks: list[EligibilityRecord]
     key_facts_read: list[KeyFactsRecord]
-    application: calls.Application | None
-    callback: calls.Callback | None
+    application: Application | None
+    callback: Callback | None
     card_names: dict[str, str]
 
 
@@ -82,57 +86,59 @@ def read_summary(row: sqlite3.Row) -> CallSummary:
     """Return a call as the list shows it."""
     references = []
     if row["application_id"]:
-        references.append(calls.application_reference(row["application_id"]))
+        references.append(saved.application_reference(row["application_id"]))
     if row["callback_id"]:
-        references.append(calls.callback_reference(row["callback_id"]))
-    card = calls.CARDS.get(row["about"])
+        references.append(saved.callback_reference(row["callback_id"]))
+    card = CARDS.get(row["about"])
     return CallSummary(
         **dict(row), card=card.name if card else None, references=references
     )
 
 
+def checks_on(db: sqlite3.Connection, call_id: str) -> list[EligibilityRecord]:
+    """Return every eligibility check on a call, oldest first."""
+    rows = db.execute(
+        "SELECT * FROM eligibility_checks WHERE call_id = ? ORDER BY check_id",
+        [call_id],
+    )
+    return [
+        EligibilityRecord(
+            customer=Customer.model_validate_json(row["customer"]),
+            result=saved.CHECKS.validate_json(row["result"]),
+            checked_at=row["checked_at"],
+        )
+        for row in rows
+    ]
+
+
 @router.get("/calls", operation_id="list_calls")
 def list_calls() -> list[CallSummary]:
     """List every call, newest first."""
-    with calls.open_calls() as (db, _):
+    with open_calls() as (db, _):
         return [read_summary(row) for row in db.execute(CALLS, [None])]
 
 
 @router.get("/calls/{call_id}", operation_id="get_call_record")
 def get_call_record(call_id: str) -> CallRecord:
     """Return one call in full."""
-    with calls.open_calls() as (db, _):
-        calls.find(db, call_id)
+    with open_calls() as (db, _):
+        saved.find(db, call_id)
         call = db.execute(CALLS, [call_id]).fetchone()
-        turns = db.execute(
-            "SELECT * FROM turns WHERE call_id = ? ORDER BY turn_id", [call_id]
-        )
-        checks = db.execute(
-            "SELECT * FROM eligibility_checks WHERE call_id = ? ORDER BY check_id",
-            [call_id],
-        )
-        heard = db.execute(
-            "SELECT * FROM key_facts_read WHERE call_id = ? ORDER BY read_at", [call_id]
-        )
         return CallRecord(
             **read_summary(call).model_dump(),
-            turns=[TurnRecord(**dict(row)) for row in turns],
-            eligibility_checks=[
-                EligibilityRecord(
-                    customer=rules.Customer.model_validate_json(row["customer"]),
-                    result=calls.CHECKS.validate_json(row["result"]),
-                    checked_at=row["checked_at"],
-                )
-                for row in checks
+            turns=[TurnRecord(**dict(row)) for row in saved.turns_on(db, call_id)],
+            eligibility_checks=checks_on(db, call_id),
+            key_facts_read=[
+                KeyFactsRecord(**dict(row))
+                for row in saved.key_facts_heard(db, call_id)
             ],
-            key_facts_read=[KeyFactsRecord(**dict(row)) for row in heard],
-            application=calls.application_on(db, call_id),
-            callback=calls.callback_on(db, call_id),
-            card_names={card_id: card.name for card_id, card in calls.CARDS.items()},
+            application=saved.application_on(db, call_id),
+            callback=saved.callback_on(db, call_id),
+            card_names={card_id: card.name for card_id, card in CARDS.items()},
         )
 
 
 @router.get("/instructions", operation_id="get_instructions")
 def get_instructions() -> Instructions:
     """Return Lakshmi's instructions."""
-    return Instructions(instructions=calls.BANK.instructions)
+    return Instructions(instructions=BANK.instructions)

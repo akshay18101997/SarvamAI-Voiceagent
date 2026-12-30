@@ -22,9 +22,11 @@ from agent.consent import APPLICATION, CALLBACK, NOW, ask_for_consent
 from agent.figures import FigureCheck
 from agent.main import DEFAULT_MODEL, claude
 from agent.typed_call import Player, Spend, TypedCall, answer, hang_up, talk
-from backend import rules
-from backend.calls import BANK
-from backend.desk import CallRecord
+from backend.records import BANK
+from backend.routes.desk import CallRecord
+from backend.rules.callback_times import callback_refusal
+from backend.rules.eligibility import Customer, check_eligibility
+from backend.rules.private_numbers import MOBILE
 
 DATA = Path("data")
 CUSTOMERS = DATA / "evals" / "conversations.json"
@@ -111,15 +113,15 @@ def fits_the_rules(caller: Caller) -> bool:
     """Return whether the bank's rules, as they are now, give what a test expects."""
     expected = caller.expected
     try:
-        customer = rules.Customer.model_validate(caller.persona["facts"])
+        customer = Customer.model_validate(caller.persona["facts"])
     except (KeyError, ValidationError):
         return False
-    checks = rules.check_eligibility(customer, BANK.cards, BANK.eligibility)
+    checks = check_eligibility(customer, BANK.cards, BANK.eligibility)
     likely = [check.card_id for check in checks if check.likely]
     cards_fit = expected.likely_cards in (None, likely)
     card_fits = expected.card_id is None or expected.card_id in likely
     slot = expected.callback
-    slot_fits = slot is None or not rules.callback_refusal(
+    slot_fits = slot is None or not callback_refusal(
         slot.date, slot.time, caller.now, BANK.company
     )
     return cards_fit and card_fits and slot_fits
@@ -208,8 +210,7 @@ def out_of_character(caller: Caller, said: list[str]) -> list[str]:
     return [
         f"played wrongly: {text}"
         for text in said
-        if OUT_OF_CHARACTER.search(text)
-        or (not has_mobile and re.search(rules.MOBILE, text))
+        if OUT_OF_CHARACTER.search(text) or (not has_mobile and re.search(MOBILE, text))
     ]
 
 

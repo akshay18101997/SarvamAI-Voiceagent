@@ -7,8 +7,12 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import calls, database, keys
+from backend import database, keys
+from backend.calls import limits
+from backend.calls.ending import SAVED_ON_A_CALL, delete_old_calls
 from backend.main import app
+from backend.records import BANK
+from backend.routes import caller
 from backend.tests.line import APPLICATION, CALLBACK, TEAM, Line, ring
 from backend.visitors import one_household
 
@@ -29,10 +33,9 @@ def ring_from(address: str, **headers: str) -> int:
 @pytest.fixture
 def any_number_at_once(monkeypatch):
     """Let any number of calls run at once."""
-    company = calls.BANK.company
-    limits = company.calls.model_copy(update={"max_at_once": 1000})
-    company = company.model_copy(update={"calls": limits})
-    monkeypatch.setattr(calls, "BANK", replace(calls.BANK, company=company))
+    calls = BANK.company.calls.model_copy(update={"max_at_once": 1000})
+    company = BANK.company.model_copy(update={"calls": calls})
+    monkeypatch.setattr(limits, "BANK", replace(BANK, company=company))
 
 
 @pytest.fixture
@@ -160,11 +163,11 @@ def test_everything_about_a_call_is_deleted_after_seven_days(monkeypatch):
     monkeypatch.setenv(
         "INDIA_BHARAT_NOW", (made + week - dt.timedelta(minutes=1)).isoformat()
     )
-    calls.delete_old_calls()
+    delete_old_calls()
     assert rows("calls") == rows("applications") == 1
     monkeypatch.setenv("INDIA_BHARAT_NOW", (made + week).isoformat())
-    calls.delete_old_calls()
-    for table in ["calls", *calls.SAVED_ON_A_CALL]:
+    delete_old_calls()
+    for table in ["calls", *SAVED_ON_A_CALL]:
         assert rows(table) == 0
     new = Line()
     new.ready_for("IB-VOYAGER")
@@ -199,7 +202,7 @@ def test_an_error_does_not_put_a_customer_in_the_log(monkeypatch, caplog):
     def fail(*_: object) -> None:
         raise RuntimeError(said)
 
-    monkeypatch.setattr(calls, "add_call", fail)
+    monkeypatch.setattr(caller, "add_call", fail)
     failed = ring()
     assert failed.status_code == 500
     assert "Asha" not in failed.text

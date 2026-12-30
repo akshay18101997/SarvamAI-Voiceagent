@@ -2,7 +2,7 @@
 
 import re
 
-from backend.rules import HIDDEN
+from backend.rules.private_numbers import DIGITS, HIDDEN
 
 NAME = r"[A-Z][\w'’-]+"
 NAMES = rf"{NAME}(?:\s+{NAME})"
@@ -20,27 +20,42 @@ NOT_A_NAME = re.compile(
 )
 
 SIGN = r"(?:dot|dash|hyphen|underscore)"
-DIGIT = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+DIGIT = rf"(?:{'|'.join(DIGITS)})"
 # "example dot com" and "example, dot, com", but not "all one word, dot example",
 # which is how the bank gives its own address.
 JOINED = rf"(?:\s+{SIGN}\s+|,\s*{SIGN},\s*)[\w-]+"
+
+EMAIL = r"[\w.%+'-]+@[\w-]+(?:\.[\w-]+)+"
+LETTER_BY_LETTER = (  # a, s, h, a, dot, m
+    rf"(?<![\w'’])[a-z](?:[\s,.-]+(?:[a-z0-9]|{SIGN}|at)\b(?!['’])){{2,}}"
+)
+EMAIL_IN_WORDS = (  # asha dot menon at example dot com
+    rf"\b[\w.-]+(?:{JOINED})*[\s,]+at[\s,]+[\w-]+(?:{JOINED})+"
+)
+PART_OF_AN_EMAIL_IN_WORDS = rf"\b[\w-]+(?:{JOINED})+"  # example dot com
+START_OF_AN_EMAIL = (  # asha.menon
+    r"(?-i:\b[a-z][\w-]*[a-z](?:[._][a-z][\w-]*[a-z])+\b)"
+)
+MOBILE = (  # 98000 00101
+    r"(?<![\d,])(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){4}[\s,.-]*\d(?:[\s-]*\d){4}(?!\d)"
+)
+MOBILE_IN_WORDS = (  # nine eight triple zero, double zero one
+    rf"\b{DIGIT}(?:[\s,-]+(?:double\s+|triple\s+)?{DIGIT}\b){{4,}}"
+)
+# The order matters: a whole email has to go before any part of one.
 CONTACTS = [
     re.compile(pattern, re.IGNORECASE)
     for pattern in (
-        r"[\w.%+'-]+@[\w-]+(?:\.[\w-]+)+",
-        # Letter by letter: a, s, h, a, dot, m.
-        rf"(?<![\w'’])[a-z](?:[\s,.-]+(?:[a-z0-9]|{SIGN}|at)\b(?!['’])){{2,}}",
-        # An email in words: asha dot menon at example dot com.
-        rf"\b[\w.-]+(?:{JOINED})*[\s,]+at[\s,]+[\w-]+(?:{JOINED})+",
-        rf"\b[\w-]+(?:{JOINED})+",
-        # Its first part: asha.menon.
-        r"(?-i:\b[a-z][\w-]*[a-z](?:[._][a-z][\w-]*[a-z])+\b)",
-        # A mobile, in figures or in words.
-        r"(?<![\d,])(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){4}[\s,.-]*\d(?:[\s-]*\d){4}(?!\d)",
-        rf"\b{DIGIT}(?:[\s,-]+(?:double\s+|triple\s+)?{DIGIT}\b){{4,}}",
+        EMAIL,
+        LETTER_BY_LETTER,
+        EMAIL_IN_WORDS,
+        PART_OF_AN_EMAIL_IN_WORDS,
+        START_OF_AN_EMAIL,
+        MOBILE,
+        MOBILE_IN_WORDS,
     )
 ]
-DIGITS = re.compile(r"(?<![\d,])\d(?:[\s-]*\d){4,}(?![\s-]*\d|,\d)")
+DIGITS_IN_A_ROW = re.compile(r"(?<![\d,])\d(?:[\s-]*\d){4,}(?![\s-]*\d|,\d)")
 
 
 def names_given(turns: list[tuple[str, str]]) -> set[str]:
@@ -60,6 +75,17 @@ def names_given(turns: list[tuple[str, str]]) -> set[str]:
     return names
 
 
+def words_for(name: str, email: str, turns: list[tuple[str, str]]) -> list[re.Pattern]:
+    """Return a pattern for the customer's names, or nothing if there aren't any."""
+    words = [
+        word
+        for word in {*name.split(), *names_given(turns), email.partition("@")[0]}
+        if word and not NOT_A_NAME.fullmatch(word)
+    ]
+    exact = "|".join(map(re.escape, words))
+    return [re.compile(rf"(?<!\w)(?:{exact})(?!\w)")] if words else []
+
+
 def hide_customer(
     turns: list[tuple[str, str]], name: str = "", mobile: str = "", email: str = ""
 ) -> list[str]:
@@ -68,13 +94,7 @@ def hide_customer(
     The details are the ones Lakshmi took down, if she got that far. Without them, a
     name is found only where the customer gave it.
     """
-    words = [
-        word
-        for word in {*name.split(), *names_given(turns), email.partition("@")[0]}
-        if word and not NOT_A_NAME.fullmatch(word)
-    ]
-    exact = map(re.escape, words)
-    known = re.compile(rf"(?<!\w)(?:{'|'.join(exact)})(?!\w)") if words else None
+    patterns = [*CONTACTS, *words_for(name, email, turns)]
     number = re.sub(r"\D", "", mobile)[-10:]
     halves = {number[:5], number[5:]}
 
@@ -84,7 +104,7 @@ def hide_customer(
     said = []
     for _, text in turns:
         kept = text
-        for pattern in [*CONTACTS, *([known] if known else [])]:
+        for pattern in patterns:
             kept = pattern.sub(HIDDEN, kept)
-        said.append(DIGITS.sub(hide_half, kept))
+        said.append(DIGITS_IN_A_ROW.sub(hide_half, kept))
     return said
