@@ -1,0 +1,21 @@
+# LiveKit builds Lakshmi from what's left: the Dockerfile, the package list and agent/.
+.env
+.env.*
+.git
+.claude
+.venv
+.vscode
+.mcp.json
+node_modules
+backend
+data
+docs
+e2e
+web
+agent/tests
+agent/transcripts
+**/__pycache__
+.*_cache
+.coverage
+*.db
+*.md

@@ -271,6 +271,25 @@ def test_details_are_saved_only_once_they_have_been_read_back(action, change):
 @pytest.mark.parametrize(
     ("said", "saved"),
     [
+        ("Plus nine one, nine eight zero zero zero, zero zero one zero nine.", True),
+        ("Nine eight triple zero, double zero one zero nine. Is that right?", True),
+        ("Nine eight triple oh, double oh one oh nine.", True),
+        ("It's nine eight, 000, 0010 nine.", True),
+        ("Nine eight double zero, double zero one zero nine.", False),
+        ("Nine eight triple zero, double zero one zero eight.", False),
+    ],
+)
+def test_a_mobile_can_be_read_back_in_words(said, saved):
+    line = Line()
+    line.said(said, speaker="lakshmi")
+    line.said("Yes, please go ahead.")
+    asked = {**CALLBACK, "mobile": "98000 00109"}
+    assert (line.lakshmi("callback", **asked).status_code == 200) == saved
+
+
+@pytest.mark.parametrize(
+    ("said", "saved"),
+    [
         ("It's asha dot nair at example dot com.", True),
         ("It's A, S, H, A dot nair at example.com. Is that right?", True),
         ("It's asha nair at example dot com.", False),

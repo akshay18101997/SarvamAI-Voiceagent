@@ -95,6 +95,9 @@ TRAVEL = "I spend 45,000 rupees a month, and 10,000 of it is abroad."
         ("With GST, Family's 999 fee leaves you 621.", "It gave me 1,800 back"),
         ("Voyager's miles cover the fee, with GST, at 2 lakh 36 thousand.", ""),
         ("Horizon earns 1.5 times the miles of Voyager.", ""),
+        ("On Everyday that's 2,400 rupees back a year.", "I spend 20,000 a month"),
+        ("Horizon gives 3 lakh 37 thousand miles.", "1,50,000, and 75,000 abroad"),
+        ("Horizon gives 3 lakh 38 thousand miles.", "1,50,000, and 75,000 abroad"),
         ("Voyager's miles suit you if you travel three times a year.", ""),
     ],
 )
@@ -124,6 +127,8 @@ def test_it_says_how_a_figure_was_worked_out():
         ("Family pays about 650 back.", "30,000 a month, 12,000 on groceries"),
         ("Voyager's miles give back 4 percent.", ""),
         ("Horizon earns 3 times the miles of Voyager.", ""),
+        ("Horizon gives 3 lakh 36 thousand miles.", "1,50,000, and 75,000 abroad"),
+        ("On Everyday that's 2,900 rupees back a year.", "I spend 20,000 a month"),
         ("Horizon earns 2 times the miles of Voyager.", ""),
         ("Voyager earns 7.2 lakh miles, and Horizon 12.8 lakh.", "60,000 a month"),
         ("Voyager's miles cover the fee, with GST, at 3 lakh 50 thousand.", ""),

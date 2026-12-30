@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import chain, combinations, permutations, product
+from math import floor, log10
 from typing import Any
 
 from agent.speech import SPELLED_OUT
@@ -168,8 +169,11 @@ def add_up(pairs: list[tuple[float, float]]) -> tuple[float, str]:
 
 def same(said: float, exact: float) -> bool:
     """Return whether a figure is the exact one, or a fair rounding of it."""
-    rounded = [float(f"{exact:.{digits}g}") for digits in (2, 3, 4)]
-    return abs(said - exact) < 1 or said in rounded
+    if abs(said - exact) < 1:
+        return True
+    size = floor(log10(abs(exact))) if exact else 0
+    steps = [10 ** (size - digits) for digits in (1, 2, 3)]
+    return any(said % step == 0 and abs(said - exact) <= step / 2 for step in steps)
 
 
 class FigureCheck:
@@ -315,7 +319,10 @@ class FigureCheck:
             yield from self.worth_of_miles(cards)
             yield from self.spending_to_cover_a_fee(cards)
         if any(word in turn for word in ("back", "percent", "earn")):
-            yield from self.cashback(cards)
+            for amount, how in self.cashback(cards):
+                yield amount, how
+                if "year" in turn:
+                    yield amount * 12, f"({how}) x 12 months"
 
     def sums(
         self, turn: str, cards: list[Card], said: list[float], own: list[float]

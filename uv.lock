@@ -859,6 +859,13 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
 ]
+server = [
+    { name = "fastapi" },
+    { name = "livekit-api" },
+    { name = "python-dotenv" },
+    { name = "tzdata" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -878,6 +885,13 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.16.9" },
+]
+server = [
+    { name = "fastapi", specifier = ">=0.170.1" },
+    { name = "livekit-api", specifier = ">=2.1.0" },
+    { name = "python-dotenv", specifier = ">=1.2.3" },
+    { name = "tzdata", specifier = ">=2026.6" },
+    { name = "uvicorn", specifier = ">=0.58.0" },
 ]
 
 [[package]]

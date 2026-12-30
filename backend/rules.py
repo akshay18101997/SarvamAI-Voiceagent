@@ -45,6 +45,13 @@ EMAIL = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+DIGITS = {
+    **{"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4"},
+    **{"five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9"},
+}
+DIGIT_WORDS = re.compile(
+    rf"\b(?:(?P<times>double|triple)\s+)?(?P<digit>{'|'.join(DIGITS)})\b", re.IGNORECASE
+)
 IN_WORDS = str.maketrans({"@": "at", ".": "dot", "_": "underscore", "+": "plus"})
 
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -245,13 +252,22 @@ def mask_split(turns: list[tuple[str, str]]) -> list[str]:
     return said
 
 
+def in_figures(found: re.Match[str]) -> str:
+    """Return a digit that was said as a word, as often as it was meant."""
+    times = {"double": 2, "triple": 3}.get((found["times"] or "").casefold(), 1)
+    return DIGITS[found["digit"].casefold()] * times
+
+
 def were_read_back(details: list[str], turns: list[str]) -> bool:
     """Return whether Lakshmi said each detail, whatever the spacing.
 
-    An email counts in its usual form or in words, such as "asha at example dot com".
+    An email counts in its usual form or in words, such as "asha at example dot com",
+    and so does a number, such as "nine eight triple zero".
     """
     said, *wanted = (
-        re.sub(r"[\s,-]", "", text).casefold().translate(IN_WORDS)
+        re.sub(r"[\s,-]", "", DIGIT_WORDS.sub(in_figures, text))
+        .casefold()
+        .translate(IN_WORDS)
         for text in [" ".join(turns), *details]
     )
     return all(detail in said for detail in wanted)

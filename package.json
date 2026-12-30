@@ -11,6 +11,7 @@
     "dev:backend": "uv run -m uvicorn backend.main:app --reload --reload-dir backend",
     "dev:agent": "uv run -m agent dev",
     "dev:web": "vite web",
+    "build": "vite build web",
     "check:keys": "uv run -m agent.check",
     "format": "uv run ruff format && prettier --write -u web e2e *.config.*",
     "check": "npm run check:python && npm run check:ts && npm run e2e",
