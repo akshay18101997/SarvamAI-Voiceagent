@@ -9,6 +9,7 @@ import {
   saved,
   startCall,
 } from "../../testing/call";
+import type { CallView } from "../types";
 
 it.each([
   ["listening", ConnectionState.Connected, "Listening"],
@@ -114,6 +115,18 @@ it.each([
     expect(screen.getByRole("alert").textContent).toContain(says);
   },
 );
+
+it("asks once more when a call stops before it was seen to start", async () => {
+  const view: Partial<CallView> = { status: "waiting" };
+  await startCall(view);
+  await act(() => Promise.resolve()); // The page has seen that she isn't here yet.
+  Object.assign(view, { status: "ended", broke_down: true });
+  act(() => {
+    room().onError();
+  });
+  expect(await screen.findByText("Your call has ended")).toBeTruthy();
+  expect(screen.getByRole("alert").textContent).toContain("on our side");
+});
 
 it("says so when Lakshmi doesn't join", async () => {
   livekit.state = "connecting";

@@ -110,6 +110,7 @@ export async function pickUp(page: Page) {
   });
   return {
     async drop() {
+      await expect.poll(() => picked.length).toBeGreaterThan(0);
       for (const socket of picked) await socket.close();
     },
   };
