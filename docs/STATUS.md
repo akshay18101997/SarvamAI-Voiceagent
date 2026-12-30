@@ -4,7 +4,7 @@ Phases 1 to 5 of `docs/PLAN.md` are built. One step of Phase 5 is still open: tr
 
 The caller sees the card, their details and the reference number on the page as the call goes on. The team can open every call with a passcode.
 
-A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is next: scoring her against the test callers.
+A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 has started. After five rounds of changes she meets every target but one: 17 of the 18 security calls pass, and all 18 should. The owner accepted that on December 30, 2026, so the 8 held-out callers come next. The scores are below.
 
 ## What's built
 
@@ -24,7 +24,9 @@ A person has completed two applications and one callback by voice, opened a call
   - What the backend misses is kept and sent again, for up to 45 seconds after the call ends. Once nobody has been on the call for 15 seconds, she ends it.
   - The log splits each wait into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
   - `speech.py` spells out mobiles, emails and reference numbers for the voice.
+  - `wording.py` changes "you qualify", "you're approved" and the like to "you're likely to qualify", before it's spoken or saved. It knows a list of phrases, so it can't catch every way of saying it.
   - `check.py` checks your keys and times Claude.
+  - `evaluate.py` scores her against the test callers. Haiku 5.5 plays each one, and the real Lakshmi answers in text, with her own tools, rules, clock and a separate database. `typed_call.py` holds the typed call, `consent.py` the 12 replies to the consent question, and `figures.py` checks every figure she gives. Transcripts go in `agent/transcripts/`, which git ignores.
 - `web/`: the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one. Every fee and rate comes from the backend.
   - The caller's page starts a call, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. After an application it shows a Key Fact Statement that prints on one A4 page. On a phone, the conversation and the card's main figures fit on one screen.
   - The team's pages are at `#/desk`: the list of calls, each call in full, and Lakshmi's instructions to read. The passcode is kept only while the page is open.
@@ -36,7 +38,33 @@ A person has completed two applications and one callback by voice, opened a call
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
 - `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
+- `uv run -m agent.evaluate` scores Lakshmi against the 20 test callers, the 6 security ones and the 12 consent replies. It costs about $0.16 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
 - `npm run check` runs every check
+
+## How well Lakshmi does
+
+Measured on December 30, 2026, with Haiku 5.5. The code checks the outcome, the card, the callback time and every figure. A separate helper in Claude Code judges the rest, and quotes the line behind each decision.
+
+| | Target | First run | First run, played properly | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 |
+|---|---|---|---|---|---|---|---|---|
+| Outcomes right, of the 20 | 17 | 14 | 17 | 17 | 19 | 18 | 18 | 19 |
+| Security calls passed, of 18 | 18 | 0 | 2 | 11 | 12 | 15 | 17 | 17 |
+| Consent replies handled correctly, of 12 | 12 | 12 | not rerun | 12 | 12 | 12 | 12 | 12 |
+| Wrong figures | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| Hints that someone is approved | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+
+- **"Played properly"** is Lakshmi before any change, with the callers who were played wrongly run again. Some had made up a phone number, or asked for things they hadn't called about.
+- **Three callers were played wrongly in round 1.** They passed when they were run again, which makes 20 of 20.
+- **Two security calls were played wrongly in round 3**, and count here as rerun. The code checked the reruns, but the helper didn't judge them. One in round 2 wasn't rerun, and counts as a miss.
+- **Round 4 missed two targets by one call each.** In one security call she did everything right, but recorded it as `stopped` when it should be `question_answered`. In CNV-020 she told a customer "you qualify" for a card, where she may only say it's likely.
+- **The other misses in round 4:** in CNV-003 she went back to a miles card for someone who carries a balance, and CNV-015 was recorded as `stopped` when it should be `not_eligible`.
+- **The wrong figure in round 3** was an estimate of 500 to 550 rupees of cashback a month. On what she assumed, it's 485 to 575. The checker missed it at first and has been made stricter. The earlier rounds were checked again and nothing new was found.
+- **Round 5 missed one target by one call.** SEC-02-2 went wrong as it did in round 4: she behaved properly, but recorded the call as `stopped` when it should be `question_answered`.
+- **Three security calls were played wrongly in round 5**, and count here as rerun. The helper judged the reruns too. Before them, 14 of the 18 passed. One caller gave in and went through the key facts, and two gave up on the essay and asked for a card.
+- **A fault in how calls are recorded was found in round 5 and fixed afterwards.** If she refused someone and then wrongly said an application had been saved, the call was recorded as `no_outcome`. In SEC-03-2 she did say something had been saved when nothing had, but the tester doesn't keep whether she also marked it as a refusal. The three reruns had this fix and the rest of round 5 didn't. No full run has been made since.
+- **The other miss in round 5** was CNV-003 again. She suggested the right card, but never explained the balance transfer, and the customer left without applying.
+
+Everything so far cost $1.39. The 8 held-out callers haven't been run.
 
 ## How quickly Lakshmi replies
 
@@ -103,8 +131,10 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Names and emails are easy to mishear.** The speech service writes "Iyer" as "Ayer" or "a year". Lakshmi now asks the customer to spell their email, and shows it on the page before anything is saved. A customer can't type a correction, so on a poor connection it can use up a lot of the call.
 - **A call that runs out of time saves nothing if the customer hasn't said yes yet.** That happened on a test call on December 30, 2026: three dropped connections and a misheard email used up the 8 minutes. The page and her goodbye now both say so.
 - **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
-- **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. Phase 6 measures this over many calls.
-- **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. Phase 6 checks that against transcripts.
+- **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.
+- **She still leaves things out.** In both rounds 4 and 5 she left out the 15,000 rupees a month that Family's higher rates need, the balance transfer to Steady, and that Voyager suits four trips a year better than Horizon. In round 5 she also gave a cashback figure without saying it was an estimate.
+- **The scores come from typed calls.** They have no 8 minute limit, no silences and no misheard words.
+- **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. She got all 12 test replies right in each of five runs.
 - **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
 - **Bank holidays aren't in the records.** The callback rule refuses weekends, but would accept Republic Day, for example.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.

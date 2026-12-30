@@ -25,7 +25,7 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
 | Text to speech | Inworld's Anjali voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
-| Judging the test calls | The coding agent reads the transcripts in Claude Code | no API calls |
+| Judging the test calls | The script checks the facts, and a separate helper reads the transcripts in Claude Code | no API calls |
 
 If Inworld fails, LiveKit switches to another company's voice on its own, first Cartesia and then Deepgram, and Lakshmi sounds different until the call reconnects. We've never seen it happen.
 
@@ -64,14 +64,15 @@ Haiku 5.5 refuses 1 and 4 too, and 6 also applies to it. Caching works the same 
 | Input, per million tokens | $4.00 | $0.10 |
 | Cached input | $0.20 | $0.01 |
 | Output | $20.00 | $0.50 |
-| Claude's part of a five-minute call, our estimate | about $0.25 | about $0.01 |
+| Claude's part of a call that ends in an application | about $0.22, our estimate | $0.0076, measured |
+| Claude's part of a shorter call | about $0.07, our estimate | $0.0025, measured |
 
-The estimate assumes 25 requests a call, about 9,000 tokens of cached records and 200 tokens of output each time. Replace it with a measured figure in Phase 6. In Phase 4's typed trials, a whole application cost less than half a cent on Haiku 5.5: about 13,000 cached tokens a request, and 1,400 tokens of output in all.
+The measured figures are medians from the 20 test callers in round 3 of Phase 6, on December 30, 2026: 5 calls that ended in an application, and 15 that didn't. They're Lakshmi's part only, in typed calls. An application used about 444,000 cached tokens and 2,500 of output. The Opus figures are the same tokens at its prices. It would use a different number of tokens, so expect them to be off.
 
 LiveKit Cloud's free plan includes, each month:
 
 - 1,000 minutes of agent time, 5 calls at once and one deployed agent, which is all we need
-- **$2.50 of speech to text and text to speech, which LiveKit puts at about 50 minutes.** That's roughly ten five-minute calls, and it's the limit you'll meet first. The next plan is $50 a month.
+- **$2.50 of speech to text and text to speech, which LiveKit puts at about 50 minutes.** That's roughly ten five-minute calls, and it's the limit you'll meet first. It's a hard cap: once it's used up, calls fail until the first of the next month. By December 30, 2026, 80% of that month's was used. Scoring her with `agent.evaluate` uses none of it. The next plan is $50 a month.
 
 ## Hosting
 

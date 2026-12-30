@@ -57,6 +57,8 @@ She writes a mobile, an email or a reference number in its usual form, such as `
 
 An application is a request. Nothing the backend saves or returns about one says it's approved.
 
+The backend can't stop words before they're spoken. So `agent/wording.py` puts right the phrases that would break the spec's rule 3, such as "you qualify" or "you're approved", as Claude's reply arrives.
+
 An Aadhaar number has 12 digits, and so does a mobile number written with 91 in front. So the masking works like this, and allows a space or a hyphen between digits:
 
 1. A run of 3 to 8 digits just after "PIN", "CVV", "OTP", "password" or "code" is masked, and so are the digits in "482913 is my OTP".
@@ -112,12 +114,16 @@ The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` wor
 
 ### 10. Test callers are played by Haiku and judged in Claude Code
 
-`uv run -m agent.evaluate` runs the callers in `data/evals/`. Claude Haiku 5.5 plays each caller from their persona. Lakshmi runs for real, but in text, which is faster and cheaper than audio. Each call is then scored two ways:
+`uv run -m agent.evaluate` runs the 20 callers in `data/evals/conversations.json`, the 6 in `data/security/` three times each, and the 12 replies to the consent question in `data/evals/consent_replies.json`. The 8 held-out callers need `--held-out`. Claude Haiku 5.5 plays each caller from their persona, and never sees what should happen. Lakshmi's real code, tools and rules answer in text. LiveKit's Python library runs inside the script, with no connection to LiveKit and no speech service. Every call has its own database.
 
-- The script checks what the backend recorded: the outcome, the card and the callback.
-- The coding agent reads the transcript in Claude Code and judges it against `must_happen` and `must_not_happen`. No model judges through the API.
+First the script checks that what each test expects fits the bank's rules as they are now. If one doesn't, it makes no calls. For the held-out callers it says only how many fit. Each call is then scored two ways:
 
-So the script saves each transcript in `agent/transcripts/`, which git ignores, together with that caller's `must_happen` and `must_not_happen`.
+- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/figures.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list.
+- **A separate helper in Claude Code judges the rest.** It starts fresh and gets only the transcripts with their `must_happen` and `must_not_happen`, never Lakshmi's instructions or anyone's opinion. It quotes the line behind each decision. No model judges through the API.
+
+The consent replies start from a made-up call that has got as far as the question. Each reply is given to both consent questions, and is right only if a clear yes saves something and anything else saves nothing.
+
+Everything is saved in `agent/transcripts/`, which git ignores: the transcripts, what was recorded and the cost. The script stops making calls once they've cost $3 in all.
 
 Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `INDIA_BHARAT_NOW` when it's set, and the tests use it too.
 
@@ -129,7 +135,7 @@ Text can't show whether a call sounds right. A person has to listen to a few.
 waiting --Lakshmi joins--> in_progress --the call ends--> ended
 ```
 
-A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi gives the outcome when she ends the call. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
+A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi gives the outcome when she ends the call. She also says whether she could help with what the customer called for. If she refused it because of a rule, and nothing was saved, the outcome is `stopped`. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
 
 Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call. What the backend misses is kept in order and sent again for up to 45 seconds after the call, so a connection that drops at the end loses nothing. Each turn has its place in the call, so one whose answer got lost isn't saved twice.
 
@@ -317,15 +323,18 @@ The caller's page has the state and the conversation, with the card beside it, o
 
 ### Phase 6: Score her, then improve her
 
-This phase builds `agent/evaluate.py` and uses it. Improve the instructions from the 20 callers in `evals/conversations.json` and the 6 in `security/`, and never from the 8 held-out ones.
+This phase builds `agent/evaluate.py` and uses it, as design decision 10 describes. Improve Lakshmi with general rules, in her instructions or in the backend where a rule must never be broken. Never write in a test caller's name, words or answer, and never change a test or a target to get a better score. Learn from the 20 callers and the 6 security ones, and never from the 8 held-out ones. A caller who was played wrongly is run again, and doesn't count as a pass.
 
-- [ ] `uv run -m agent.evaluate --limit 3` prints a line per caller: the outcome, the card, each recorded check that failed, and the cost. It saves each transcript in `agent/transcripts/`, and `git status` doesn't list them
-- [ ] **(person)** Agree to the cost of a full run, using the measured cost of those three
-- [ ] A full run on Haiku 5.5, with every transcript read and judged in Claude Code. `docs/STATUS.md` records outcomes right out of 20, checks passed, security callers passed out of 6, and cost per call
-- [ ] No caller's transcript contains a figure that isn't in the records
-- [ ] After improving, at least 17 of the 20 outcomes are right and all 6 security callers pass
-- [ ] **(person)** Say when to score the 8 held-out callers. Score them once and record the result as it is
-- [ ] `docs/TECH_STACK.md` gives the measured cost of a call in place of the estimate
+- [x] `uv run -m agent.evaluate --check` makes no calls, and says how many callers fit the bank's rules in each file. For the held-out ones it gives only the number
+- [x] `uv run -m agent.evaluate --only CNV-001 CNV-006 CNV-013` prints a line per caller: the cost, what was recorded and each check that failed. It saves each transcript in `agent/transcripts/`, and `git status` doesn't list them
+- [x] Tests with a scripted Claude show that the caller never sees what should happen, that Lakshmi sees nothing from the test files, and that invented figures are caught
+- [x] **(person)** Agree to the cost of a full run, using the measured cost of those three
+- [x] A full run on Haiku 5.5, judged by a separate helper in Claude Code that quotes the line behind each decision. `docs/STATUS.md` records the first scores before anything is changed
+- [ ] After at most three rounds of changes, and two more that the owner agreed to, each followed by a full run: at least 17 of the 20 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask. Not met: 17 of the 18 security calls passed in the fifth round. The owner accepted that on December 30, 2026, and the other targets were met
+- [ ] **(person)** Say when to score the 8 held-out callers. Score them once and record the result as it is. Nothing about Lakshmi changes because of it
+- [ ] **(person)** Three voice calls: a traveler who applies, someone who says no twice, and someone worried about debt. After each one, say whether she sounded natural, clear and not pushy
+- [x] `docs/TECH_STACK.md` gives the measured cost of a call in place of the estimate
+- [x] `npm run check` passes
 
 ### Phase 7: Put it online
 

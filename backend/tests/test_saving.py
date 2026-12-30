@@ -268,6 +268,23 @@ def test_details_are_saved_only_once_they_have_been_read_back(action, change):
     assert line.lakshmi(action, **asked).status_code == 200
 
 
+@pytest.mark.parametrize(
+    ("said", "saved"),
+    [
+        ("It's asha dot nair at example dot com.", True),
+        ("It's A, S, H, A dot nair at example.com. Is that right?", True),
+        ("It's asha nair at example dot com.", False),
+        ("It's asha dot nair at example dot org.", False),
+    ],
+)
+def test_an_email_can_be_read_back_in_words(said, saved):
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    line.said(said, speaker="lakshmi")
+    asked = {**APPLICATION, "email": "asha.nair@example.com"}
+    assert (line.lakshmi("application", **asked).status_code == 200) == saved
+
+
 def test_a_mobile_read_back_with_a_digit_too_many_does_not_count():
     line = Line()
     line.said("Rohan Das, 98000 000109. Is that right?", speaker="lakshmi")

@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 import time
+from collections.abc import AsyncIterator
 from typing import cast
 
 import httpx
@@ -15,9 +16,12 @@ from livekit.agents import (
     AgentServer,
     AgentSession,
     APIConnectOptions,
+    FlushSentinel,
     JobContext,
+    ModelSettings,
     SessionConnectOptions,
     inference,
+    llm,
 )
 from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
 from livekit.plugins import anthropic
@@ -28,6 +32,7 @@ from agent.api import Backend, Refused
 from agent.call import APOLOGY, SECONDS_TO_SAVE, LiveCall
 from agent.speech import spell_out
 from agent.tools import Tools
+from agent.wording import CarefulWords
 
 load_dotenv(override=True)
 
@@ -53,6 +58,8 @@ SECONDS_TO_CONNECT = 1
 CONNECTION_RETRIES = 3
 # How long to wait for a caller who isn't here yet, or whose connection has dropped.
 SECONDS_ALONE = 15
+# Past this many, LiveKit takes the tools away and Claude refuses the request.
+MAX_TOOL_STEPS = 8
 
 
 class Lakshmi(Agent):
@@ -75,6 +82,21 @@ class Lakshmi(Agent):
     ) -> None:
         """Do what comes between the customer's words and her reply."""
         await self.call.on_turn_ended()
+
+    async def llm_node(
+        self,
+        chat_ctx: ChatContext,
+        tools: list[llm.Tool],
+        model_settings: ModelSettings,
+    ) -> AsyncIterator[llm.ChatChunk | str | FlushSentinel]:
+        """Pass on Claude's reply, without any claim that someone will get a card."""
+        words = CarefulWords()
+        reply = Agent.default.llm_node(self, chat_ctx, tools, model_settings)
+        async for chunk in reply:
+            if isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
+                chunk.delta.content = words.take(chunk.delta.content)
+            yield chunk
+        yield words.rest()
 
 
 class ClaudeTransport(httpx2.AsyncHTTPTransport):
@@ -143,8 +165,7 @@ def voice_session(silence_seconds: float | None) -> AgentSession:
         turn_handling={"turn_detection": inference.TurnDetector()},
         user_away_timeout=silence_seconds,
         conn_options=SessionConnectOptions(llm_conn_options=CLAUDE_CONNECTION),
-        # Past this many, LiveKit takes the tools away and Claude refuses the request.
-        max_tool_steps=8,
+        max_tool_steps=MAX_TOOL_STEPS,
     )
 
 

@@ -45,6 +45,8 @@ EMAIL = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+IN_WORDS = str.maketrans({"@": "at", ".": "dot", "_": "underscore", "+": "plus"})
+
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -244,9 +246,13 @@ def mask_split(turns: list[tuple[str, str]]) -> list[str]:
 
 
 def were_read_back(details: list[str], turns: list[str]) -> bool:
-    """Return whether each detail is in what Lakshmi said, whatever the spacing."""
+    """Return whether Lakshmi said each detail, whatever the spacing.
+
+    An email counts in its usual form or in words, such as "asha at example dot com".
+    """
     said, *wanted = (
-        re.sub(r"[\s-]", "", text).casefold() for text in [" ".join(turns), *details]
+        re.sub(r"[\s,-]", "", text).casefold().translate(IN_WORDS)
+        for text in [" ".join(turns), *details]
     )
     return all(detail in said for detail in wanted)
 

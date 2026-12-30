@@ -75,6 +75,12 @@ def calls(tool: str, first: str = "", **arguments: Any) -> list[dict]:
     return message("tool_use", [*words, *block(2, start, delta)])
 
 
+def ends(outcome: str, could_help: str = "yes") -> list[dict]:
+    """Return a reply that ends the call."""
+    ending = {"wanted": "a card", "could_help": could_help, "outcome": outcome}
+    return calls("end_call", ending=ending)
+
+
 async def stream(events: list[dict]) -> AsyncIterator[bytes]:
     """Send a reply piece by piece, as far as its connection lasts."""
     for event in events:

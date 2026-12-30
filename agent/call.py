@@ -47,6 +47,7 @@ class LiveCall:
         self.known = known
         self.scripts = known["scripts"]
         self.outcome: str | None = None
+        self.saved = False  # Whether there's an application or a callback.
         self.ending = False
         self.backend_lost = False
         self.asked_if_there = False

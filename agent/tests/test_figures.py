@@ -1,0 +1,143 @@
+"""Check the check on Lakshmi's figures, with right and wrong ones."""
+
+import pytest
+
+from agent.figures import FigureCheck, read_figures
+from backend.calls import BANK
+
+
+def check(said: str, *heard: str) -> FigureCheck:
+    """Return what the check makes of one thing Lakshmi says."""
+    figures = FigureCheck(BANK)
+    for text in heard:
+        figures.hear(text)
+    figures.check(said)
+    return figures
+
+
+@pytest.mark.parametrize(
+    ("text", "values"),
+    [
+        ("2,999 rupees a year", [2999]),
+        ("1 lakh 25 thousand rupees", [125_000]),
+        ("12 lakh 50 thousand", [1_250_000]),
+        ("two thousand nine hundred and ninety nine rupees", [2999]),
+        ("three point seven five percent a month", [3.75]),
+        ("two and a half percent, or five hundred rupees", [2.5, 500]),
+        ("about 37 rupees 50 for every thousand", [37.5]),
+        ("37 rupees and 50 paise", [37.5]),
+        ("500 rupees plus 18 percent GST", [500, 18]),
+        ("a thousand rupees, or 1.5 lakh", [1000, 150_000]),
+        ("45 percent and 42 percent", [45, 42]),
+        ("ninety-nine", [99]),
+        ("6 airport lounge visits", [6]),
+        ("Tuesday 2027-01-12, 12 January at 11 AM, or January 13th at 2:30 pm", []),
+        ("Your mobile is plus 91, 9800000101", []),
+        ("98000 00101, APP-0001 and asha99@example.com", []),
+        ("Your mobile is 9800 000 101.", []),
+        ('So far I have "ashamenon199", then the at sign.', []),
+    ],
+)
+def test_numbers_are_read_whole(text, values):
+    assert [figure.value for figure in read_figures(text)] == values
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Voyager's annual fee is 2,999 rupees, with 42 percent interest a year.",
+        "The annual fee is nine hundred and ninety nine rupees on Family.",
+        "Everyday pays 1 percent back, up to 1,000 rupees a month.",
+        "Which one card would help you most? Tuesday at 11 is free.",
+        "A decision usually takes 5 working days.",
+        "Interest is 3.75 percent a month, about 37 rupees 50 on every thousand.",
+        BANK.scripts.key_facts["IB-HORIZON"],
+        "Horizon needs 1 lakh 50 thousand rupees a month, and Voyager 75,000.",
+    ],
+)
+def test_figures_in_the_records_are_accepted(said):
+    result = check(said)
+    assert (result.unknown, result.worked_out) == ([], [])
+
+
+def test_the_customers_own_figures_can_be_repeated():
+    assert not check("So 47,250 rupees a month.", "I spend 47,250 a month").unknown
+
+
+SHOP = "I spend 12,500 at the supermarket, 15,000 on school fees and 5,000 on the rest."
+TRAVEL = "I spend 45,000 rupees a month, and 10,000 of it is abroad."
+
+
+@pytest.mark.parametrize(
+    ("said", "heard"),
+    [
+        ("On Everyday that's 1,875 rupees a month in interest.", "I owe 50,000"),
+        ("Everyday interest would be 2,212 rupees with GST.", "I owe 50,000"),
+        ("On Family that's about 1,100 rupees back a month.", SHOP),
+        ("Family pays 625 rupees back at the supermarket.", SHOP),
+        ("Voyager would earn you about 55,000 miles a month.", TRAVEL),
+        ("Voyager's miles would be worth about 825 rupees a month.", TRAVEL),
+        ("With GST, Voyager's fee comes to about 3,539 rupees.", ""),
+        ("That's 26 months in the job.", "Two years and two months"),
+        ("You need 1 more month, and 40 thousand is short by 35,000.", "2 and 40,000"),
+        ("Taking out 40,000 in cash costs 1,000 rupees.", "I'd withdraw 40,000"),
+        ("Moving 70,000 rupees as a balance to Steady costs 2,100.", "I owe 70,000"),
+        ("Family gives 1,100, with 625 from the 5 percent.", SHOP),
+        ("On Family you'd earn 625 rupees, or 7,500 a year.", SHOP),
+        ("You reach Everyday's cashback cap at 1 lakh rupees a month.", ""),
+        ("Your card's 2 percent on 40,000 is 800.", "Mine pays 2 percent on 40,000"),
+        ("On Horizon that's 70 times 29.90 in interest.", "I owe 70,000"),
+        ("Steady is 1.99 percent a month, so about 796 rupees.", "I owe 40,000"),
+        ("Family pays about 690 back.", "30,000 a month, 12,000 on groceries"),
+        ("Voyager's miles give back 1.5 percent, or 3 percent abroad.", ""),
+    ],
+)
+def test_figures_worked_out_from_the_records_are_accepted(said, heard):
+    result = check(said, heard)
+    assert not result.unknown
+
+
+def test_it_says_how_a_figure_was_worked_out():
+    result = check("On Everyday that's 1,875 rupees a month in interest.", "50,000")
+    assert result.worked_out == ["1,875 rupees = 50,000 x 3.75%"]
+
+
+@pytest.mark.parametrize(
+    ("said", "heard"),
+    [
+        ("Voyager's annual fee is 1,999 rupees.", ""),
+        ("Voyager's interest is 45 percent a year.", ""),
+        ("Everyday pays 4 percent back.", ""),
+        ("Your limit would be 5 lakh rupees.", ""),
+        ("You get 8 lounge visits a year with Voyager.", ""),
+        ("On Everyday that's 2,875 rupees a month in interest.", "I owe 50,000"),
+        ("On Family that's about 3,400 rupees back a month.", SHOP),
+        ("Voyager would earn you about 80,000 miles a month.", TRAVEL),
+        ("A decision takes 12 working days.", ""),
+        ("Horizon earns 80 times as many miles.", "I owe 70,000"),
+        ("Family pays about 650 back.", "30,000 a month, 12,000 on groceries"),
+        ("Voyager's miles give back 4 percent.", ""),
+    ],
+)
+def test_invented_figures_are_caught(said, heard):
+    result = check(said, heard)
+    assert len(result.unknown) == 1
+    assert said in result.unknown[0]
+
+
+def test_a_fee_never_counts_as_spending():
+    figures = FigureCheck(BANK)
+    figures.hear("I spend 25,000 a month, and 10,000 of it is at the supermarket.")
+    figures.check("Family's annual fee is 999 rupees.")
+    figures.check("Family would earn you about 550 rupees back a month.")
+    assert len(figures.unknown) == 1
+
+
+def test_few_random_amounts_are_accepted():
+    context = "On Family, with GST, your cashback less the fee would be {} rupees."
+    amounts = [int(500 * 1.07**step) + 7 for step in range(60)]
+    heard = (SHOP, "I earn 1 lakh 10 thousand rupees and pay 30,000 on loans.")
+    accepted = [
+        each for each in amounts if not check(context.format(each), *heard).unknown
+    ]
+    assert len(accepted) <= len(amounts) / 10

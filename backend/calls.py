@@ -186,18 +186,36 @@ def callback_on(db: sqlite3.Connection, call_id: str) -> Callback | None:
     return next(map(read_callback, rows), None)
 
 
+def latest_check(db: sqlite3.Connection, call_id: str) -> list[rules.CardCheck]:
+    """Return the last eligibility check on a call, or nothing if there wasn't one."""
+    row = db.execute(
+        "SELECT result FROM eligibility_checks WHERE call_id = ? "
+        "ORDER BY check_id DESC LIMIT 1",
+        [call_id],
+    ).fetchone()
+    return CHECKS.validate_json(row["result"]) if row else []
+
+
+def no_card_is_likely(db: sqlite3.Connection, call_id: str) -> bool:
+    """Return whether the last eligibility check found no card at all."""
+    checks = latest_check(db, call_id)
+    return bool(checks) and not any(check.likely for check in checks)
+
+
 def finish(
     db: sqlite3.Connection, call_id: str, outcome: Outcome | None, at: dt.datetime
 ) -> None:
-    """End a call. Only a saved application or callback can count as one."""
+    """End a call. What was saved and checked counts for more than what Lakshmi says."""
     ON_SCREEN.pop(call_id, None)
-    if outcome in (None, "application", "callback"):
-        if application_on(db, call_id):
-            outcome = "application"
-        elif callback_on(db, call_id):
-            outcome = "callback"
-        else:
-            outcome = "no_outcome"
+    saved: Outcome | None = None
+    if application_on(db, call_id):
+        saved = "application"
+    elif callback_on(db, call_id):
+        saved = "callback"
+    if not saved and no_card_is_likely(db, call_id):
+        outcome = "not_eligible"
+    elif outcome in (None, "application", "callback"):
+        outcome = saved or "no_outcome"
     db.execute(
         "UPDATE calls SET status = 'ended', outcome = ?, ended_at = ? "
         "WHERE call_id = ?",
@@ -356,17 +374,12 @@ def application_refusal(
             f"You already have an application from this call, {saved.reference}. "
             "If you'd like another card too, I can book a callback."
         )
-    latest = db.execute(
-        "SELECT result FROM eligibility_checks WHERE call_id = ? "
-        "ORDER BY check_id DESC LIMIT 1",
-        [call_id],
-    ).fetchone()
-    if not latest:
+    checks = {check.card_id: check for check in latest_check(db, call_id)}
+    if not checks:
         return (
             "I haven't checked which cards you're likely to get yet. "
             "Can I ask about your age, your work and your income first?"
         )
-    checks = {check.card_id: check for check in CHECKS.validate_json(latest["result"])}
     if not checks[card.card_id].likely:
         likely = [
             CARDS[each].name.split()[-1]

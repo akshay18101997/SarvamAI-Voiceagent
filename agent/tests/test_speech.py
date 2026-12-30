@@ -24,6 +24,14 @@ async def spoken(text: str, size: int) -> str:
             "It's nine eight zero zero zero, zero zero one zero two. Is that right?",
         ),
         (
+            "It's 98000, 00102, on Tuesday.",
+            "It's nine eight zero zero zero, zero zero one zero two, on Tuesday.",
+        ),
+        (
+            "It's 9800 000 102.",
+            "It's nine eight zero zero zero, zero zero one zero two.",
+        ),
+        (
             "On +91 9800000102, yes?",
             "On plus nine one, nine eight zero zero zero, zero zero one zero two, yes?",
         ),
@@ -48,6 +56,7 @@ async def test_numbers_and_addresses_are_spelled_out(size, written, said):
         "Spend 1 lakh 80 thousand rupees a year.",
         "On Tuesday 12 January 2027 at 11:00.",
         "You need 3 months in your job.",
+        "Voyager needs 75,000, and Horizon 1,50,000, rupees a month.",
     ],
 )
 async def test_everything_else_is_left_alone(text):

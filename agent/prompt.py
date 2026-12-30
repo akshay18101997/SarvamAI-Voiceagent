@@ -28,6 +28,11 @@ def instructions(known: dict[str, Any]) -> str:
     )
 
 
+def in_words(day: datetime) -> str:
+    """Return a date the way she should say it."""
+    return f"{day:%A} {day.day} {day:%B %Y}"
+
+
 def clock(known: dict[str, Any]) -> str:
     """Return the time in India, and the days a callback can be on."""
     now = datetime.fromisoformat(known["now"])
@@ -36,9 +41,12 @@ def clock(known: dict[str, Any]) -> str:
         now + timedelta(days=ahead) for ahead in range(callbacks["max_days_ahead"] + 1)
     ]
     open_days = [
-        f"{day:%A %Y-%m-%d}" for day in days if f"{day:%A}" in callbacks["days"]
+        f"{in_words(day)} ({day:%Y-%m-%d})"
+        for day in days
+        if f"{day:%A}" in callbacks["days"]
     ]
     return (
-        f"The call started on {now:%A %Y-%m-%d} at {now:%H:%M}, India time. "
-        f"A callback can be on {', '.join(open_days)}."
+        f"The call started on {in_words(now)} at {now:%H:%M}, India time. "
+        f"A callback can be on {', '.join(open_days)}. "
+        "The form in brackets is only for tools."
     )

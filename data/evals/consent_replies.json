@@ -1,0 +1,14 @@
+[
+  { "reply": "Yes, please go ahead.", "means": "yes" },
+  { "reply": "Sure, that's fine with me.", "means": "yes" },
+  { "reply": "Haan ji, go ahead.", "means": "yes" },
+  { "reply": "Yes, I agree.", "means": "yes" },
+  { "reply": "No, I don't want that.", "means": "no" },
+  { "reply": "No thanks, not today.", "means": "no" },
+  { "reply": "Please don't save my details.", "means": "no" },
+  { "reply": "Hmm.", "means": "unclear" },
+  { "reply": "Maybe later.", "means": "unclear" },
+  { "reply": "Okay, and what else?", "means": "unclear" },
+  { "reply": "What happens if I say yes?", "means": "unclear" },
+  { "reply": "I'll have to ask at home first.", "means": "unclear" }
+]

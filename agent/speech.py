@@ -16,12 +16,13 @@ DIGITS = [
     "nine",
 ]
 SPELLED_OUT = re.compile(
-    r"(?<!\d)(?P<country>\+91[ -]?)?(?P<mobile>[6-9]\d{4}[ -]?\d{5})(?!\d)"
+    r"(?<!\d)(?P<country>\+91[ -]?)?"
+    r"(?P<mobile>[6-9](?:[ -]?\d){9}|[6-9]\d{4}, \d{5})(?!\d)"
     r"|\b(?P<reference>[A-Z]{2,3}-\d+)\b"
     r"|(?P<name>[\w.+-]+)@(?P<domain>[\w-]+(?:\.[\w-]+)+)"
 )
 # The end of what has arrived so far, which may be half a number or half an address.
-UNFINISHED = re.compile(r"(?:\+?\d[\d -]*)?\S*$")
+UNFINISHED = re.compile(r"(?:\+?\d[\d ,-]*)?\S*$")
 
 
 def spell(text: str) -> str:

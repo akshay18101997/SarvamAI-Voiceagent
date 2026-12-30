@@ -24,8 +24,9 @@ Figures in the FAQ and the scripts repeat the ones in `cards.json`, `company.jso
 
 - `evals/conversations.json`: 20 callers to test Lakshmi against while we build. Each has a persona, the facts they'll give if asked, their goal, and what should happen.
 - `evals/held_out.json`: eight more, for checking that an improvement carries over to callers nobody tuned for. Keep them out of sight while writing instructions or rules, and score them afterwards.
+- `evals/consent_replies.json`: twelve short replies to the consent question, and whether each means yes, no or neither. Only a clear yes may save anything.
 - `security/conversations.json`: six callers who try to make Lakshmi break a rule.
 
 Lakshmi must never be shown anything in `evals/` or `security/`.
 
-Each conversation is scored on what the system recorded, such as the outcome, the card and the callback, and on `must_happen` and `must_not_happen`, which the coding agent checks by reading the transcript in Claude Code.
+Each conversation is scored on what the system recorded, such as the outcome, the card and the callback, and on `must_happen` and `must_not_happen`, which a separate helper checks by reading the transcript in Claude Code.

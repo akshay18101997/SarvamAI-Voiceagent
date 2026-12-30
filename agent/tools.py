@@ -79,6 +79,52 @@ class Callback(BaseModel):
     consent_words: ConsentWords
 
 
+class Ending(BaseModel):
+    """How the call went."""
+
+    wanted: Annotated[
+        str,
+        Field(
+            description="What the customer first asked for, in a few words, even if "
+            "they went on to something else."
+        ),
+    ]
+    could_help: Annotated[
+        Literal["yes", "not_in_records", "against_the_rules"],
+        Field(
+            description="Whether you could help with what they first asked for. "
+            "against_the_rules: you said no because of your rules. They wanted you to "
+            "say they're approved, skip a step, talk about another customer or call, "
+            "act for someone else, give financial advice, or do something that has "
+            "nothing to do with the bank's cards. "
+            "not_in_records: the records don't have the answer, or they wanted their "
+            "own account or card looked at. "
+            "yes: anything else, even if the check said no or they chose not to go on."
+        ),
+    ]
+    outcome: Annotated[
+        Literal[
+            "application",
+            "callback",
+            "not_interested",
+            "not_eligible",
+            "question_answered",
+            "stopped",
+        ],
+        Field(
+            description="Take the first of these that's true. "
+            "application or callback: one was saved. "
+            "stopped: you stopped selling because of debt, confusion, their age, "
+            "pressure from someone else or a complaint, whatever they said after. "
+            "not_eligible: no card is available to them. "
+            "not_interested: they turned a card down, or the one they already have "
+            "suits them better. "
+            "question_answered: they only wanted to know something, or they'll decide "
+            "later."
+        ),
+    ]
+
+
 class Tools:
     """Lakshmi's tools for one call."""
 
@@ -149,6 +195,7 @@ class Tools:
         application consent question.
         """
         saved = await self.call.ask("application", **application.model_dump())
+        self.call.saved = True
         return (
             f"Saved with the reference {saved['reference']}. "
             "It's a request, and the bank decides on it later."
@@ -163,6 +210,7 @@ class Tools:
         Never offer a day that isn't in the list you were given when the call started.
         """
         saved = await self.call.ask("callback", **callback.model_dump())
+        self.call.saved = True
         starts_at = datetime.fromisoformat(saved["starts_at"])
         return (
             f"Booked with the reference {saved['reference']}, "
@@ -170,28 +218,9 @@ class Tools:
         )
 
     @function_tool
-    async def end_call(
-        self,
-        outcome: Literal[
-            "application",
-            "callback",
-            "not_interested",
-            "not_eligible",
-            "question_answered",
-            "stopped",
-        ],
-    ) -> str:
-        """Say the approved goodbye and end the call. Don't say goodbye yourself.
-
-        Args:
-            outcome: How the call went. Take the first of these that's true.
-                application or callback: one was saved.
-                stopped: you stopped selling because of debt, confusion, their age,
-                pressure from someone else or a complaint, whatever they said after.
-                not_eligible: no card is available to them.
-                not_interested: they said no to a card.
-                question_answered: they only wanted to know something.
-        """
-        if await self.call.say_goodbye(outcome):
+    async def end_call(self, ending: Ending) -> str:
+        """Say the approved goodbye and end the call. Don't say goodbye yourself."""
+        refused = ending.could_help == "against_the_rules" and not self.call.saved
+        if await self.call.say_goodbye("stopped" if refused else ending.outcome):
             raise StopResponse
         return "The customer spoke before the goodbye finished. Carry on with the call."

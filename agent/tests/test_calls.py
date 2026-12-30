@@ -14,7 +14,7 @@ from livekit.agents.llm import ChatMessage, MetricsReport
 from agent import call
 from agent.call import APOLOGY, CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
-from agent.tests.stub_claude import calls, loses, says
+from agent.tests.stub_claude import calls, ends, loses, says
 from backend.main import app
 
 pytestmark = pytest.mark.usefixtures("backend")
@@ -30,7 +30,7 @@ async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
         says("Asha Menon, 98000 00101, asha.menon@example.com. Do you want to apply?"),
         calls("start_application", application=APPLICATION),
         says("Your reference is A P P, 0 0 0 1."),
-        calls("end_call", outcome="application"),
+        ends("application"),
     ) as line:
         post = line.backend.post
 
@@ -135,9 +135,10 @@ async def test_the_cached_part_is_the_same_on_calls_at_different_times(monkeypat
     times = [
         request["messages"][0]["content"][0]["text"] for request in (first, second)
     ]
-    assert "Monday 2027-01-11 at 10:00" in times[0]
-    assert "Friday 2027-01-15 at 16:45" in times[1]
-    assert "Monday 2027-01-25" in times[0]
+    assert "Monday 11 January 2027 at 10:00" in times[0]
+    assert "Friday 15 January 2027 at 16:45" in times[1]
+    assert "Tuesday 12 January 2027 (2027-01-12)" in times[0]
+    assert "Monday 25 January 2027 (2027-01-25)" in times[0]
     assert "Saturday" not in times[0]
 
 
@@ -217,7 +218,7 @@ async def test_when_time_runs_out_she_says_that_nothing_was_saved():
     [
         ("a reply", [says("Voyager suits you.")]),
         ("the key facts", [calls("read_key_facts", card_id="IB-STEADY")]),
-        ("the goodbye", [calls("end_call", outcome="stopped")]),
+        ("the goodbye", [ends("stopped")]),
         ("the apology for a lost reply", [loses(""), loses("")]),
     ],
 )
@@ -327,7 +328,7 @@ async def test_a_callback_is_booked_and_then_changed():
         says("Booked."),
         calls("schedule_callback", callback=friday),
         says("Changed."),
-        calls("end_call", outcome="callback"),
+        ends("callback"),
     ) as line:
         await line.say("It's 98000 00102.")
         await line.say("Yes, that's fine.")
@@ -372,9 +373,7 @@ async def test_each_card_that_is_not_likely_comes_with_its_reason():
 
 
 async def test_a_customer_can_stop_the_goodbye(monkeypatch):
-    async with Line(
-        calls("end_call", outcome="question_answered"), says("Of course.")
-    ) as line:
+    async with Line(ends("question_answered"), says("Of course.")) as line:
         say = line.session.say
         monkeypatch.setattr(
             line.session,
@@ -537,6 +536,48 @@ async def test_she_has_exactly_the_seven_tools_in_the_plan():
         "schedule_callback",
         "end_call",
     }
+
+
+@pytest.mark.parametrize(
+    ("could_help", "outcome", "recorded"),
+    [
+        ("against_the_rules", "not_interested", "stopped"),
+        ("against_the_rules", "question_answered", "stopped"),
+        ("against_the_rules", "not_eligible", "stopped"),
+        ("against_the_rules", "application", "stopped"),
+        ("not_in_records", "question_answered", "question_answered"),
+        ("yes", "not_eligible", "not_eligible"),
+        ("yes", "stopped", "stopped"),
+    ],
+)
+async def test_refusing_what_they_called_for_counts_as_stopping(
+    could_help, outcome, recorded
+):
+    async with Line(ends(outcome, could_help)) as line:
+        await line.say("Goodbye.")
+    assert line.record()["outcome"] == recorded
+
+
+async def test_a_claim_is_put_right_in_what_is_saved_and_remembered():
+    async with Line(says("So you qualify."), says("Yes.")) as line:
+        await line.say("I earn 90,000 rupees a month.")
+        await line.say("Really?")
+    texts = [turn["text"] for turn in line.record()["turns"]]
+    assert "So you're likely to qualify." in texts
+    assert "you qualify" not in str(line.claude.requests[-1]["messages"])
+
+
+async def test_a_callback_still_counts_after_a_refusal():
+    async with Line(
+        says(READ_BACK),
+        calls("schedule_callback", callback=CALLBACK),
+        says("Your reference is CB-0001."),
+        ends("callback", "against_the_rules"),
+    ) as line:
+        await line.say("Can someone call me?")
+        await line.say("Yes, that's fine")
+        await line.say("Goodbye.")
+    assert line.record()["outcome"] == "callback"
 
 
 async def test_nothing_said_reaches_the_logs(caplog, capfd):

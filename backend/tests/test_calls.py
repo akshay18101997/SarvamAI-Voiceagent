@@ -272,6 +272,30 @@ def test_a_hang_up_gets_the_outcome_that_was_saved(claimed):
     assert outcomes == ["no_outcome", "callback", "application", "application"]
 
 
+@pytest.mark.parametrize("claimed", [None, "stopped", "question_answered", "callback"])
+def test_a_call_where_no_card_is_likely_counts_as_not_eligible(claimed):
+    line = Line()
+    line.lakshmi("eligibility", **{**ASHA, "monthly_income": 1000})
+    line.lakshmi("end", outcome=claimed)
+    assert line.record()["outcome"] == "not_eligible"
+
+
+def test_only_the_last_check_decides_whether_someone_is_eligible():
+    line = Line()
+    line.lakshmi("eligibility", **{**ASHA, "monthly_income": 1000})
+    line.lakshmi("eligibility", **ASHA)
+    line.lakshmi("end", outcome="not_interested")
+    assert line.record()["outcome"] == "not_interested"
+
+
+def test_a_callback_counts_even_when_no_card_is_likely():
+    line = Line()
+    line.lakshmi("eligibility", **{**ASHA, "monthly_income": 1000})
+    line.lakshmi("callback", **CALLBACK)
+    line.lakshmi("end", outcome="callback")
+    assert line.record()["outcome"] == "callback"
+
+
 def test_a_call_that_does_not_exist_is_not_found():
     path = "/api/calls/none/end"
     response = client.post(path, json={"outcome": None}, headers=LAKSHMI)
