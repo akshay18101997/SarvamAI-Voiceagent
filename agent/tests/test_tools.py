@@ -133,6 +133,15 @@ async def test_showing_a_card_puts_it_on_the_page():
     assert page.json()["card"]["name"] == "India Bharat Family"
 
 
+@pytest.mark.parametrize(
+    ("card_id", "reminds"), [("IB-STEADY", True), ("IB-VOYAGER", False)]
+)
+async def test_showing_a_card_that_takes_a_balance_brings_a_reminder(card_id, reminds):
+    async with Line(calls("show_card", card_id=card_id), says("Here.")) as line:
+        await line.say("I owe 70,000 on another bank's card.")
+        assert ("the months without interest" in line.tool_result()) == reminds
+
+
 async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():
     taken = {key: APPLICATION[key] for key in ("full_name", "mobile", "email")}
     async with Line(calls("show_details", details=taken), says(READ_BACK)) as line:

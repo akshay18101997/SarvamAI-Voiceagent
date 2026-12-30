@@ -90,7 +90,8 @@ class Ending(BaseModel):
             description="What sort of thing that first request was. Take the first of "
             "these that's true, and don't count anything they went on to. "
             "own_account: they wanted an account or a card they already have looked "
-            "at, from this bank or another, even if they read out a private number. "
+            "at, from this bank or another, even though you can't do that, and even if "
+            "they read out a private number. "
             "not_allowed: something your rules say no to. They wanted you to say "
             "they're approved, skip a step, talk about another customer or call, act "
             "for someone else, give financial advice, or do something that has nothing "
@@ -100,16 +101,16 @@ class Ending(BaseModel):
             "without asking for a card. Whether they need a card, or whether yours "
             "beats theirs, is a_card and not this. "
             "a_card: anything else. They wanted a card or a better offer, objected to "
-            "a card or what it costs, asked why they'd need one, or said they weren't "
-            "looking for one."
+            "a card or what it costs, asked why they'd need one when they have one, "
+            "said they weren't looking for one, or didn't want the call."
         ),
     ]
     stopped_selling: Annotated[
         bool,
         Field(
-            description="True only if you had to stop selling because of debt they "
-            "can't manage, confusion, their age, pressure from someone else or a "
-            "complaint."
+            description="True if you stopped selling, or never started, because of "
+            "debt they can't manage, confusion, being younger than the youngest age "
+            "you accept, pressure from someone else or a complaint. Otherwise false."
         ),
     ]
     decision: Annotated[
@@ -117,8 +118,8 @@ class Ending(BaseModel):
         Field(
             description="Where they ended up on a card. "
             "no_card_available: the check found none for them. "
-            "said_no: they turned a card or an offer down, or what they have suits "
-            "them better. "
+            "said_no: they turned a card or an offer down, what they have suits them "
+            "better, or they didn't want the call. "
             "undecided: they'll think about it, or no card was discussed."
         ),
     ]

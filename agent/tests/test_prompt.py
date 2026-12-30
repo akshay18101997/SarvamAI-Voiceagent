@@ -33,7 +33,9 @@ async def test_the_cached_part_is_the_same_on_calls_at_different_times(monkeypat
     assert "Monday 11 January 2027 at 10:00" in times[0]
     assert "Friday 15 January 2027 at 16:45" in times[1]
     assert "Tuesday 12 January 2027 (2027-01-12)" in times[0]
-    assert "Monday 25 January 2027 (2027-01-25)" in times[0]
+    assert "Next week: Monday 18 January 2027 (2027-01-18)" in times[0]
+    assert "The week after: Monday 25 January 2027 (2027-01-25)" in times[0]
+    assert "This week: Friday 15 January 2027 (2027-01-15)" in times[1]
     assert "Saturday" not in times[0]
 
 

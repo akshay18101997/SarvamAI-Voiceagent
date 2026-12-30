@@ -16,7 +16,7 @@ class Tools:
 
     def __init__(self, call: LiveCall) -> None:
         self.call = call
-        self.names = {card["card_id"]: card["name"] for card in call.known["cards"]}
+        self.cards = {card["card_id"]: card for card in call.known["cards"]}
 
     @function_tool
     async def show_card(self, card_id: str) -> str:
@@ -27,7 +27,7 @@ class Tools:
             card_id: The card's id in the records.
         """
         await self.call.ask("card", card_id=card_id)
-        return tool_replies.card_shown(self.names[card_id])
+        return tool_replies.card_shown(self.cards[card_id])
 
     @function_tool
     async def check_eligibility(self, customer: Customer) -> str:
@@ -35,7 +35,7 @@ class Tools:
         answered every question, and never guess an answer.
         """
         checks = await self.call.ask("eligibility", **customer.model_dump())
-        return tool_replies.cards_checked(checks, self.names)
+        return tool_replies.cards_checked(checks, self.cards)
 
     @function_tool
     async def read_key_facts(self, card_id: str) -> str:

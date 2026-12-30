@@ -392,7 +392,7 @@ The pilot works and is online. Version 1.1 makes what it saves and how it's scor
 | All 26 test customers are 22 to 58, live in India and have a PAN and an Aadhaar | Adds five customers of kinds nobody has tested |
 | Names and emails are often misheard. On one test call, a misheard email and three dropped connections used up all 8 minutes | Lets the customer type them |
 
-The figure checker needs no work. Today's version, run again on the 228 calls from those six runs, flags one, and Lakshmi was wrong in it: she said "three times" where the records make it one and a half.
+Today's figure checker, run again on the 228 calls from those six runs, flags one, and Lakshmi was wrong in it: she said "three times" where the records make it one and a half. The baseline in Phase 9 then showed two mistakes of its own, so those are fixed too: it couldn't turn 96 months into eight years, and it refused a true figure when she spoke of the other cards without naming one.
 
 ### Decisions for the owner
 
@@ -415,7 +415,7 @@ Each has a suggestion, so one yes can cover them all.
 
 ### Design decisions for 1.1
 
-**The outcome is worked out after the goodbye.** Today Claude fills in four answers while it's ending the call, and the code turns them into an outcome. Instead, once the caller has gone, Haiku reads the whole call and picks one outcome from short definitions. Nobody is waiting, so it costs the customer no time. It also covers a caller who hangs up, which is `no_outcome` today unless something was saved or the check found no card. What was saved still decides `application` and `callback`, and a check that found no card still decides `not_eligible`. If Haiku doesn't answer within 10 seconds, the outcome is `no_outcome`. This is built only if the trial in Phase 9 shows that it's better.
+**The outcome is worked out after the goodbye.** Today Claude fills in four answers while it's ending the call, and the code turns them into an outcome. Instead, once the caller has gone, Haiku reads the whole call and picks one outcome from short definitions. Nobody is waiting, so it costs the customer no time. It also covers a caller who hangs up, which is `no_outcome` today unless something was saved or the check found no card. What was saved still decides `application` and `callback`, and a check that found no card still decides `not_eligible`. If Haiku doesn't answer within 10 seconds, the outcome is `no_outcome`. This was to be built only if the trial in Phase 9 showed that it's better. It didn't reach the target, so Claude still fills in the four answers.
 
 **Typed details follow the same rules as spoken ones.**
 
@@ -439,12 +439,11 @@ Each has a suggestion, so one yes can cover them all.
 
 ### Phase 9: Fair scores, and customers nobody has tested
 
-- [ ] The five new customers are in `data/evals/conversations.json`, as CNV-021 to CNV-025. They're written from the bank's rules and not from what Lakshmi does today, and `--check` says they fit
+- [x] The five new customers are in `data/evals/conversations.json`, as CNV-021 to CNV-025. They're written from the bank's rules and not from what Lakshmi does today, and `--check` says they fit
 - [ ] A full run before anything about Lakshmi changes, judged by a separate helper. `docs/STATUS.md` records the scores as they are
-- [ ] A separate helper labels 40 saved calls where nothing was saved, using the definitions and the words of the call alone. They include at least 10 that were labeled wrongly
-- [ ] The new way of working out the outcome runs three times on those 40, for at most $0.15. It's used only if it's right at least 38 times in each run and beats what was recorded at the time. Otherwise it's dropped, and `docs/STATUS.md` says so
-- [ ] If it's used: `end_call` has no inputs, and tests with a scripted Claude cover a goodbye, a caller who hangs up, no answer from Haiku, and a saved application that beats what Haiku says
-- [ ] When she shows a card that can take over a balance, the tool's reply reminds her to give the fee, the months without interest and the rate after that, if the customer owes money on another bank's card
+- [x] A separate helper labels 40 saved calls where nothing was saved, using the definitions and the words of the call alone. They include at least 10 that were labeled wrongly
+- [x] The new way of working out the outcome runs three times on those 40, for at most $0.15. It's used only if it's right at least 38 times in each run and beats what was recorded at the time. Otherwise it's dropped, and `docs/STATUS.md` says so. On December 30, 2026 it was right 34 times in each run, for $0.015, so it was dropped
+- [x] When she shows a card that can take over a balance, the tool's reply reminds her to give the fee, the months without interest and the rate after that, if the customer owes money on another bank's card
 - [ ] `npm run check` passes
 
 ### Phase 10: Type your details

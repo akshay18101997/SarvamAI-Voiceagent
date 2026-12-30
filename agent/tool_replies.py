@@ -11,6 +11,10 @@ KEY_FACTS_CUT_SHORT = (
     "The customer interrupted, so the key facts don't count as read. "
     "Answer them, then offer to read the key facts again."
 )
+EXPLAIN_MOVING = (
+    "If they owe money on another bank's card, explain moving it to this one as you "
+    "recommend it: the fee, the months without interest and the rate after that."
+)
 GOODBYE_CUT_SHORT = (
     "The customer spoke before the goodbye finished. Carry on with the call."
 )
@@ -24,15 +28,18 @@ def refused(why: str) -> str:
     )
 
 
-def card_shown(name: str) -> str:
-    """Say which card is on the screen."""
-    return f"The {name} card is on the customer's screen."
+def card_shown(card: dict[str, Any]) -> str:
+    """Say which card is on the screen, and what to explain if it takes a balance."""
+    shown = f"The {card['name']} card is on the customer's screen."
+    return f"{shown} {EXPLAIN_MOVING}" if card["balance_transfer"] else shown
 
 
-def cards_checked(checks: list[dict[str, Any]], names: dict[str, str]) -> str:
+def cards_checked(
+    checks: list[dict[str, Any]], cards: dict[str, dict[str, Any]]
+) -> str:
     """Give each card a line of its own, with the reason if it isn't likely."""
     return "\n".join(
-        f"{names[check['card_id']]}: "
+        f"{cards[check['card_id']]['name']}: "
         + ("likely" if check["likely"] else f"not at the moment. {check['reason']}")
         for check in checks
     )
