@@ -2,7 +2,7 @@
 # No key is in this file: Render asks for each one marked "sync: false".
 services:
   - type: web
-    name: lakshmi-voice-demo # The public address, so it has no bank's name in it.
+    name: SarvamAI-voiceagent # The public address comes from this. It has no bank's name in it.
     runtime: python
     plan: free
     region: singapore # Render has none in India. A region can't be changed later.

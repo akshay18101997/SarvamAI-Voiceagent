@@ -6,7 +6,7 @@ A person does every step here. Nothing goes online by itself: a push to GitHub d
 
 | Part | Where it runs | Region | Settings file |
 |---|---|---|---|
-| Backend and web app | Render, service `lakshmi-voice-demo` | Singapore. Render has none in India | `render.yaml` |
+| Backend and web app | Render, service `SarvamAI-voiceagent` | Singapore. Render has none in India | `render.yaml` |
 | Lakshmi | LiveKit Cloud, agent `lakshmi-online` | `ap-south`, which is Mumbai | `Dockerfile`, `.dockerignore`, `livekit.toml` |
 
 Neither region can be changed later. You would have to create the service or the agent again.
@@ -21,7 +21,7 @@ Neither region can be changed later. You would have to create the service or the
 | `AGENT_API_KEY` | A new one, not the one in `.env` | You paste it | In `.env.online` | Yes |
 | `DESK_PASSCODE` | A new one, not the one in `.env` | You paste it | Never | Yes |
 | `ANTHROPIC_API_KEY` | From the Claude Console, best as a new key | Never | In `.env.online` | Yes |
-| `BACKEND_URL` | The public address, such as `https://lakshmi-voice-demo.onrender.com` | Not needed | In `.env.online` | No |
+| `BACKEND_URL` | The public address, such as `https://sarvamai-voiceagent.onrender.com` | Not needed | In `.env.online` | No |
 | `LAKSHMI_NAME` | `lakshmi-online`, the same in both | In `render.yaml` | In the `Dockerfile` | No |
 | `VISITOR_HEADER` | `CF-Connecting-IP` | In `render.yaml` | Not needed | No |
 | `CALLS` | Leave it out. `off` stops new calls | You add it when you need it | Not needed | No |
