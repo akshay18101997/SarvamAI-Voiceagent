@@ -40,7 +40,7 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 | Request | Refused unless |
 |---|---|
 | Start an application | the latest eligibility check on this call makes the card likely, that card's key facts were read right through on this call, Lakshmi read the name, mobile and email back, the customer clearly said yes to the consent question in words they really said on this call, and this call has no application yet |
-| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, Lakshmi read the name and mobile back, and the customer clearly said yes in words they really said on this call. A second one on the same call changes the first: it keeps its reference and gets the new time |
+| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, on a day that isn't one of the bank's holidays, Lakshmi read the name and mobile back, and the customer clearly said yes in words they really said on this call. A second one on the same call changes the first: it keeps its reference and gets the new time |
 | Save any detail | the mobile is ten digits starting with 6 to 9, with or without +91, and the email is well formed. Every mobile is saved as `+91 98000 00101` |
 | Save anything at all | Lakshmi has joined the call, and it hasn't ended |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
@@ -379,7 +379,7 @@ Go online. The owner first asked for a private GitHub repository, and chose on D
 
 ## Version 1.1
 
-The pilot works and is online. Version 1.1 makes what it saves and how it's scored dependable, and lets a customer type their details instead of spelling them. It adds no new kind of call. It's planned as Phases 8 to 11, and nothing in it is built yet.
+The pilot works and is online. Version 1.1 makes what it saves and how it's scored dependable, and lets a customer type their details instead of spelling them. It adds no new kind of call. It's planned as Phases 8 to 11.
 
 ### Why these changes
 
@@ -427,14 +427,14 @@ Each has a suggestion, so one yes can cover them all.
 
 ### Phase 8: Save every ending, and know the holidays
 
-- [ ] **(person)** Agree to the five decisions above, or change them
+- [x] **(person)** Agree to the five decisions above, or change them. The owner agreed to all five on December 30, 2026
 - [ ] **(person)** On January 1, when the speech credit starts again: one call to the version that's online now. Ask the annual fee of Everyday and which card is best for travel. If she doesn't answer, that gets fixed before anything else. `docs/STATUS.md` records the reply times by stage
-- [ ] A test that failed before the fix: something said while the call is being saved is saved once, in its place, and the call has its ending
-- [ ] A test that failed before the fix: a tool cancelled while it waits for a save doesn't cancel the save, and the call has its ending
-- [ ] The holidays are in `data/company.json`, each with its name and date. A callback on one is refused with 409, and the reason names the holiday
-- [ ] The days Lakshmi is given at the start of a call leave the holidays out
-- [ ] Callback tests, with the clock fixed at Monday January 18, 2027, 10:00 India time. Accepted: January 25 and 27 at 11:00. Refused: January 26 at 11:00
-- [ ] `uv run -m agent.evaluate --check` says that every test customer still fits the rules
+- [x] A test that failed before the fix: something said while the call is being saved is saved once, in its place, and the call has its ending
+- [x] A test that failed before the fix: a tool cancelled while it waits for a save doesn't cancel the save, and the call has its ending
+- [x] The holidays are in `data/company.json`, each with its name and date. A callback on one is refused with 409, and the reason names the holiday
+- [x] The days Lakshmi is given at the start of a call leave the holidays out
+- [x] Callback tests, with the clock fixed at Monday January 18, 2027, 10:00 India time. Accepted: January 25 and 27 at 11:00. Refused: January 26 at 11:00
+- [x] `uv run -m agent.evaluate --check` says that every test customer still fits the rules
 - [ ] `npm run check` passes
 
 ### Phase 9: Fair scores, and customers nobody has tested

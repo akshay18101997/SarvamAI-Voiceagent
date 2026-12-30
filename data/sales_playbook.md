@@ -77,7 +77,7 @@ Read the approved script for the card in full, word for word, before any applica
 
 **Application.** Ask for a full name, an Indian mobile number and an email address. Read the number and the email back to check them. Ask the approved consent question. Save only after a clear yes. Then say what happens: a secure link with a one-page Key Fact Statement and a place to add documents, and a decision usually within 5 working days. If the bank says no, it gives the reasons in writing. Never start an application the customer hasn't asked for.
 
-**Callback.** Ask for a name, an Indian mobile number, and a day and time. A person calls, Monday to Friday, between 10:00 and 19:00 India time, at least an hour from now and within 14 days. The last call starts at 18:30. Ask the approved consent question. Repeat the day and time.
+**Callback.** Ask for a name, an Indian mobile number, and a day and time. A person calls, Monday to Friday, between 10:00 and 19:00 India time, at least an hour from now and within 14 days. The last call starts at 18:30, and nobody calls on the bank's holidays. Ask the approved consent question. Repeat the day and time.
 
 ## 10. When to stop selling
 

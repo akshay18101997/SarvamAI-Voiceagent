@@ -46,9 +46,10 @@ class FigureCheck:
         self.by_card = {
             card.card_id: known_from(card.model_dump()) for card in bank.cards
         }
-        self.shared = known_from(
-            bank.company.model_dump(exclude={"calls"}), bank.eligibility.model_dump()
+        settings = bank.company.model_dump(
+            exclude={"calls": True, "callbacks": {"holidays"}}
         )
+        self.shared = known_from(settings, bank.eligibility.model_dump())
         answers = known_from([faq.answer for faq in bank.faqs])
         of_cards = set().union(*(known.others for known in self.by_card.values()))
         self.shared.others |= answers.others - of_cards

@@ -88,6 +88,12 @@ def test_times_are_in_india_time():
     )
 
 
+def test_the_faq_names_every_holiday():
+    [answer] = [e["answer"] for e in load("faq.json") if e["faq_id"] == "FAQ-044"]
+    for holiday in load("company.json")["callbacks"]["holidays"]:
+        assert holiday["name"] in answer
+
+
 def test_the_records_count_in_lakh_and_crore():
     for path in [*DATA.glob("*.json"), DATA / "sales_playbook.md"]:
         text = path.read_text(encoding="utf-8").replace("Never say million", "")

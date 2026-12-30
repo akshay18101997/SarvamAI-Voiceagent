@@ -37,6 +37,14 @@ async def test_the_cached_part_is_the_same_on_calls_at_different_times(monkeypat
     assert "Saturday" not in times[0]
 
 
+async def test_a_holiday_isnt_offered_for_a_callback(monkeypatch):
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-18T10:00:00+05:30")
+    async with Line(says("Hello.")) as line:
+        await line.say("Hi")
+    days = line.claude.requests[0]["messages"][0]["content"][0]["text"]
+    assert "Monday 25 January 2027 (2027-01-25), Wednesday 27 January 2027" in days
+
+
 async def test_claude_gets_every_record_but_not_the_key_facts_to_reword():
     async with Line(says("Hello.")) as line:
         await line.say("Hi")

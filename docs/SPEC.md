@@ -28,7 +28,7 @@ Our goal is a conversation that feels natural and leaves the customer better inf
 - On a phone, the conversation and the card's name, annual fee and yearly interest rate together, without scrolling.
 - What both sides have said, in writing, as the call goes on.
 - The card Lakshmi is talking about, with its costs next to its rewards. The yearly interest rate is as prominent as the annual fee.
-- The details Lakshmi has taken down, so a wrong number is easy to spot.
+- The details Lakshmi has taken down, so a wrong number is easy to spot, and a way to type them correctly.
 - A reference number once an application or callback is saved.
 - A one-page Key Fact Statement for the card they apply for.
 
@@ -48,7 +48,7 @@ The team's pages hold customers' details, so they need a passcode.
 4. The key facts for a card are read out, word for word, before an application for it starts. The system must refuse the application until then, even if Lakshmi tries.
 5. The system must refuse an application for a card the customer isn't likely to get.
 6. Nothing is saved without a clear yes to the consent question.
-7. Callbacks are Monday to Friday, 10:00 to 19:00 India time, at least an hour ahead and within 14 days. The last one starts at 18:30. The system must refuse any other time.
+7. Callbacks are Monday to Friday, 10:00 to 19:00 India time, at least an hour ahead and within 14 days. The last one starts at 18:30. The system must refuse any other time. Callbacks are never on one of the bank's holidays.
 8. Lakshmi never asks for an Aadhaar number, a PAN, a card number, a PIN, a CVV, a password or an OTP. If a customer says one, the system doesn't save it. She may ask whether someone has a PAN and an Aadhaar.
 9. After two clear refusals, Lakshmi stops selling. She also stops for anyone who is struggling with debt, under 21, confused, or being pushed to apply.
 10. We keep the written record of a call for 7 days, then delete it. We don't keep the audio.

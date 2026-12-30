@@ -105,10 +105,19 @@ class CallLimits(Record):
     crashed_minutes: int
 
 
+class Holiday(Record):
+    """A day the bank is closed, on the same date every year."""
+
+    name: str
+    month: int
+    day: int
+
+
 class Callbacks(Record):
     """When a person can call a customer back."""
 
     days: list[str]
+    holidays: list[Holiday]
     opens: ClockTime
     closes: ClockTime
     slot_minutes: int

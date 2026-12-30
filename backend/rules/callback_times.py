@@ -11,6 +11,14 @@ def spoken(at: time) -> str:
     return f"{at:%I:%M %p}".lstrip("0").replace(":00", "")
 
 
+def holiday_on(day: date, company: Company) -> str | None:
+    """Return the name of the bank's holiday on a day, or None if it's open."""
+    for holiday in company.callbacks.holidays:
+        if (holiday.month, holiday.day) == (day.month, day.day):
+            return holiday.name
+    return None
+
+
 def problem_with(day: date, at: time, now: datetime, company: Company) -> str | None:
     """Return what's wrong with a time for a callback, or None if it's fine."""
     hours = company.callbacks
@@ -37,6 +45,8 @@ def problem_with(day: date, at: time, now: datetime, company: Company) -> str | 
             f"We can only book calls up to {hours.max_days_ahead} days ahead, "
             "so please pick an earlier day."
         )
+    if holiday := holiday_on(day, company):
+        return f"We're closed that day, for {holiday}."
     return None
 
 

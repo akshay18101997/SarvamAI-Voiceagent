@@ -37,13 +37,14 @@ def clock(known: dict[str, Any]) -> str:
     """Return the time in India, and the days a callback can be on."""
     now = datetime.fromisoformat(known["now"])
     callbacks = known["settings"]["callbacks"]
+    holidays = {(each["month"], each["day"]) for each in callbacks["holidays"]}
     days = [
         now + timedelta(days=ahead) for ahead in range(callbacks["max_days_ahead"] + 1)
     ]
     open_days = [
         f"{in_words(day)} ({day:%Y-%m-%d})"
         for day in days
-        if f"{day:%A}" in callbacks["days"]
+        if f"{day:%A}" in callbacks["days"] and (day.month, day.day) not in holidays
     ]
     return (
         f"The call started on {in_words(now)} at {now:%H:%M}, India time. "

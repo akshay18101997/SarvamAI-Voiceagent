@@ -53,6 +53,21 @@ def test_callback_times_we_refuse(when, reason):
     assert "We call Monday to Friday, from 10 AM to 7 PM India time." in said
 
 
+@pytest.mark.parametrize(
+    ("day", "accepted"),
+    [("2027-01-25", True), ("2027-01-26", False), ("2027-01-27", True)],
+)
+def test_nobody_calls_on_a_holiday(day, accepted):
+    now = MONDAY + timedelta(days=7)
+    start = datetime.fromisoformat(f"{day}T11:00")
+    said = callback_refusal(start.date(), start.time(), now, BANK.company)
+    if accepted:
+        assert said is None
+    else:
+        assert said
+        assert said.startswith("We're closed that day, for Republic Day.")
+
+
 def test_the_callback_hours_come_from_the_records():
     hours = BANK.company.callbacks.model_copy(
         update={"opens": time(9), "days": ["Tuesday", "Saturday"]}
