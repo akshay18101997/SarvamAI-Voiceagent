@@ -21,6 +21,9 @@ playwright-report/
 e2e/screenshots/
 .playwright-mcp/
 
+# The copy of Lakshmi's files that npm run pack:lakshmi makes
+.lakshmi/
+
 # Local databases
 *.db
 

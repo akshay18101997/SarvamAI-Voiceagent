@@ -82,14 +82,25 @@ AGENT_API_KEY=the new one from step 2
 ANTHROPIC_API_KEY=the lakshmi-online one
 ```
 
-4. Create the agent. Always name the file, as here. Without it, the tool offers to send your whole `.env`.
+4. Copy Lakshmi's committed files into a folder of their own, `.lakshmi`. The tool takes any folder with a `package.json` for a Node.js agent, and ours has one for the web app.
 
 ```
-lk agent create --region ap-south --secrets-file .env.online
+npm run pack:lakshmi
 ```
 
-5. When `lk agent status` says she's running, delete `.env.online`. LiveKit keeps the values, and never shows them again.
-6. Commit `livekit.toml`, which the tool writes. It holds the agent's ID and no key.
+5. Create the agent from that folder. Always name the file, as here. Without it, the tool offers to send your whole `.env`.
+
+```
+lk agent create --region ap-south --secrets-file .env.online .lakshmi
+```
+
+6. Copy `livekit.toml`, which the tool writes, into the project folder, and commit it. It holds the agent's ID and no key.
+
+```
+cp .lakshmi/livekit.toml .
+```
+
+7. When `lk agent status` says she's running, delete `.env.online`. LiveKit keeps the values, and never shows them again.
 
 ## Step 5: Check it
 
@@ -99,7 +110,7 @@ Open the address, tick the box and start a call. On LiveKit's free plan, Lakshmi
 
 1. Commit and push.
 2. **Backend, web app, `data/` or `backend/instructions.md`:** on Render, **Manual Deploy**, then **Deploy latest commit**.
-3. **`agent/`:** `lk agent deploy` in the project folder. It sends the files as they are on your computer, so commit first.
+3. **`agent/`, the `Dockerfile` or the Python packages:** `npm run pack:lakshmi`, then `lk agent deploy .lakshmi`. It sends the committed files, so commit first.
 4. If both changed, deploy the backend first. Lakshmi reads her instructions and the bank's records from it at the start of each call.
 
 On Render's free service, every deploy or restart deletes the saved calls and starts the day's count of calls again.
@@ -119,7 +130,8 @@ Our logs hold no names, numbers, words or internet addresses. Lakshmi's have the
 
 ```
 git switch --detach THE-COMMIT
-lk agent deploy
+npm run pack:lakshmi
+lk agent deploy .lakshmi
 git switch master
 ```
 

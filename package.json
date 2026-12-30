@@ -12,6 +12,7 @@
     "dev:agent": "uv run -m agent dev",
     "dev:web": "vite web",
     "build": "vite build web",
+    "pack:lakshmi": "git clean -fdXq .lakshmi && git ls-files Dockerfile .dockerignore pyproject.toml uv.lock livekit.toml agent | git checkout-index -f --stdin --prefix=.lakshmi/",
     "check:keys": "uv run -m agent.check",
     "format": "uv run ruff format && prettier --write -u web e2e *.config.*",
     "check": "npm run check:python && npm run check:ts && npm run e2e",
