@@ -440,7 +440,7 @@ Each has a suggestion, so one yes can cover them all.
 - [x] The days Lakshmi is given at the start of a call leave the holidays out
 - [x] Callback tests, with the clock fixed at Monday January 18, 2027, 10:00 India time. Accepted: January 25 and 27 at 11:00. Refused: January 26 at 11:00
 - [x] `uv run -m agent.evaluate --check` says that every test customer still fits the rules
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ### Phase 9: Fair scores, and customers nobody has tested
 
@@ -473,8 +473,8 @@ Each has a suggestion, so one yes can cover them all.
 - [x] **(person)** Say when to score the 8. They're scored once, and nothing about Lakshmi changes because of it
 - [x] A separate helper with a fresh start has reviewed the changes since version 1.0, and what it found is fixed or listed in `docs/STATUS.md`
 - [x] The files and the new commits have been searched for keys, transcripts and databases, and none was found
-- [ ] **(person)** Agree to the push, then to the deploy on Render, then to the update of Lakshmi on LiveKit, in that order
-- [ ] On the public address: the page loads with the demo notice, the settings that come with a call list the holidays, and the form's operation returns 404 for an unknown call
+- [x] **(person)** Agree to the push, then to the deploy on Render, then to the update of Lakshmi on LiveKit, in that order
+- [x] On the public address: the page loads with the demo notice, the settings that come with a call list the holidays, and the form's operation returns 404 for an unknown call
 - [ ] **(person)** The five voice calls from Phase 7, on this version, with one where the email is typed. They also cover the three from Phase 6. After each one, compare the reply times by stage with the two-second target, and say how she sounded
 - [ ] `docs/STATUS.md` has the scores, the reply times and the known gaps, and `npm run check` passes
 

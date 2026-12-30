@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. Phase 11 has had its three rounds of changes and a fourth that the owner agreed to, and round 4 met every target. She then passed 6 of the 8 held-out customers. None of it is on GitHub or online yet.
+Version 1.1 is online, and nobody has called it yet. It was released on December 31, 2026, from commit `3b7561a`: the web page and the backend on Render, and Lakshmi on LiveKit as version `z7aPnUT92MGd`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the owner's test call and the five voice calls, which wait for LiveKit's free speech to start again on January 1.
 
 ## What's built
 
