@@ -249,8 +249,19 @@ class LiveCall:
         await self.saving.caught_up()
         try:
             async with asyncio.timeout(SECONDS_TO_SAVE):
-                while not await self.saving.save_the_end(self.outcome):
+                while not await self.save_the_end():
                     await asyncio.sleep(1)
         except TimeoutError:
             logger.error("the end of the call wasn't saved")
         await self.backend.client.aclose()
+
+    async def save_the_end(self) -> bool:
+        """Return whether the backend answered, and so has everything said."""
+        try:
+            await self.saving.send_unsaved()
+            await self.backend.post("end", outcome=self.outcome)
+        except Refused:
+            logger.error("the backend refused to end the call")
+        except httpx.HTTPError:
+            return False
+        return True

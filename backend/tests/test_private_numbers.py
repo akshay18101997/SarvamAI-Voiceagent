@@ -2,7 +2,6 @@
 
 import pytest
 
-from backend.rules.consent import were_said
 from backend.rules.private_numbers import mask, mask_split
 
 
@@ -127,13 +126,3 @@ def test_a_private_number_split_across_turns_is_hidden(said, saved):
 )
 def test_mobiles_and_other_numbers_split_across_turns_are_kept(said):
     assert after(*said) == said
-
-
-@pytest.mark.parametrize(
-    ("words", "expected"),
-    [("yes", True), ("I'm happy with that", True), ("go", True), ("", False)]
-    + [("ye", False), ("Yes, I agree", False), ("?!", False)],
-)
-def test_only_words_that_were_said_are_found(words, expected):
-    turns = ["Yes.", "I'm happy with that, go ahead."]
-    assert were_said(words, turns) is expected

@@ -138,3 +138,21 @@ async def test_a_private_number_is_hidden_from_the_saved_turns():
     assert line.transcript()[1] == ("caller", "My Aadhaar is [hidden].")
     assert not re.search(r"2345", str(line.record()))
     assert os.environ["INDIA_BHARAT_DB"]
+
+
+async def test_a_goodbye_heard_while_words_are_sent_still_gives_the_outcome(
+    monkeypatch,
+):
+    async with Line() as line:
+        send = line.backend.client.post
+
+        async def finish_the_goodbye(path, **options):
+            line.call.outcome = "stopped"
+            return await send(path, **options)
+
+        await line.call.saving.caught_up()
+        monkeypatch.setattr(line.backend.client, "post", finish_the_goodbye)
+        line.call.saving.unsaved.append(
+            {"speaker": "lakshmi", "text": "Goodbye.", "wait_seconds": None}
+        )
+    assert line.record()["outcome"] == "stopped"

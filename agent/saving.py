@@ -64,14 +64,3 @@ class Saving:
             except Refused:
                 logger.warning("the backend refused to save something said")
             self.unsaved.pop(0)
-
-    async def save_the_end(self, outcome: str | None) -> bool:
-        """Return whether the backend answered, and so has everything said."""
-        try:
-            await self.send_unsaved()
-            await self.backend.post("end", outcome=outcome)
-        except Refused:
-            logger.error("the backend refused to end the call")
-        except httpx.HTTPError:
-            return False
-        return True
