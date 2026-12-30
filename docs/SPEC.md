@@ -51,11 +51,11 @@ The team's pages hold customers' details, so they need a passcode.
 7. Callbacks are Monday to Friday, 10:00 to 19:00 India time, at least an hour ahead and within 14 days. The last one starts at 18:30. The system must refuse any other time.
 8. Lakshmi never asks for an Aadhaar number, a PAN, a card number, a PIN, a CVV, a password or an OTP. If a customer says one, the system doesn't save it. She may ask whether someone has a PAN and an Aadhaar.
 9. After two clear refusals, Lakshmi stops selling. She also stops for anyone who is struggling with debt, under 21, confused, or being pushed to apply.
-10. We keep the written record of a call. We don't keep the audio.
-11. A call lasts at most 8 minutes. The page is open to the public, so the system also limits how many calls run at once and how many one visitor can make.
+10. We keep the written record of a call for 7 days, then delete it. We don't keep the audio.
+11. A call lasts at most 8 minutes. The page is open to the public, so the system also limits how many calls run at once, how many one visitor can make and how many there are in a day, and calls can be switched off quickly.
 12. The test callers in `data/evals/` and `data/security/` are for checking Lakshmi's work. Lakshmi must never see them.
 13. Amounts are in Indian rupees, in lakh and crore and never million: `₹1,25,000` on screen, "1 lakh 25 thousand rupees" when spoken. Fees and interest don't include GST, so Lakshmi says "plus 18 percent GST".
-14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to Bharat Bank or any other real bank. Please don't give real personal details." The approved opening says that it's a demo too. Wherever a page says that someone will call or send a link, it adds: "This is a demo, so nobody will contact you."
+14. This is a demo, and the bank is made up. Every page shows this notice: "Demo only. India Bharat Bank is a made-up bank, not connected to Bharat Bank or any other real bank. Please don't give real personal details." Before a call starts, the visitor ticks "I understand this is a demo and not a real bank". The approved opening says that it's a demo too. Wherever a page says that someone will call or send a link, it adds: "This is a demo, so nobody will contact you."
 15. Every date, time and saved record is in India time, `Asia/Kolkata`, which is UTC+5:30. Pages write them the Indian way: Tuesday, 12 January 2027, 11:00 AM.
 16. Customers must live in India and have both a PAN and an Aadhaar. Mobile numbers are +91 and ten digits starting with 6 to 9.
 17. Documents are the PAN, the Aadhaar, and salary slips, or income tax returns for someone self employed. They go through the secure link, never the call.

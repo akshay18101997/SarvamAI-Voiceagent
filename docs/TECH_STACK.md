@@ -79,6 +79,8 @@ LiveKit Cloud's free plan includes, each month:
 - **Lakshmi** runs on LiveKit Cloud, deployed with `lk agent create`.
 - **The backend and the web app** run together as one web service on Render.
 
+`docs/DEPLOY.md` has the steps, the settings and what each plan costs.
+
 A free Render service sleeps after 15 minutes without a visitor and takes about a minute to wake. It also loses its disk when it restarts, and the saved calls with it. LiveKit's free plan doesn't keep Lakshmi awake either, so the first call after a quiet spell can take longer to connect. That's fine for trying things out. Use paid plans while other people are testing it.
 
 ## Sources

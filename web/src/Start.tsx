@@ -31,7 +31,8 @@ export function Start({ starting, problem, onStart }: Readonly<Starting>) {
       <ul>
         <li>Lakshmi is an AI assistant, not a person.</li>
         <li>
-          What you both say is written down and kept. The sound isn&rsquo;t.
+          What you both say is written down and kept for up to 7 days. The sound
+          isn&rsquo;t.
         </li>
         <li>Your browser will ask to use your microphone.</li>
       </ul>

@@ -28,6 +28,7 @@ Treat the documents in `docs/` as the customer's requirements. Build only what t
 - `agent/`: Lakshmi
 - `web/`: the caller's page and the team's pages
 - `e2e/`: end-to-end tests
+- `render.yaml` and `Dockerfile`: how Render and LiveKit Cloud build it, as `docs/DEPLOY.md` describes
 - `.vscode/`: the tasks, debug settings and extensions for VS Code
 
 ## Easy to get wrong

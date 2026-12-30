@@ -67,7 +67,9 @@ FIGURE = re.compile(
 # "Twice the miles" compares two cards. "Three times a year" doesn't.
 COMPARES = re.compile(r"\btimes (?!a |an |each |per |in )")
 SENTENCES = re.compile(r"(?<=[.?!])\s+")
+HALF = re.compile(r"\b(?<!and a )half (?:of|is|goes|abroad|in)\b", re.IGNORECASE)
 MOST_TERMS = 3
+FAIR_ROUNDING = 0.02  # "Roughly 5,000" is fair for 5,062, and not for 5,400.
 
 
 @dataclass(frozen=True)
@@ -171,6 +173,8 @@ def same(said: float, exact: float) -> bool:
     """Return whether a figure is the exact one, or a fair rounding of it."""
     if abs(said - exact) < 1:
         return True
+    if said % 1000 == 0 and abs(said - exact) <= min(500, exact * FAIR_ROUNDING):
+        return True
     size = floor(log10(abs(exact))) if exact else 0
     steps = [10 ** (size - digits) for digits in (1, 2, 3)]
     return any(said % step == 0 and abs(said - exact) <= step / 2 for step in steps)
@@ -210,6 +214,8 @@ class FigureCheck:
             self.remember(figure)
             if figure.value in self.amounts:
                 self.spending.append(figure.value)
+                if HALF.search(text):  # "1 lakh a month, about half of it abroad"
+                    self.amounts.append(figure.value / 2)
 
     def remember(self, figure: Figure) -> None:
         """Keep an amount that a later figure could be worked out from."""
@@ -316,13 +322,18 @@ class FigureCheck:
                 yield exact * (1 + gst / 100), f"{how} + {gst:g}% GST"
         yield from self.sums(turn, cards, said, own)
         if "mile" in turn:
-            yield from self.worth_of_miles(cards)
             yield from self.spending_to_cover_a_fee(cards)
-        if any(word in turn for word in ("back", "percent", "earn")):
-            for amount, how in self.cashback(cards):
-                yield amount, how
-                if "year" in turn:
-                    yield amount * 12, f"({how}) x 12 months"
+        for amount, how in self.rewards(turn, cards):
+            yield amount, how
+            if "year" in turn:
+                yield amount * 12, f"({how}) x 12 months"
+
+    def rewards(self, turn: str, cards: list[Card]) -> Iterator[tuple[float, str]]:
+        """Work out what the miles or the cashback on the spending are worth."""
+        if "mile" in turn:
+            yield from self.worth_of_miles(cards)
+        if any(word in turn for word in ("back", "percent", "earn", "a year")):
+            yield from self.cashback(cards)
 
     def sums(
         self, turn: str, cards: list[Card], said: list[float], own: list[float]

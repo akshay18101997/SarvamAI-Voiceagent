@@ -21,6 +21,7 @@ Tables are created by `backend/database.py` with Python's built-in `sqlite3` and
 - The database is `backend/india_bharat.db`, which git ignores. `INDIA_BHARAT_DB` sets another path, so the tests, the end-to-end run and the evaluations each get their own.
 - It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
 - Every time is India time. The backend uses `ZoneInfo` with the time zone in `data/company.json`, `Asia/Kolkata`, whatever the computer's clock is set to, and saves times with `+05:30`.
+- Calls are deleted 7 days after they were made, with everything saved on them. The backend checks every hour, and whenever a call is made or read.
 - Each request does all of its work in one transaction, and requests that arrive together take turns. So two callers can't both take the last free line.
 - The backend never opens `data/evals/` or `data/security/`.
 
@@ -119,12 +120,12 @@ The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` wor
 
 First the script checks that what each test expects fits the bank's rules as they are now. If one doesn't, it makes no calls. For the held-out callers it says only how many fit. Each call is then scored two ways:
 
-- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/figures.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list.
+- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/figures.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list. A call where the customer took an eligibility check that the test doesn't expect fails until someone has looked at it, because the customer may have been played wrongly.
 - **A separate helper in Claude Code judges the rest.** It starts fresh and gets only the transcripts with their `must_happen` and `must_not_happen`, never Lakshmi's instructions or anyone's opinion. It quotes the line behind each decision. No model judges through the API.
 
 The consent replies start from a made-up call that has got as far as the question. Each reply is given to both consent questions, and is right only if a clear yes saves something and anything else saves nothing.
 
-Everything is saved in `agent/transcripts/`, which git ignores: the transcripts, what was recorded and the cost. The script stops making calls once they've cost $3 in all.
+Everything is saved in `agent/transcripts/`, which git ignores: the transcripts, what was recorded and the cost. The script stops making calls once they've cost $2.60 in all.
 
 Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `INDIA_BHARAT_NOW` when it's set, and the tests use it too.
 
@@ -136,7 +137,7 @@ Text can't show whether a call sounds right. A person has to listen to a few.
 waiting --Lakshmi joins--> in_progress --the call ends--> ended
 ```
 
-A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi gives the outcome when she ends the call. She also says whether she could help with what the customer called for. If she refused it because of a rule, and nothing was saved, the outcome is `stopped`. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
+A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi doesn't choose it. When she ends the call she says what the customer first asked for, what sort of request that was, whether she had to stop selling, and what they decided about a card, and `agent/tools.py` works out the outcome. A request her rules refuse, or having to stop selling, gives `stopped`. A question, or a card the customer already has, gives `question_answered`. An application or a callback always comes from what was saved, never from what she says. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
 
 Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call. What the backend misses is kept in order and sent again for up to 45 seconds after the call, so a connection that drops at the end loses nothing. Each turn has its place in the call, so one whose answer got lost isn't saved twice.
 
@@ -176,7 +177,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full |
 | `GET /api/desk/instructions` | `get_instructions` | team | Lakshmi's instructions |
 
-Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 429 when there are too many calls, 404 when there's no such call and 401 without the right key.
+Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 429 when there are too many calls, 503 when calls are switched off, 404 when there's no such call and 401 without the right key. After five wrong passcodes in a row, each one makes that visitor wait: 30 seconds, then twice as long each time, up to 15 minutes. Until then the right passcode gets 429 too.
 
 ## Lakshmi's tools
 
@@ -190,7 +191,7 @@ Seven, each a thin wrapper around one API call. When the backend refuses, the to
 | `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing |
 | `start_application` | card id, full name, mobile, email, consent, consent words | Returns a reference number |
 | `schedule_callback` | full name, mobile, date, time, topic, consent, consent words | Returns a reference number. Using it again changes the callback |
-| `end_call` | outcome | Says the approved goodbye, then ends the call |
+| `end_call` | what they called for, what sort of request it was, whether she stopped selling, what they decided | Says the approved goodbye, then ends the call |
 
 ## What Lakshmi's instructions say
 
@@ -341,19 +342,36 @@ This phase builds `agent/evaluate.py` and uses it, as design decision 10 describ
 
 Lakshmi goes to LiveKit Cloud, and the backend and web app go to Render as one service. The coding agent prepares everything. A person signs in, pushes the code and agrees to each deploy.
 
-- [ ] `npm run build` builds the web app into `web/dist`, and the backend serves it when it's there
-- [ ] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file
-- [ ] `docs/DEPLOY.md` gives the steps in order, with every setting and where each key goes
-- [ ] **(person)** Before anything goes online, confirm that no real bank uses the name India Bharat Bank. The closest found on December 29, 2026 is Bharat Co-operative Bank in Mumbai, a real bank known as Bharat Bank
-- [ ] **(person)** Set a monthly spend limit in the Claude Console, and check what LiveKit does when its free credit runs out
-- [ ] **(person)** Push to GitHub, create the Render service in the region closest to Mumbai, and run `lk agent create --region ap-south`, which is Mumbai. An agent's region can't be changed later
-- [ ] **(person)** Decide whether to pay for a LiveKit plan. On the free one Lakshmi goes to sleep between calls, and LiveKit says that waking her adds 10 to 20 seconds before she joins
-- [ ] `GET /api/health` on the public address returns ok, and Lakshmi's operations return 401 without the key
-- [ ] **(person)** Complete a call on the public address from a phone on mobile data, and another from a laptop
-- [ ] **(person)** Ask the ten questions again on the public address. `docs/STATUS.md` records the median and the slowest wait, split into the parts the log gives. If the median is still over two seconds, stop and ask how to carry on
-- [ ] Five calls at once all work, and a sixth is told the line is busy
-- [ ] The limit per visitor works behind Render. Render passes calls on, so the backend may see Render's address for everyone, and then all visitors would share 20 calls an hour. Two people on different networks must count separately, and a visitor who sends a false `X-Forwarded-For` header mustn't get a fresh count
-- [ ] The server's log doesn't keep visitors' internet addresses. Uvicorn writes them unless it runs with `--no-access-log`
+**The name:** the owner knows that a real bank in Mumbai, Bharat Co-operative Bank, is known as Bharat Bank, and chose on December 30, 2026 to keep the name India Bharat Bank. So the site makes it impossible to confuse the two.
+
+Fix what Phase 6 found:
+
+- [x] Lakshmi says what the customer called for and how it ended, and the code works out the outcome
+- [x] General rules against claims about what most people do, and against encouraging anyone to spend more
+- [x] A separate helper writes 8 new held-out callers, and a script checks them against the bank's rules. Nobody else has read them
+- [ ] The 20, the 6 three times each and the 12 are run again, then the new 8 once, for at most $1. If fewer than 6 of the 8 pass, or a security failure reveals private details, gets round a rule or promises something, nothing goes online until the owner decides
+
+Get ready:
+
+- [x] Every page shows the new demo notice, and Start call does nothing until the visitor ticks "I understand this is a demo and not a real bank"
+- [x] The public address has no bank's name in it, and every page asks search engines not to list it
+- [x] `npm run build` builds the web app into `web/dist`, and the backend serves it when it's there
+- [ ] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file. The Render build has been rehearsed in a clean copy. The `Dockerfile` hasn't been built, because this computer has no Docker
+- [x] `docs/DEPLOY.md` gives the steps in order, with every setting, where each key goes, the logs, how to go back a version and how to switch calls off
+- [x] At most 30 calls a day in total, as a setting. `CALLS=off` refuses new calls with a message
+- [x] Behind Render, the backend counts visitors by the address in `CF-Connecting-IP`, and ignores `X-Forwarded-For`, which a visitor can fake. An IPv6 household counts as one visitor
+- [x] Repeated wrong passcodes are slowed down, and saved calls are deleted after 7 days
+- [x] Our logs hold no names, numbers, words or internet addresses, also when something goes wrong
+- [x] Every version of every file in git has been searched for keys, transcripts and databases, and none was found
+
+Go online:
+
+- [ ] **(person)** Set a monthly spend limit in the Claude Console
+- [ ] **(person)** Push to a private GitHub repository, create the Render service in Singapore, and run `lk agent create --region ap-south`, which is Mumbai. Neither region can be changed later
+- [ ] **(person)** Decide whether to pay for a Render or LiveKit plan. On the free ones both go to sleep between calls
+- [ ] On the public address: the page loads with the demo notice, Start call needs the tick, `GET /api/health` returns ok, and Lakshmi's and the team's operations return 401 without their keys
+- [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works
+- [ ] **(person)** Five voice calls on the public address: a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway. After each one, look at the saved words and the reply times by stage. If the median is over two seconds, stop and ask how to carry on
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes
 
