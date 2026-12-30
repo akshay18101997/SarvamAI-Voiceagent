@@ -424,8 +424,9 @@ Each has a suggestion, so one yes can cover them all.
 - The page sends the details to the backend, which checks them exactly as it checks Lakshmi's and keeps them in memory only, until the customer clearly says yes.
 - The page then tells Lakshmi that something was typed, with a LiveKit remote procedure call that carries no details. She fetches them from the backend, reads them back and asks the consent question as usual. If that message gets lost, she still can't save the wrong thing, because of the next rule.
 - The backend refuses an application or a callback unless those exact details are on the screen. So what's saved is always what the customer could see. Capital letters and spacing don't count as a difference.
-- When the details on the screen change, whether they were typed or spoken, they need a new read-back and a new yes.
-- What Lakshmi heard can't replace what was typed until she has read the typed details back. Otherwise a name she misheard a moment earlier could overwrite the right one.
+- Only a read-back and a yes from after the details went on the screen count. When they change, whether they were typed or spoken, they need both again.
+- What Lakshmi heard can't replace what was typed until she has read the typed details back. Otherwise a name she misheard a moment earlier could overwrite the right one. She can add an email that was left out at any time.
+- Details can be typed about 20 times on one call. Each version has to be hidden in the saved words when the call ends, and thousands would hold up everyone else's calls.
 - A name can't have digits in it or be longer than 100 characters, because anyone with a call's id can send one and it goes to Claude.
 - The form says that this is a demo and to use made-up details, and it turns off the browser's autofill, which would offer real ones.
 

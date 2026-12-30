@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
+from backend.calls.on_screen import MOST_CHANGES
 from backend.main import app
 from backend.tests.line import APPLICATION, CALLBACK, Line, database, ring, rows
 
@@ -177,9 +178,48 @@ def test_a_yes_to_other_details_doesnt_count_once_they_change():
     assert line.lakshmi("application", **asked).status_code == 200
 
 
+def test_a_yes_from_before_anything_was_shown_doesnt_count():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    line.show(APPLICATION)
+    line.read_back(APPLICATION)
+    refused = line.lakshmi("application", **APPLICATION)
+    assert "I need a clear yes" in refused.json()["detail"]
+    line.said("Yes, please go ahead.")
+    assert line.lakshmi("application", **APPLICATION).status_code == 200
+
+
+def test_lakshmi_can_add_an_email_to_what_was_typed():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    type_in(line.call_id, email=None)
+    line.read_back({**TYPED, "email": None})
+    line.said("Yes, and it's asha.menon@example.com.")
+    refused = line.lakshmi("application", **APPLICATION)
+    assert "Your email isn't on your screen yet." in refused.json()["detail"]
+    assert line.save("application", **APPLICATION).status_code == 200
+
+
+def test_an_email_can_be_added_before_what_was_typed_is_read_back():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    type_in(line.call_id, email=None)
+    assert line.show({**APPLICATION, "full_name": "Usha Menon"}).status_code == 409
+    assert line.show(APPLICATION).status_code == 204
+    assert line.page()["details"]["email"] == APPLICATION["email"]
+    assert line.show({**APPLICATION, "full_name": "Usha Menon"}).status_code == 409
+
+
+def test_details_cant_be_typed_without_end():
+    line = Line()
+    line.lakshmi("key-facts", card_id="IB-VOYAGER")
+    codes = [type_in(line.call_id).status_code for _ in range(MOST_CHANGES + 2)]
+    assert codes == [*[200] * (MOST_CHANGES + 1), 409]
+
+
 def test_a_callback_doesnt_need_the_email_on_the_screen():
     line = Line()
-    line.lakshmi("details", **{**CALLBACK, "email": "rohan.das@example.com"})
+    line.agree_to({**CALLBACK, "email": "rohan.das@example.com"})
     assert line.lakshmi("callback", **CALLBACK).status_code == 200
 
 

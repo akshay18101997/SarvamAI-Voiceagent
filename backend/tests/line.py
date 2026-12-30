@@ -54,8 +54,7 @@ class Line:
         self.call_id = ring(visitor).json()["call_id"]
         self.lakshmi("start")
         for details in [APPLICATION, CALLBACK]:
-            read_back = f"{details['full_name']}, {details['mobile']}"
-            self.said(f"{read_back}, {details.get('email')}", speaker="lakshmi")
+            self.read_back(details)
         self.said("Yes, please go ahead.")
 
     def said(self, text: str, speaker: str = "caller") -> None:
@@ -74,17 +73,25 @@ class Line:
         return self.client.post(path, json=body, headers=LAKSHMI)
 
     def save(self, action: str, **asked: object) -> Response:
-        """Put the details on the screen, as Lakshmi does, then ask to save them."""
-        shown = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
-        self.lakshmi("details", **shown)
+        """Have the customer see, hear and agree to the details, then save them."""
+        self.agree_to(asked)
         return self.lakshmi(action, **asked)
 
     def agree_to(self, asked: dict) -> None:
-        """Read back details that replace others, and have the customer say yes."""
-        shown = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
-        self.lakshmi("details", **shown)
-        self.said(", ".join(filter(None, shown.values())), speaker="lakshmi")
+        """Show details and read them back, and have the customer say yes."""
+        self.show(asked)
+        self.read_back(asked)
         self.said("Yes, please go ahead.")
+
+    def show(self, asked: dict) -> Response:
+        """Put details on the customer's screen."""
+        shown = {name: asked.get(name) for name in ("full_name", "mobile", "email")}
+        return self.lakshmi("details", **shown)
+
+    def read_back(self, details: dict) -> None:
+        """Say the details, as Lakshmi does before she asks whether they're right."""
+        said = f"{details['full_name']}, {details['mobile']}, {details.get('email')}"
+        self.said(said, speaker="lakshmi")
 
     def page(self) -> dict:
         """Return what the caller sees."""

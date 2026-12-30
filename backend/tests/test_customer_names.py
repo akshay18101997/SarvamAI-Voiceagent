@@ -90,6 +90,12 @@ def test_everything_else_is_kept(text):
     assert hide_customer([("lakshmi", text)], **DETAILS) == [text]
 
 
+def test_a_name_that_is_also_a_word_leaves_the_word_alone():
+    said = "You will pay nothing, Will, and the bill may come in May."
+    kept = "You will pay nothing, [hidden], and the bill may come in [hidden]."
+    assert hidden(said, name="Will May") == kept
+
+
 def talk(line: Line) -> None:
     """Give Asha's details, as on a real call."""
     line.said("What's your full name?", speaker="lakshmi")
@@ -111,6 +117,16 @@ def test_who_someone_is_is_hidden_when_they_agreed_to_nothing(outcome):
     assert "I spend 25,000 rupees a month." in said
 
 
+def test_a_refusal_doesnt_undo_hiding_who_someone_is(monkeypatch):
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:00:00+05:30")
+    line = Line()
+    line.show({**CALLBACK, "full_name": "Zubeida Khan"})
+    line.said("Thank you, Zubeida.", speaker="lakshmi")
+    monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T11:00:00+05:30")
+    assert line.client.get("/api/calls/no-such-call").status_code == 404
+    assert "Zubeida" not in str(line.record()["turns"])
+
+
 def test_who_someone_is_is_hidden_when_a_call_crashes(monkeypatch):
     monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:00:00+05:30")
     line = Line()
@@ -128,6 +144,6 @@ def test_nothing_is_hidden_once_they_agreed_to_something(action):
     talk(line)
     asha = {key: APPLICATION[key] for key in ("full_name", "mobile")}
     asked = {"application": APPLICATION, "callback": {**CALLBACK, **asha}}
-    assert line.lakshmi(action, **asked[action]).status_code == 200
+    assert line.save(action, **asked[action]).status_code == 200
     line.lakshmi("end", outcome=action)
     assert "Asha Menon, on 98000 00101." in line.transcript()

@@ -40,6 +40,7 @@ def test_the_team_sees_a_call_in_full():
     line = Line()
     line.ready_for("IB-VOYAGER")
     line.lakshmi("turns", place=3, speaker="lakshmi", text="Hello", wait_seconds=1.8)
+    line.turns += 1
     line.save("application", **APPLICATION)
     line.lakshmi("end", outcome=None)
     record = line.record()

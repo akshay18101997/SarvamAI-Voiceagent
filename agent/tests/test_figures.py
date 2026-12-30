@@ -161,10 +161,16 @@ def test_invented_figures_are_caught(said, heard):
         "Horizon's fee is 2,999 rupees. Our other cards cost less.",
         "Horizon needs more. Cards that start at 45,000 may be closer.",
         "Horizon suits you best. Unlike most travel cards, it costs 499 rupees.",
+        "Horizon suits you best. Compared with other cards, the fee is 499 rupees.",
     ],
 )
 def test_talk_of_other_cards_doesnt_excuse_a_wrong_figure(said):
     assert len(check(said, "").unknown) == 1
+
+
+def test_cards_that_start_lower_can_be_named_beside_one_that_needs_more():
+    said = "Horizon needs more. If it helps, there are cards that start at 25,000."
+    assert not check(said, "").unknown
 
 
 def test_a_fee_never_counts_as_spending():

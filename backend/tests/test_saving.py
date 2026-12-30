@@ -3,7 +3,7 @@
 import logging
 import socket
 
-from backend.tests.line import APPLICATION, CALLBACK, NOW, Line, database
+from backend.tests.line import APPLICATION, CALLBACK, NOW, Line, database, rows
 
 
 def test_private_numbers_are_hidden_in_everything_said():
@@ -71,6 +71,7 @@ def test_nothing_a_customer_says_reaches_the_logs(caplog, capfd):
     line.save("application", **APPLICATION)
     line.save("application", **APPLICATION)
     line.save("callback", **CALLBACK)
+    assert rows("applications") == rows("callbacks") == 1
     line.lakshmi("end", outcome=None)
     printed = caplog.text + "".join(capfd.readouterr())
     for private in ["Asha", "Rohan", "98000", "asha.menon", "mangoes", "Horizon"]:
@@ -89,6 +90,5 @@ def test_nothing_is_sent_to_another_computer(monkeypatch):
     line = Line()
     line.ready_for("IB-VOYAGER")
     assert line.save("application", **APPLICATION).status_code == 200
-    line.agree_to(CALLBACK)
     assert line.save("callback", **CALLBACK).status_code == 200
     assert set(reached) <= {"127.0.0.1", "::1"}

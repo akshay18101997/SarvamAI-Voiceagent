@@ -14,7 +14,8 @@ FAIR_ROUNDING = 0.02  # "Roughly 5,000" is fair for 5,062, and not for 5,400.
 # "Twice the miles" compares two cards. "Three times a year" doesn't.
 COMPARES = re.compile(r"\btimes (?!a |an |each |per |in )")
 SENTENCES = re.compile(r"(?<=[.?!])\s+")
-ONE_CARD = re.compile(r"\b(?:it|its|it's|this)\b", re.IGNORECASE)
+# Such as "cards that start at 25,000 a month", which isn't about the card she named.
+ANY_CARD = re.compile(r"\bcards that\b", re.IGNORECASE)
 
 
 def same(said: float, exact: float) -> bool:
@@ -26,11 +27,6 @@ def same(said: float, exact: float) -> bool:
     size = floor(log10(abs(exact))) if exact else 0
     steps = [10 ** (size - digits) for digits in (1, 2, 3)]
     return any(said % step == 0 and abs(said - exact) <= step / 2 for step in steps)
-
-
-def is_about_any_card(sentence: str) -> bool:
-    """Return whether it's like "Cards that start at 25,000", and not about one card."""
-    return "cards" in sentence.lower() and not ONE_CARD.search(sentence)
 
 
 def known_from(*records: Any) -> Known:
@@ -74,7 +70,7 @@ class FigureCheck:
         named = self.named_in(text)
         self.talking_about = named or self.talking_about
         for sentence in SENTENCES.split(text):
-            about_any = is_about_any_card(sentence) and not self.named_in(sentence)
+            about_any = ANY_CARD.search(sentence) and not self.named_in(sentence)
             cards = self.bank.cards if about_any or not named else named
             for figure in read_figures(sentence):
                 self.sort(figure, sentence, text.lower(), cards)

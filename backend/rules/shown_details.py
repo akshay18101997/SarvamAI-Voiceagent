@@ -8,6 +8,13 @@ def tidy(text: str | None) -> str:
     return " ".join((text or "").split()).casefold()
 
 
+def same_details(
+    ones: Mapping[str, str | None], others: Mapping[str, str | None]
+) -> bool:
+    """Return whether each of these details is the same as the other one."""
+    return all(tidy(text) == tidy(others[name]) for name, text in ones.items())
+
+
 def shown_details_refusal(
     asked: Mapping[str, str | None], shown: Mapping[str, str | None]
 ) -> str | None:
@@ -15,8 +22,13 @@ def shown_details_refusal(
 
     The customer may have typed a correction that Lakshmi hasn't heard about.
     """
-    if all(tidy(text) == tidy(shown[name]) for name, text in asked.items()):
+    if same_details(asked, shown):
         return None
+    if same_details({name: asked[name] for name in asked if shown[name]}, shown):
+        return (
+            "Your email isn't on your screen yet. "
+            "I'll put it there now, so please check it."
+        )
     return (
         "The details on your screen are different: "
         f"{', '.join(text for text in shown.values() if text)}. "

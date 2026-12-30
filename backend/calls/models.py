@@ -9,6 +9,7 @@ from backend.records import CARDS
 from backend.rules.consent import Agreement
 from backend.rules.contact_details import email_address, full_name, indian_mobile
 from backend.rules.private_numbers import mask
+from backend.rules.shown_details import same_details
 
 Status = Literal["waiting", "in_progress", "ended"]
 Outcome = Literal[
@@ -79,6 +80,12 @@ class Details(BaseModel):
     def read_aloud(self) -> list[str]:
         """Return what Lakshmi has to say when she reads them back."""
         return read_aloud(self.full_name, self.mobile, self.email)
+
+    def only_lacks_an_email(self, other: "Details") -> bool:
+        """Return whether the other details are these ones with an email added."""
+        return not self.email and same_details(
+            self.model_dump(exclude={"email"}), other.model_dump(exclude={"email"})
+        )
 
 
 class ApplicationRequest(BaseModel):

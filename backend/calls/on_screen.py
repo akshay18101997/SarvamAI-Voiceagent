@@ -4,7 +4,7 @@ They're in memory only, so they're never in the database.
 """
 
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from backend.calls.models import Details
 from backend.calls.saved import application_on, find, key_facts_heard, said_on, turns_on
@@ -17,20 +17,20 @@ class OnScreen:
     """What one caller sees, and what they saw before it changed."""
 
     details: Details
-    typed: bool = False
-    # How many things had been said when these replaced others. A yes from before then
-    # was to the others.
-    said_before: int = 0
-    earlier: list[Details] = field(default_factory=list)
+    typed: bool
+    said_before: int  # How many things. A yes from before then was to something else.
+    earlier: list[Details]
 
 
 ON_SCREEN: dict[str, OnScreen] = {}
+# Each one has to be hidden in the whole call as it ends, so there can't be thousands.
+MOST_CHANGES = 20
 
 
-def replace(
+def put_up(
     db: sqlite3.Connection, call_id: str, details: Details, *, typed: bool
 ) -> None:
-    """Change what's on a caller's screen, so that it needs a new yes."""
+    """Put details on a caller's screen, where they need a yes of their own."""
     before = ON_SCREEN.get(call_id)
     ON_SCREEN[call_id] = OnScreen(
         details,
@@ -40,28 +40,33 @@ def replace(
     )
 
 
-def type_in(db: sqlite3.Connection, call_id: str, details: Details) -> None:
-    """Put what the customer typed on their screen."""
-    replace(db, call_id, details, typed=True)
+def type_in(db: sqlite3.Connection, call_id: str, details: Details) -> str | None:
+    """Put what the customer typed on their screen, or return why it can't go there."""
+    shown = ON_SCREEN.get(call_id)
+    if shown and len(shown.earlier) >= MOST_CHANGES:
+        return "These have changed too many times. Please tell Lakshmi instead."
+    put_up(db, call_id, details, typed=True)
+    return None
 
 
 def write_down(db: sqlite3.Connection, call_id: str, details: Details) -> str | None:
     """Put what Lakshmi heard on the screen, or return why it can't go there.
 
     What the customer typed stays until she has read it back, because she may have
-    misheard them before they typed it.
+    misheard them before they typed it. She can still add an email they left out.
     """
     shown = ON_SCREEN.get(call_id)
     if not shown:
-        ON_SCREEN[call_id] = OnScreen(details)
+        put_up(db, call_id, details, typed=False)
         return None
     different = shown_details_refusal(details.model_dump(), shown.details.model_dump())
     if not different:
         return None
     said = said_about_them(db, call_id).by_lakshmi
-    if shown.typed and not were_read_back(shown.details.read_aloud(), said):
+    unheard = shown.typed and not were_read_back(shown.details.read_aloud(), said)
+    if unheard and not shown.details.only_lacks_an_email(details):
         return different
-    replace(db, call_id, details, typed=False)
+    put_up(db, call_id, details, typed=unheard)
     return None
 
 

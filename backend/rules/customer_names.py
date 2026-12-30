@@ -75,30 +75,21 @@ def names_given(turns: list[tuple[str, str]]) -> set[str]:
     return names
 
 
-def whole_words(words: set[str], flags: int = 0) -> list[re.Pattern[str]]:
-    """Return a pattern for any of these words, or nothing if there aren't any."""
-    names = [
-        re.escape(word)
-        for word in words
-        if word and not NOT_A_NAME.fullmatch(word.capitalize())
-    ]
-    return [re.compile(rf"(?<!\w)(?:{'|'.join(names)})(?!\w)", flags)] if names else []
-
-
 def words_for(
     name: str, email: str, turns: list[tuple[str, str]]
 ) -> list[re.Pattern[str]]:
-    """Return patterns for the customer's names.
+    """Return a pattern for the customer's names, or nothing if there aren't any.
 
-    The ones Lakshmi took down count with or without capitals, except an initial, which
-    could be the word "a" or "I".
+    A name typed in small letters is said with a capital. The other way round isn't
+    covered, because a name such as Will or May is also a word.
     """
-    taken_down = {*name.split(), email.partition("@")[0]}
-    longer = {word for word in taken_down if len(word) > 1}
-    return [
-        *whole_words(taken_down | names_given(turns)),
-        *whole_words(longer, re.IGNORECASE),
+    given = {*name.split(), *names_given(turns), email.partition("@")[0]}
+    words = [
+        re.escape(word)
+        for word in given | {word.capitalize() for word in name.split()}
+        if word and not NOT_A_NAME.fullmatch(word)
     ]
+    return [re.compile(rf"(?<!\w)(?:{'|'.join(words)})(?!\w)")] if words else []
 
 
 def hide_customer(

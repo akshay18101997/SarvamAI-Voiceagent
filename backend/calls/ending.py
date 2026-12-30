@@ -108,10 +108,12 @@ def forget_old_calls(db: sqlite3.Connection, now: dt.datetime) -> None:
 @contextmanager
 def open_calls() -> Iterator[tuple[sqlite3.Connection, dt.datetime]]:
     """Open the calls as they stand now, with the old and abandoned ones dealt with."""
+    now = clock.now(BANK.company)
+    # On its own, so that refusing what comes next doesn't undo it.
     with transaction() as db:
-        now = clock.now(BANK.company)
         forget_old_calls(db, now)
         end_abandoned_calls(db, now)
+    with transaction() as db:
         yield db, now
 
 

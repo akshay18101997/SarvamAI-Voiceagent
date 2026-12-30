@@ -118,5 +118,6 @@ def type_details(call_id: str, details: Details) -> Details:
             )
         if not can_type(db, call_id):
             raise HTTPException(409, "Lakshmi doesn't need your details yet.")
-        type_in(db, call_id, details)
+        if refusal := type_in(db, call_id, details):
+            raise HTTPException(409, refusal)
         return details

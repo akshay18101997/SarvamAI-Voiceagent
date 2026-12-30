@@ -168,7 +168,7 @@ async def test_showing_the_details_puts_them_on_the_page_and_saves_nothing():
         await line.say("It's asha.menon@example.com")
         path = f"/api/calls/{line.backend.call_id}"
         page = TestClient(app).get(path).json()
-        assert "nothing is saved yet" in line.tool_result()
+        assert "nothing is saved with them yet" in line.tool_result()
     assert page["details"] == {**taken, "mobile": "+91 98000 00101"}
     assert page["application"] is None
 
