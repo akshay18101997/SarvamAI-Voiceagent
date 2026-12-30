@@ -13,7 +13,9 @@ from backend.records import Card, Company, EligibilityRules, Employment
 
 HIDDEN = "[hidden]"
 GAP = r"[\s-]*"
-MOBILE = rf"(?:\+91{GAP})?[6-9]\d(?:{GAP}\d){{8}}"
+# Without the plus, 91 and a mobile could be an Aadhaar, so that stays hidden.
+PLUS = r"(?:\+|\b[Pp]lus\s?)"
+MOBILE = rf"(?:{PLUS}91{GAP})?[6-9]\d(?:{GAP}\d){{8}}"
 CODE_NAME = r"(?:PIN|CVV|OTP|password|passcode|code)"
 CODE = rf"\d(?:{GAP}\d){{2,7}}(?!{GAP}\d)"
 
@@ -34,7 +36,7 @@ CODES = re.compile(
 )
 
 # A number that a turn starts or ends with, hidden or not. 1,50,000 isn't one.
-RUN = rf"(?:{re.escape(HIDDEN)}|\d{{4}}(?:[\s,.-]+\d{{4}})+|\+?\d(?:{GAP}\d)*)"
+RUN = rf"(?:{re.escape(HIDDEN)}|\d{{4}}(?:[\s,.-]+\d{{4}})+|{PLUS}?\d(?:{GAP}\d)*)"
 FIRST_RUN = re.compile(rf"(?P<run>{RUN})(?!{GAP}\d|[,.]\d)")
 LAST_RUN = re.compile(rf"(?<![\d,.+-])(?P<run>{RUN})[\s.,;!?-]*$")
 SHORTEST_PRIVATE = 12
@@ -203,7 +205,7 @@ def leading_mobile(runs: list[str]) -> int:
         joined += re.sub(r"[\s-]", "", run)
         if re.fullmatch(MOBILE, joined):
             return size
-        if len(joined) > len("+919800000101"):
+        if len(joined) > len("plus919800000101"):
             break
     return 0
 
@@ -223,7 +225,7 @@ def split_number(turns: list[tuple[str, str]]) -> dict[int, str]:
     theirs = [index for index, (who, _) in enumerate(turns) if who == speaker]
     for later, earlier in pairwise(reversed(theirs)):
         last = LAST_RUN.search(turns[earlier][1])
-        starts_here = parts[0][1].startswith("+")
+        starts_here = parts[0][1].startswith(("+", "plus", "Plus"))
         if not last or starts_here or leading_mobile([run for _, run in parts]):
             break
         sizes = [count_digits(last["run"]), count_digits(parts[0][1])]

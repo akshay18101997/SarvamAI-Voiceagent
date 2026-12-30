@@ -30,6 +30,11 @@ def careful(text: str, size: int) -> str:
         ("You’ve been pre-approved.", "You're likely to qualify."),
         ("You'll be approved for Steady.", "You're likely to qualify for Steady."),
         ("Yes, you are eligible.", "Yes, you're likely to be eligible."),
+        (
+            "Your income and travel do qualify you for Horizon, though.",
+            "Your income and travel make you likely to qualify for Horizon, though.",
+        ),
+        ("That qualifies you for it.", "That makes you likely to qualify for it."),
         ("You're certain to get it.", "You're likely to get it."),
         ("I can confirm you're approved.", "I can confirm you're likely to qualify."),
         (
@@ -52,6 +57,7 @@ def test_a_claim_becomes_likely(written, said, size):
         "Only the bank can tell you you're approved.",
         "Once you're approved, the bank writes to you.",
         "You're likely to qualify for Everyday.",
+        "That income doesn't qualify you for Horizon.",
         "You're not likely to qualify at the moment.",
         "Are you sure to be home at eleven? Do you qualify for a fee waiver?",
         "Would you like that? I can help you",

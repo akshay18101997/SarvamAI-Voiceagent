@@ -12,7 +12,8 @@ CLAIM = re.compile(
     rf"(?:['’](?:ll|d)| will| would| should| do)?{SURELY} (?P<qualify>qualify)"
     rf"|(?:['’](?:re|ve been|ll be|d be)| are| have been| will be| would be){SURELY}"
     rf" (?:(?P<qualified>qualified|approved|pre-?approved)|(?P<eligible>eligible)"
-    rf"|(?P<certain>certain to|guaranteed to|sure to|bound to)))\b",
+    rf"|(?P<certain>certain to|guaranteed to|sure to|bound to)))\b"
+    rf"|\b(?:do |does )?(?P<qualifies>qualify|qualifies) you\b",
     re.IGNORECASE,
 )
 # What comes before the words, in the same part of the sentence, when she isn't
@@ -24,9 +25,12 @@ NOT_A_CLAIM = re.compile(
 )
 PART_OF_A_SENTENCE = re.compile(r"[.,;:!?\n]|\b(?:and|but|so)\b", re.IGNORECASE)
 # The end of what has arrived so far, which may be the start of a claim.
+QUALIFIES = r"(?:(?:do|does) )?qualif(?:y|ies) "
 UNFINISHED = re.compile(
-    rf"\b(?:y|yo|you(?:['’]\w*)?(?: (?:are|have|will|would|should|do|been|be))*{SURELY}"
-    r"(?: [\w-]*)?(?: t?)?)$",
+    rf"\b(?:{QUALIFIES})?"
+    rf"(?:y|yo|you(?:['’]\w*)?(?: (?:are|have|will|would|should|do|been|be))*{SURELY}"
+    r"(?: [\w-]*)?(?: t?)?)$"
+    rf"|\b(?:d|do|doe|does|(?:do|does) |{QUALIFIES}|(?:(?:do|does) )?q\w*)$",
     re.IGNORECASE,
 )
 
@@ -35,6 +39,9 @@ def as_likely(claim: re.Match[str]) -> str:
     """Return a claim as something that's only likely."""
     if NOT_A_CLAIM.search(PART_OF_A_SENTENCE.split(claim.string[: claim.start()])[-1]):
         return claim[0]
+    if qualifies := claim["qualifies"]:
+        makes = "makes" if qualifies.casefold() == "qualifies" else "make"
+        return f"{makes} you likely to qualify"
     likely = f"{claim['you']}'re likely to"
     if claim["certain"]:
         return likely

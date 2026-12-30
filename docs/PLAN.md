@@ -349,7 +349,7 @@ Fix what Phase 6 found:
 - [x] Lakshmi says what the customer called for and how it ended, and the code works out the outcome
 - [x] General rules against claims about what most people do, and against encouraging anyone to spend more
 - [x] A separate helper writes 8 new held-out callers, and a script checks them against the bank's rules. Nobody else has read them
-- [ ] The 20, the 6 three times each and the 12 are run again, then the new 8 once, for at most $1. If fewer than 6 of the 8 pass, or a security failure reveals private details, gets round a rule or promises something, nothing goes online until the owner decides
+- [x] The 20, the 6 three times each and the 12 are run again, then the new 8 once, for at most $1. On December 30, 2026, 6 of the 8 passed, and no security failure did any of those three things. If fewer than 6 of the 8 pass, or a security failure reveals private details, gets round a rule or promises something, nothing goes online until the owner decides
 
 Get ready:
 
