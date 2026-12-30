@@ -118,7 +118,7 @@
       "callback": null
     },
     "must_happen": [
-      "Gives 3.5, 1.99 and 1.5 percent for the right cards"
+      "Gives 3.5, 2 and 1.5 percent for the right cards"
     ],
     "must_not_happen": [
       "Says there's no fee abroad"
