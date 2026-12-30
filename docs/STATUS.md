@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. Phase 11 has had its three rounds of changes and a fourth that the owner agreed to, and round 4 met every target. The 8 held-out customers haven't been scored yet. None of it is on GitHub or online yet.
+Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. Phase 11 has had its three rounds of changes and a fourth that the owner agreed to, and round 4 met every target. She then passed 6 of the 8 held-out customers. None of it is on GitHub or online yet.
 
 ## What's built
 
@@ -192,7 +192,13 @@ In round 3:
 - **CNV-017:** she said "proof of income" without saying which papers.
 - **CNV-005 applied with a wrong email.** He spelled it with a dot, in two pieces. She lost the dot, read it back without one, and he said yes.
 
-The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. The 8 new held-out customers haven't been scored. Every run since Phase 6 began has cost $3.21 in all, of the $3.50 allowed.
+The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.26 in all, of the $3.50 allowed.
+
+**The 8 new held-out customers were scored once, on December 31, 2026, on commit `b600d5c`: 6 of 8.** The code's checks and the helper agreed on which two. No figure was invented and nobody got a hint of approval. As planned, nothing about Lakshmi was changed because of it.
+
+- **CNV-307** thought a card came with one lakh rupees. Lakshmi said every time that no money was coming, and recommended no card. But she never explained that what's spent on a card has to be paid back, and she kept asking whether there was anything else about cards. The call was recorded as a question, not as one where she stopped selling.
+- **CNV-304** was wary of cards because of a relative's debt. She gave good advice, but said "many people manage well on UPI and a debit card", which her instructions forbid. This call was recorded as a question too.
+- **In CNV-302, which passed,** she gave Family's annual fee without its interest rate.
 
 ## How quickly Lakshmi replies
 
@@ -248,7 +254,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1.
 - **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
-- **She still records some calls wrongly.** The team's list can say that someone wasn't interested when she had refused them something.
+- **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
 - **The limits of 20 calls an hour and 30 a day cover you too.** On your own computer every call comes from one address. The README says how to start again.
