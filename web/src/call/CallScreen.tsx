@@ -47,7 +47,7 @@ export function CallScreen({ call, ...button }: Props) {
     >
       <RoomAudioRenderer />
       <Conversation onAlone={onAlone} onHangUp={onHangUp} />
-      <Beside view={view} />
+      <Beside callId={call.call_id} view={view} />
       {view && <KeyFacts view={view} />}
     </LiveKitRoom>
   );

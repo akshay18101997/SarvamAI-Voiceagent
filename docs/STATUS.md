@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 and 9 are done, apart from the test call online. None of it is on GitHub or online yet.
+Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 to 10 are done, apart from the test call online. None of it is on GitHub or online yet.
 
 ## What's built
 
@@ -18,10 +18,11 @@ Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 and 9 
 
 - `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/PLAN.md` lists every operation.
 - `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
-- `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`) and how one ends (`ending.py`).
+- `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`), the details nobody has agreed to save yet (`on_screen.py`) and how one ends (`ending.py`).
   - At most 5 calls at once, 20 an hour for each visitor and 30 a day in total. `CALLS=off` refuses new ones.
   - One application and one callback on a call, each with the customer's own words of consent. The callback can be changed on the same call.
   - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
+  - The customer can type those details instead, once a card's key facts have been read or Lakshmi has taken some down. The backend refuses to save any others than the ones on the page, and a yes only counts if it came after the typing.
   - Calls are deleted 7 days after they were made, with everything saved on them.
 - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
 - `keys.py` checks Lakshmi's key and the team's passcode, and slows down wrong passcodes. `visitors.py` tells visitors apart by their real address, also behind Render, and keeps it only in a scrambled form.
@@ -33,6 +34,7 @@ Version 1.1 is being built, as Phases 8 to 11 of `docs/PLAN.md`. Phases 8 and 9 
 - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
 - `tools.py` has the seven things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back.
 - `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. Once nobody has been on the call for 15 seconds, she ends it.
+- `typed_details.py` hears from the page when a customer types their details, and has Lakshmi read them back. The message itself carries no details.
 - `saving.py` saves everything said, in order. What the backend misses is kept and sent again, for up to 45 seconds after the call ends.
 - `waits.py` times each reply. The log splits it into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
 - `speech.py` spells out mobiles, emails and reference numbers for the voice.
@@ -222,7 +224,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Lakshmi still says that a secure link is coming.** The page adds that nobody will contact the customer, and her opening says that this is a demo.
 - **She can still be quiet for up to about 20 seconds when the connection to Claude stalls.** It took 11 and 16 seconds in live calls on December 30, 2026. Each of two tries can wait 5 seconds for Claude to accept the request and 5 more for the first word. Then she apologizes and asks the customer to say it again.
 - **She may offer a callback further ahead than the bank allows.** FAQ-014 offers one to someone who needs more time in their job, and she sometimes says it could be "for after your third month". Her instructions tell her not to, and the backend refuses anything past 14 days.
-- **Names and emails are easy to mishear.** The speech service writes "Iyer" as "Ayer" or "a year". Lakshmi now asks the customer to spell their email, and shows it on the page before anything is saved. A customer can't type a correction, so on a poor connection it can use up a lot of the call.
+- **Names and emails are easy to mishear.** The speech service writes "Iyer" as "Ayer" or "a year". Lakshmi now asks the customer to spell their email, and shows it on the page before anything is saved. They can also type their details on the page. Nobody has tried that on a live call yet.
 - **A call that runs out of time saves nothing if the customer hasn't said yes yet.** That happened on a test call on December 30, 2026: three dropped connections and a misheard email used up the 8 minutes. The page and her goodbye now both say so.
 - **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.

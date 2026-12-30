@@ -73,7 +73,10 @@ async def keep_visitors_private(
 
 @app.exception_handler(RequestValidationError)
 def say_what_to_ask_again(_: Request, error: RequestValidationError) -> JSONResponse:
-    """Say which details aren't valid, without repeating what the customer said."""
+    """Say which details aren't valid, without repeating what the customer said.
+
+    Lakshmi says the words. The caller's page has its own, and needs only the fields.
+    """
     problems = error.errors()
     said = [
         str(each["ctx"]["error"]) for each in problems if each["type"] == "value_error"
@@ -85,7 +88,8 @@ def say_what_to_ask_again(_: Request, error: RequestValidationError) -> JSONResp
     ]
     if unclear:
         said.append(f"I still need these details: {', '.join(unclear)}.")
-    return JSONResponse({"detail": " ".join(said)}, status_code=422)
+    fields = [str(each["loc"][-1]) for each in problems]
+    return JSONResponse({"detail": " ".join(said), "fields": fields}, status_code=422)
 
 
 @app.get("/api/health", operation_id="health")

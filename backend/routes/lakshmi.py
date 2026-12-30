@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from backend import clock
 from backend.calls import saved
-from backend.calls.ending import ON_SCREEN, finish, open_calls
+from backend.calls.ending import finish, open_calls
 from backend.calls.models import (
     Application,
     ApplicationRequest,
@@ -18,6 +18,7 @@ from backend.calls.models import (
     Ending,
     Turn,
 )
+from backend.calls.on_screen import ON_SCREEN, not_as_shown, said_about_them
 from backend.keys import agent_only
 from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
@@ -41,26 +42,6 @@ class Knowledge(BaseModel):
     now: str
 
 
-def refuse_if_ended(call: sqlite3.Row) -> None:
-    """Refuse to change a call that has ended."""
-    if call["status"] == "ended":
-        raise HTTPException(
-            409,
-            "This call has ended, so I can't save anything more. "
-            "Please start a new call.",
-        )
-
-
-def check_in_progress(db: sqlite3.Connection, call_id: str) -> None:
-    """Refuse unless the call has started and hasn't ended."""
-    call = saved.find(db, call_id)
-    refuse_if_ended(call)
-    if call["status"] == "waiting":
-        raise HTTPException(
-            409, "This call hasn't started yet. Start it before saving anything."
-        )
-
-
 def call_so_far(db: sqlite3.Connection, call_id: str) -> CallSoFar:
     """Return what has happened on a call that an application depends on."""
     application = saved.application_on(db, call_id)
@@ -70,7 +51,7 @@ def call_so_far(db: sqlite3.Connection, call_id: str) -> CallSoFar:
         key_facts_heard={
             heard["card_id"] for heard in saved.key_facts_heard(db, call_id)
         },
-        said=saved.said_on(db, call_id),
+        said=said_about_them(db, call_id),
     )
 
 
@@ -92,7 +73,7 @@ def get_knowledge() -> Knowledge:
 def start_call(call_id: str) -> None:
     """Mark the call in progress."""
     with open_calls() as (db, now):
-        refuse_if_ended(saved.find(db, call_id))
+        saved.refuse_if_ended(saved.find(db, call_id))
         db.execute(
             "UPDATE calls SET status = 'in_progress', started_at = ? "
             "WHERE call_id = ? AND status = 'waiting'",
@@ -104,7 +85,7 @@ def start_call(call_id: str) -> None:
 def add_turn(call_id: str, turn: Turn) -> None:
     """Save one thing said, with any private numbers hidden."""
     with open_calls() as (db, now):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         saved.save_turn(db, call_id, turn, now)
 
 
@@ -112,7 +93,7 @@ def add_turn(call_id: str, turn: Turn) -> None:
 def show_card(call_id: str, choice: CardChoice) -> None:
     """Put a card on the caller's screen."""
     with open_calls() as (db, _):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         db.execute(
             "UPDATE calls SET card_id = ? WHERE call_id = ?", [choice.card_id, call_id]
         )
@@ -122,7 +103,7 @@ def show_card(call_id: str, choice: CardChoice) -> None:
 def show_details(call_id: str, details: Details) -> None:
     """Put the customer's details on their screen to check, without saving them."""
     with open_calls() as (db, _):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         ON_SCREEN[call_id] = details
 
 
@@ -131,7 +112,7 @@ def check_eligibility(call_id: str, customer: Customer) -> list[CardCheck]:
     """Say which cards the customer is likely to get, and why not the others."""
     checks = check_every_card(customer, BANK.cards, BANK.eligibility)
     with open_calls() as (db, now):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         saved.save_check(db, call_id, customer, checks, now)
     return checks
 
@@ -142,7 +123,7 @@ def check_eligibility(call_id: str, customer: Customer) -> list[CardCheck]:
 def record_key_facts(call_id: str, choice: CardChoice) -> None:
     """Record that a card's key facts were read right through."""
     with open_calls() as (db, now):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         db.execute(
             "INSERT OR REPLACE INTO key_facts_read (call_id, card_id, read_at) "
             "VALUES (?, ?, ?)",
@@ -154,10 +135,12 @@ def record_key_facts(call_id: str, choice: CardChoice) -> None:
 def start_application(call_id: str, asked: ApplicationRequest) -> Application:
     """Save a customer's request for a card, which the bank decides on later."""
     with open_calls() as (db, now):
-        check_in_progress(db, call_id)
+        saved.check_in_progress(db, call_id)
         so_far = call_so_far(db, call_id)
-        card = CARDS[asked.card_id]
-        if refusal := application_refusal(card, asked.agreement(), so_far, BANK):
+        refusal = not_as_shown(
+            call_id, full_name=asked.full_name, mobile=asked.mobile, email=asked.email
+        ) or application_refusal(CARDS[asked.card_id], asked.agreement(), so_far, BANK)
+        if refusal:
             raise HTTPException(409, refusal)
         return saved.save_application(db, call_id, asked, now)
 
@@ -166,11 +149,15 @@ def start_application(call_id: str, asked: ApplicationRequest) -> Application:
 def schedule_callback(call_id: str, asked: CallbackRequest) -> Callback:
     """Book a call from the cards team, or change the one booked on this call."""
     with open_calls() as (db, now):
-        check_in_progress(db, call_id)
-        refusal = callback_refusal(
-            asked.date, asked.time, now, BANK.company
-        ) or consent_refusal(
-            asked.agreement(), saved.said_on(db, call_id), BANK.scripts.callback_consent
+        saved.check_in_progress(db, call_id)
+        refusal = (
+            callback_refusal(asked.date, asked.time, now, BANK.company)
+            or not_as_shown(call_id, full_name=asked.full_name, mobile=asked.mobile)
+            or consent_refusal(
+                asked.agreement(),
+                said_about_them(db, call_id),
+                BANK.scripts.callback_consent,
+            )
         )
         if refusal:
             raise HTTPException(409, refusal)

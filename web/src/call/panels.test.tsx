@@ -31,7 +31,7 @@ it.each([
 });
 
 it("shows the details until they're saved", async () => {
-  await startCall({ details: saved.details });
+  await startCall({ details: saved.details, can_type_details: true });
   const { textContent } = await region("Your details");
   expect(textContent).toContain("Asha Menon");
   expect(textContent).toContain("+91 98000 00101");
@@ -39,7 +39,8 @@ it("shows the details until they're saved", async () => {
 });
 
 it("shows the details for a callback, which have no email", async () => {
-  await startCall({ details: { ...saved.details, email: null } });
+  const details = { ...saved.details, email: null };
+  await startCall({ details, can_type_details: true });
   const { textContent } = await region("Your details");
   expect(textContent).toContain("+91 98000 00101");
   expect(textContent).not.toContain("Email");

@@ -31,7 +31,8 @@ def test_other_numbers_are_refused(mobile):
         assert response.status_code == 422
         assert response.json() == {
             "detail": "That isn't an Indian mobile number. "
-            "Please give me ten digits, starting with 6, 7, 8 or 9."
+            "Please give me ten digits, starting with 6, 7, 8 or 9.",
+            "fields": ["mobile"],
         }
 
 

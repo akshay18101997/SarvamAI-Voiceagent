@@ -14,7 +14,7 @@ from backend.tests.line import APPLICATION, CALLBACK, LAKSHMI, TEAM, Line, ring
 client = TestClient(app)
 
 
-OPEN_TO_ANYONE = {"health", "create_call", "get_call"}
+OPEN_TO_ANYONE = {"health", "create_call", "get_call", "type_details"}
 
 
 def operations() -> dict[str, tuple[str, str]]:

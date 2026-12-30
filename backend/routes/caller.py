@@ -8,10 +8,17 @@ from fastapi import APIRouter, HTTPException, Request
 from livekit import api
 from pydantic import BaseModel
 
-from backend.calls.ending import ON_SCREEN, open_calls
+from backend.calls.ending import open_calls
 from backend.calls.limits import add_call
 from backend.calls.models import Application, Callback, Details, Status
-from backend.calls.saved import application_on, callback_on, find
+from backend.calls.on_screen import ON_SCREEN, type_in
+from backend.calls.saved import (
+    application_on,
+    callback_on,
+    check_in_progress,
+    find,
+    key_facts_heard,
+)
 from backend.records import BANK, CARDS, Card, Company
 from backend.visitors import scrambled_address
 
@@ -32,6 +39,7 @@ class CallView(BaseModel):
     status: Status
     card: Card | None
     details: Details | None
+    can_type_details: bool
     application: Application | None
     application_card: Card | None
     callback: Callback | None
@@ -87,12 +95,30 @@ def get_call(call_id: str) -> CallView:
     with open_calls() as (db, _):
         call = find(db, call_id)
         application = application_on(db, call_id)
+        details = ON_SCREEN.get(call_id)
+        needed = details or key_facts_heard(db, call_id)
         return CallView(
             status=call["status"],
             card=CARDS.get(call["card_id"]),
-            details=ON_SCREEN.get(call_id),
+            details=details,
+            can_type_details=bool(needed)
+            and call["status"] == "in_progress"
+            and not application,
             application=application,
             application_card=CARDS[application.card_id] if application else None,
             callback=callback_on(db, call_id),
             bank=BANK.company,
         )
+
+
+@router.post("/{call_id}/typed-details", operation_id="type_details")
+def type_details(call_id: str, details: Details) -> Details:
+    """Put the details the customer typed on their screen, without saving them."""
+    with open_calls() as (db, _):
+        check_in_progress(db, call_id)
+        if application_on(db, call_id):
+            raise HTTPException(
+                409, "Your application is saved, so its details can't be changed here."
+            )
+        type_in(db, call_id, details)
+        return details

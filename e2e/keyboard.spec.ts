@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  ASHA,
   openDesk,
   PASSCODE,
   pickUp,
@@ -69,6 +70,28 @@ test("what's left after a call works with only a keyboard", async ({
   await tabTo(page, "button", "Start another call");
   await page.keyboard.press("Enter");
   await expect(heading(page, "Your call with Lakshmi")).toBeFocused();
+});
+
+test("details can be typed with only a keyboard", async ({ page }) => {
+  await pickUp(page);
+  await standIn(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  await line.lakshmi("key-facts", { card_id: "IB-VOYAGER" });
+  await tabTo(page, "button", "Type them yourself");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Full name")).toBeFocused();
+  await page.keyboard.type(ASHA.full_name);
+  await page.keyboard.press("Tab");
+  await page.keyboard.type(ASHA.mobile);
+  await page.keyboard.press("Tab");
+  await page.keyboard.type(ASHA.email);
+  await tabTo(page, "button", "Send to Lakshmi");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(ASHA.email)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Type them yourself" }),
+  ).toBeFocused();
 });
 
 test("the team's pages work with only a keyboard", async ({

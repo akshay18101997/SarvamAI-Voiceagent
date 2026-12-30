@@ -49,6 +49,15 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByText("asha.menon@example.com")).toHaveCount(2);
     await expect(page.getByRole("status")).toHaveText("Lakshmi is speaking");
   },
+  "3-call-typing": async (page) => {
+    await (await talk(page)).lakshmi("key-facts", { card_id: "IB-VOYAGER" });
+    await page.getByRole("button", { name: "Type them yourself" }).click();
+    await page.getByLabel("Full name").fill("Asha Menon");
+    await page.getByRole("button", { name: "Send to Lakshmi" }).click();
+    await expect(page.getByLabel("Mobile")).toHaveAccessibleDescription(
+      /ten digits/,
+    );
+  },
   "4-call-saved": async (page) => {
     await (await talk(page)).apply("IB-VOYAGER");
     await expect(page.getByText("APP-0001").first()).toBeVisible();
@@ -100,6 +109,7 @@ for (const [name, open] of Object.entries(PAGES))
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
+    const title = await page.getByRole("heading", { level: 1 }).innerText();
     for (const [width, height] of [
       [390, 844],
       [1280, 800],
@@ -118,6 +128,8 @@ for (const [name, open] of Object.entries(PAGES))
           path: `e2e/screenshots/${name}-${String(width)}-${colorScheme}.png`,
           fullPage: true,
         });
+        // A pretend call can drop, and then these would be checks of another page.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       }
     }
   });

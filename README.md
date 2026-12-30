@@ -16,6 +16,7 @@ The pilot is built. `docs/STATUS.md` says what works, how well, and what's still
 | What Lakshmi can do | `agent/tools.py`. What Claude fills in is in `agent/tool_inputs.py`, and what it hears back is in `agent/tool_replies.py` |
 | Her voice, her speech recognition and her Claude settings | `agent/voice.py` |
 | Time limits, silence and lost connections on a call | `agent/call.py` |
+| What happens when a customer types their details | `web/src/call/DetailsForm.tsx`, `backend/calls/on_screen.py` and `agent/typed_details.py` |
 | The caller's page | `web/src/call/` |
 | The team's pages | `web/src/desk/` |
 | Colors, spacing and print | `web/src/styles/` |

@@ -123,7 +123,8 @@ def test_missing_details_are_named_without_repeating_what_was_said():
     response = line.lakshmi("eligibility", **body)
     assert response.status_code == 422
     assert response.json() == {
-        "detail": "I still need these details: age, employment, monthly income."
+        "detail": "I still need these details: age, employment, monthly income.",
+        "fields": ["age", "employment", "monthly_income"],
     }
 
 

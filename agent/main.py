@@ -11,6 +11,7 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext
 from agent.api import Backend, Refused
 from agent.call import APOLOGY, SECONDS_TO_SAVE, LiveCall
 from agent.lakshmi import Lakshmi
+from agent.typed_details import TypedDetails
 from agent.voice import voice_session
 
 logger = logging.getLogger("lakshmi")
@@ -77,4 +78,5 @@ async def answer(ctx: JobContext) -> None:
     session.say(known["scripts"]["opening"])
     call.start_clock()
     if not in_terminal:
+        TypedDetails(call).listen(ctx.room.local_participant)
         call.timers.append(call.soon(hang_up_when_alone(ctx, session)))

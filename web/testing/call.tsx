@@ -20,6 +20,8 @@ const livekit = vi.hoisted(() => ({
   state: "listening",
   connection: "connected",
   room: {},
+  performRpc: vi.fn(),
+  agent: undefined as { identity: string } | undefined,
 }));
 
 vi.mock("@livekit/components-react", () => ({
@@ -28,10 +30,13 @@ vi.mock("@livekit/components-react", () => ({
     return <div>{room.children}</div>;
   },
   RoomAudioRenderer: () => null,
+  useRoomContext: () => ({
+    localParticipant: { performRpc: livekit.performRpc },
+  }),
   useConnectionState: () => livekit.connection,
   useVoiceAssistant: () => ({
     state: livekit.state,
-    agent: { identity: "agent-1" },
+    agent: livekit.agent,
   }),
   useTranscriptions: () => [
     {
@@ -71,6 +76,7 @@ const blank: CallView = {
   status: "in_progress",
   card: null,
   details: null,
+  can_type_details: false,
   application: null,
   application_card: null,
   callback: null,
@@ -88,9 +94,15 @@ export const saved = {
 };
 
 /** Answer the page's requests: a new call each time, then what's on it. */
-export function stubBackend(view: Partial<CallView> = {}, status = 200) {
+export function stubBackend(
+  view: Partial<CallView> = {},
+  status = 200,
+  typed: () => Promise<Response> = () => Promise.resolve(Response.json({})),
+) {
   let calls = 0;
-  const fetched = vi.fn((path: string) => {
+  type Fetch = (path: string, options?: RequestInit) => Promise<Response>;
+  const fetched = vi.fn<Fetch>((path) => {
+    if (path.endsWith("/typed-details")) return typed();
     if (path !== "/api/calls")
       return Promise.resolve(Response.json({ ...blank, ...view }));
     calls += 1;
@@ -129,6 +141,8 @@ export const region = (name: RegExp | string) =>
 beforeEach(() => {
   livekit.state = "listening";
   livekit.connection = ConnectionState.Connected;
+  livekit.agent = { identity: "agent-1" };
+  livekit.performRpc = vi.fn(() => Promise.resolve(""));
   window.location.hash = "";
   Element.prototype.scrollIntoView = vi.fn();
   stubMicrophone(() =>

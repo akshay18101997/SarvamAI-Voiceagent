@@ -90,8 +90,20 @@ export async function ring(request: APIRequestContext) {
   return new Line(request, call_id);
 }
 
-/** Take the place of LiveKit's server, which picks up and then says nothing. */
+/** How long the page's LiveKit waits for a server's first message, in milliseconds. */
+const GIVES_UP_AFTER = 5000;
+
+/**
+ * Take the place of LiveKit's server, which picks up and then says nothing. The page
+ * doesn't give up on it, so a slow test never checks the page after a dropped call.
+ */
 export async function pickUp(page: Page) {
+  await page.addInitScript((givesUpAfter) => {
+    const wait = window.setTimeout.bind(window);
+    const patient = (run: () => void, after?: number) =>
+      after === givesUpAfter ? 0 : wait(run, after);
+    Object.assign(window, { setTimeout: patient });
+  }, GIVES_UP_AFTER);
   const picked: WebSocketRoute[] = [];
   await page.routeWebSocket(/127\.0\.0\.1:9/, (socket) => {
     picked.push(socket);

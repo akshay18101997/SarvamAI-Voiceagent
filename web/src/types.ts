@@ -93,6 +93,7 @@ export interface CallView {
   status: Status;
   card: Card | null;
   details: Details | null;
+  can_type_details: boolean;
   application: Application | null;
   application_card: Card | null;
   callback: Callback | null;

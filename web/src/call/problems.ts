@@ -11,4 +11,15 @@ export const PROBLEMS = {
     "Lakshmi didn't join the call. Wait a minute, then start the call again.",
   dropped:
     "The call dropped. Check your internet connection, then start another call.",
+  notSent:
+    "We couldn't send your details. Check your internet connection, then try again.",
+  notTold:
+    "Your details are on the screen, but Lakshmi didn't get the message. Tell her you've typed them.",
+};
+
+export const DETAIL_PROBLEMS = {
+  full_name: "Enter your full name.",
+  mobile:
+    "Enter an Indian mobile number: ten digits, starting with 6, 7, 8 or 9.",
+  email: "Enter an email address like asha@example.com.",
 };

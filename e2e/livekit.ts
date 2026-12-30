@@ -23,6 +23,9 @@ export const TALK: Said[] = [
 const HOOKS = `
 const now = () => globalThis.livekit;
 export const useVoiceAssistant = () => ({ state: now().state, agent: { identity: "Lakshmi" } });
+export const useRoomContext = () => ({
+  localParticipant: { performRpc: async (sent) => { (globalThis.told ??= []).push(sent); } },
+});
 export const useTranscriptions = () =>
   now().talk.map(([identity, text], id) => ({ text, streamInfo: { id }, participantInfo: { identity } }));
 `;
@@ -36,6 +39,12 @@ export async function show(page: Page, state: State, talk = TALK) {
     { state, talk },
   );
 }
+
+/** Return the messages the page has sent to Lakshmi. */
+export const told = (page: Page) =>
+  page.evaluate(
+    () => (globalThis as { told?: { method: string; payload: string }[] }).told,
+  );
 
 /** Take the place of what LiveKit tells the page. Use it before opening the page. */
 export async function standIn(page: Page, state: State = "listening") {

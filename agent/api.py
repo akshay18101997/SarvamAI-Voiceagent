@@ -34,6 +34,11 @@ class Backend:
         response = await self.client.get("/api/knowledge")
         return response.raise_for_status().json()
 
+    async def details(self) -> dict[str, Any] | None:
+        """Return the details on the customer's screen, if there are any."""
+        response = await self.client.get(f"/api/calls/{self.call_id}")
+        return response.raise_for_status().json()["details"]
+
     async def post(self, action: str, **details: Any) -> Any:
         """Do one of Lakshmi's operations on this call, or raise Refused."""
         path = f"/api/calls/{self.call_id}/{action}"

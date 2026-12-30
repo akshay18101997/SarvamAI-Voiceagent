@@ -122,6 +122,11 @@ class LiveCall:
         await self.session.say(self.scripts["still_there"])
         self.session.reset_away_timer()
 
+    def still_here(self) -> None:
+        """Start timing the silence again, because the customer is doing something."""
+        self.asked_if_there = False
+        self.session.reset_away_timer()
+
     def on_lakshmis_state(self, event: AgentStateChangedEvent) -> None:
         """Note when Lakshmi starts to speak, and whether she's waiting to hear more."""
         if event.new_state == "listening":

@@ -164,11 +164,12 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 |---|---|---|---|
 | `GET /api/health` | `health` | anyone | Check that the backend is running |
 | `POST /api/calls` | `create_call` | caller | Create a call and ask Lakshmi to join it |
-| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card and the details on screen, the application or callback, and the bank's settings |
+| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card and the details on screen, whether details can be typed, the application or callback, and the bank's settings. Lakshmi reads typed details here too |
 | `GET /api/knowledge` | `get_knowledge` | Lakshmi | The instructions, cards, FAQ, objections, settings and scripts, and the time in India |
 | `POST /api/calls/{call_id}/start` | `start_call` | Lakshmi | Mark the call in progress |
 | `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: its place in the call, who, the text, and how long the customer waited |
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
+| `POST /api/calls/{call_id}/typed-details` | `type_details` | caller | Put the details the customer typed on their screen, without saving them. 422 names the fields that are wrong |
 | `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
@@ -190,7 +191,7 @@ Seven, each a thin wrapper around one API call. When the backend refuses, the to
 | `show_card` | card id | Called whenever she recommends or explains a card |
 | `check_eligibility` | age, lives in India, has a PAN and an Aadhaar, employment, months in work, monthly income, monthly debt payments | Returns likely cards and reasons, never a decision |
 | `read_key_facts` | card id | Speaks the approved script (design decision 6) |
-| `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing |
+| `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing. It isn't needed for details the customer typed, which are on the page already |
 | `start_application` | card id, full name, mobile, email, consent, consent words | Returns a reference number |
 | `schedule_callback` | full name, mobile, date, time, topic, consent, consent words | Returns a reference number. Using it again changes the callback |
 | `end_call` | what they called for, what sort of request it was, whether she stopped selling, what they decided | Says the approved goodbye, then ends the call |
@@ -422,7 +423,7 @@ Each has a suggestion, so one yes can cover them all.
 - The form opens from the caller's page once a card's key facts have been read right through, or once Lakshmi has put details on the screen. Before that, nobody needs to give any.
 - The page sends the details to the backend, which checks them exactly as it checks Lakshmi's and keeps them in memory only, until the customer clearly says yes.
 - The page then tells Lakshmi that something was typed, with a LiveKit remote procedure call that carries no details. She fetches them from the backend, reads them back and asks the consent question as usual. If that message gets lost, she still can't save the wrong thing, because of the next rule.
-- When details are on the screen, the backend refuses an application or a callback with different ones. So what's saved is always what the customer could see.
+- When details are on the screen, the backend refuses an application or a callback with different ones. So what's saved is always what the customer could see. Capital letters and spacing don't count as a difference.
 - The form says that this is a demo and to use made-up details, and it turns off the browser's autofill, which would offer real ones.
 
 ### Phase 8: Save every ending, and know the holidays
@@ -448,17 +449,17 @@ Each has a suggestion, so one yes can cover them all.
 
 ### Phase 10: Type your details
 
-- [ ] `POST /api/calls/{call_id}/typed-details` takes a name, a mobile and an email or null. It returns 422 with the same words as Lakshmi's refusals when one isn't valid, 409 when the call isn't in progress or an application is saved, and 404 for an unknown call
-- [ ] Typed details are in memory only. Tests show that they aren't in the database file or the logs, and that they're gone when the call ends without a yes
-- [ ] An application or a callback with details that differ from the ones on the screen is refused with 409, and nothing is saved
-- [ ] Typed details still have to be read back, and still need a clear yes, before anything is saved
-- [ ] Scripted Claude: the customer types a different email, and Lakshmi's next words read it back. The saved application has the typed one
-- [ ] The message through LiveKit carries no name, mobile or email
-- [ ] Vitest and Playwright: the form isn't there before the key facts, shows what's wrong next to the field, keeps what was typed after a mistake, and closes once it's saved
-- [ ] Playwright: the form works with only a keyboard, axe finds no problems in light and dark at 390 and 1280 pixels, and the call goes on while someone types
-- [ ] The form has the demo's reminder, and its fields have autofill turned off
-- [ ] While the customer is typing, Lakshmi doesn't ask whether they're still there
-- [ ] `docs/SPEC.md` and the API and tools tables above match what was built
+- [x] `POST /api/calls/{call_id}/typed-details` takes a name, a mobile and an email or null. It returns 422 with the same words as Lakshmi's refusals when one isn't valid, 409 when the call isn't in progress or an application is saved, and 404 for an unknown call
+- [x] Typed details are in memory only. Tests show that they aren't in the database file or the logs, and that they're gone when the call ends without a yes
+- [x] An application or a callback with details that differ from the ones on the screen is refused with 409, and nothing is saved
+- [x] Typed details still have to be read back, and still need a clear yes, before anything is saved. A yes from before they were typed doesn't count
+- [x] Scripted Claude: the customer types a different email, and Lakshmi's next words read it back. The saved application has the typed one
+- [x] The message through LiveKit carries no name, mobile or email
+- [x] Vitest and Playwright: the form isn't there before the key facts, shows what's wrong next to the field, keeps what was typed after a mistake, and closes once it's saved
+- [x] Playwright: the form works with only a keyboard, axe finds no problems in light and dark at 390 and 1280 pixels, and the call goes on while someone types
+- [x] The form has the demo's reminder, and its fields have autofill turned off
+- [x] While the customer is typing, Lakshmi doesn't ask whether they're still there
+- [x] `docs/SPEC.md` and the API and tools tables above match what was built
 - [ ] `npm run check` passes
 
 ### Phase 11: Score it, release it and listen

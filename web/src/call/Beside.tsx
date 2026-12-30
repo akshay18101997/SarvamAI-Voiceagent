@@ -3,13 +3,19 @@ import { CardPanel } from "./CardPanel";
 import { DetailsPanel } from "./DetailsPanel";
 import { SavedPanels } from "./SavedPanels";
 
+interface Props {
+  callId: string;
+  view?: CallView;
+}
+
 /** What goes beside the conversation. It's never empty, so the page keeps its shape. */
-export function Beside({ view }: Readonly<{ view?: CallView }>) {
+export function Beside({ callId, view }: Readonly<Props>) {
   const nothing =
     !view ||
-    [view.card, view.details, view.application, view.callback].every(
-      (item) => item === null,
-    );
+    (!view.can_type_details &&
+      [view.card, view.details, view.application, view.callback].every(
+        (item) => item === null,
+      ));
   if (nothing)
     return (
       <p className="panel beside empty">
@@ -17,13 +23,13 @@ export function Beside({ view }: Readonly<{ view?: CallView }>) {
         here.
       </p>
     );
-  const { card, details, application, bank } = view;
+  const { card, details, can_type_details, application, bank } = view;
   // The Key Fact Statement has all of this for the card that was applied for.
   const inStatement = card?.card_id === application?.card_id;
   return (
     <div className="beside">
       <SavedPanels view={view} />
-      {details && !application && <DetailsPanel details={details} />}
+      {can_type_details && <DetailsPanel callId={callId} details={details} />}
       {card && !inStatement && <CardPanel card={card} bank={bank} />}
     </div>
   );

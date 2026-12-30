@@ -7,6 +7,7 @@ from contextlib import contextmanager
 
 from backend import clock
 from backend.calls.models import Details, Outcome
+from backend.calls.on_screen import take_down
 from backend.calls.saved import (
     application_on,
     callback_on,
@@ -25,8 +26,6 @@ SAVED_ON_A_CALL = [
     "applications",
     "callbacks",
 ]
-# Details on callers' screens that nobody has agreed to save, so never in the database.
-ON_SCREEN: dict[str, Details] = {}
 
 
 def forget_customer(
@@ -59,7 +58,7 @@ def finish(
     db: sqlite3.Connection, call_id: str, claimed: Outcome | None, at: dt.datetime
 ) -> None:
     """End a call. A customer who agreed to nothing can't be found in it afterwards."""
-    details = ON_SCREEN.pop(call_id, None)
+    details = take_down(call_id)
     outcome = right_outcome(db, call_id, claimed)
     if outcome not in ("application", "callback"):
         forget_customer(db, call_id, details)

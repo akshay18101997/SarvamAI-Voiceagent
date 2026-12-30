@@ -29,6 +29,26 @@ def find(db: sqlite3.Connection, call_id: str) -> sqlite3.Row:
     return call
 
 
+def refuse_if_ended(call: sqlite3.Row) -> None:
+    """Refuse to change a call that has ended."""
+    if call["status"] == "ended":
+        raise HTTPException(
+            409,
+            "This call has ended, so I can't save anything more. "
+            "Please start a new call.",
+        )
+
+
+def check_in_progress(db: sqlite3.Connection, call_id: str) -> None:
+    """Refuse unless the call has started and hasn't ended."""
+    call = find(db, call_id)
+    refuse_if_ended(call)
+    if call["status"] == "waiting":
+        raise HTTPException(
+            409, "This call hasn't started yet. Start it before saving anything."
+        )
+
+
 def application_reference(application_id: int) -> str:
     """Return the reference a customer is given for an application."""
     return f"APP-{application_id:04d}"
@@ -86,9 +106,9 @@ def turns_on(db: sqlite3.Connection, call_id: str) -> list[sqlite3.Row]:
     ).fetchall()
 
 
-def said_on(db: sqlite3.Connection, call_id: str) -> Said:
-    """Return what Lakshmi and the customer have each said on a call."""
-    turns = turns_on(db, call_id)
+def said_on(db: sqlite3.Connection, call_id: str, after: int = 0) -> Said:
+    """Return what each of them has said, after leaving out the first few turns."""
+    turns = turns_on(db, call_id)[after:]
     return Said(
         by_lakshmi=[each["text"] for each in turns if each["speaker"] == "lakshmi"],
         by_customer=[each["text"] for each in turns if each["speaker"] == "caller"],

@@ -126,6 +126,8 @@ def test_nothing_is_hidden_once_they_agreed_to_something(action):
     line = Line()
     line.ready_for("IB-VOYAGER")
     talk(line)
-    line.lakshmi(action, **(APPLICATION if action == "application" else CALLBACK))
+    asha = {key: APPLICATION[key] for key in ("full_name", "mobile")}
+    asked = {"application": APPLICATION, "callback": {**CALLBACK, **asha}}
+    assert line.lakshmi(action, **asked[action]).status_code == 200
     line.lakshmi("end", outcome=action)
     assert "Asha Menon, on 98000 00101." in line.transcript()
