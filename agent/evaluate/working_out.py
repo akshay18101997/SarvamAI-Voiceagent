@@ -4,19 +4,13 @@ import re
 from collections.abc import Iterator
 from itertools import combinations, permutations, product
 
+from agent.evaluate.miles import miles_earned, spending_to_cover_a_fee
 from agent.evaluate.read_figures import Figure, Known, read_figures
 from backend.records import Bank, Card
 
 WORTH_REMEMBERING = 100
 MOST_TERMS = 3
 HALF = re.compile(r"\b(?<!and a )half (?:of|is|goes|abroad|in)\b", re.IGNORECASE)
-
-
-def miles_per_rupee(card: Card) -> list[float]:
-    """Return what a card earns in India and then abroad, or nothing if not miles."""
-    if card.rewards.type != "miles":
-        return []
-    return [rate.model_dump()["miles_per_rupee"] for rate in card.rewards.rates]
 
 
 def amounts_of(cards: list[Card]) -> list[float]:
@@ -112,15 +106,30 @@ class Mentioned:
             yield exact * 12, f"{how} x 12 months"
             if "gst" in turn:
                 yield exact * (1 + gst / 100), f"{how} + {gst:g}% GST"
+        if "gst" in turn and ("abroad" in turn or "foreign" in turn):
+            yield from self.year_abroad(cards, said)
         yield from self.sums(turn, cards, said, own)
         if "mile" in turn:
-            yield from self.spending_to_cover_a_fee(cards)
+            yield from spending_to_cover_a_fee(self.bank, cards)
             yield from self.worth_of_miles(turn, cards)
         if any(word in turn for word in ("back", "percent", "earn", "a year")):
             for amount, how in self.cashback(cards):
                 yield amount, how
                 if "year" in turn:
                     yield amount * 12, f"({how}) x 12 months"
+
+    def year_abroad(
+        self, cards: list[Card], said: list[float]
+    ) -> Iterator[tuple[float, str]]:
+        """Work out a year of the fee for spending abroad, then add the annual fee."""
+        with_gst = 1 + self.bank.company.gst_percent / 100
+        for card, amount in product(cards, said):
+            percent = card.foreign_currency_fee_percent
+            fee = amount * 12 * percent / 100 * with_gst
+            how = f"{amount:,g} x 12 months x {percent:g}% + GST"
+            yield fee, how
+            if card.annual_fee:
+                yield fee + card.annual_fee * with_gst, f"{how} + the annual fee + GST"
 
     def sums(
         self, turn: str, cards: list[Card], said: list[float], own: list[float]
@@ -190,32 +199,6 @@ class Mentioned:
                                 left = total - sum(amounts)
                                 yield add_up([*pairs, (left, min(percents))])
 
-    def miles_as_percent(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
-        """Work out what a card's miles give back, as a percent of the spending."""
-        terms = self.bank.company.miles
-        for card in cards:
-            for each in miles_per_rupee(card):
-                percent = round(each * terms.worth * 100 / terms.miles, 2)
-                yield percent, f"{each:g} miles a rupee"
-
-    def miles_compared(self) -> Iterator[tuple[float, str]]:
-        """Compare what the cards that earn miles give at home, and then abroad."""
-        rates = [each for card in self.bank.cards if (each := miles_per_rupee(card))]
-        for first, second in permutations(rates, 2):
-            for one, other in zip(first, second, strict=True):
-                yield one / other, f"{one:g} / {other:g} miles a rupee"
-
-    def spending_to_cover_a_fee(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
-        """Work out the spending whose miles are worth a card's annual fee."""
-        terms = self.bank.company.miles
-        for card in cards:
-            fee = card.annual_fee * (1 + self.bank.company.gst_percent / 100)
-            for each in miles_per_rupee(card):
-                yield (
-                    fee / (each * terms.worth / terms.miles),
-                    f"the spending that covers {card.annual_fee:,g} + GST",
-                )
-
     def worth_of_miles(
         self, turn: str, cards: list[Card]
     ) -> Iterator[tuple[float, str]]:
@@ -228,29 +211,5 @@ class Mentioned:
         said = [(miles, f"{miles:,g} miles") for miles in self.miles]
         if "year" in turn:
             said += [(miles * 12, f"{how} x 12 months") for miles, how in said]
-        for miles, how in [*said, *self.miles_earned(cards)]:
+        for miles, how in [*said, *miles_earned(cards, self.amounts)]:
             yield miles * terms.worth / terms.miles, f"the worth of {how}"
-
-    def miles_earned(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
-        """Work out the miles on spending in India, abroad or both."""
-        amounts = list(dict.fromkeys(self.amounts))
-        amounts += [amount * 12 for amount in amounts]
-        for card in cards:
-            if card.rewards.type != "miles":
-                continue
-            home, abroad = miles_per_rupee(card)
-            for amount in amounts:
-                yield amount * home, f"{amount:,g} x {home:g}"
-                yield amount * abroad, f"{amount:,g} x {abroad:g}"
-            for first, second in permutations(amounts, 2):
-                both = f"{second:,g} x {abroad:g}"
-                yield (
-                    first * home + second * abroad,
-                    f"{first:,g} x {home:g} + {both}",
-                )
-                if first > second:
-                    rest = first - second
-                    yield (
-                        rest * home + second * abroad,
-                        f"{rest:,g} x {home:g} + {both}",
-                    )

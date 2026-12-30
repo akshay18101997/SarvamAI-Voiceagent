@@ -105,6 +105,8 @@ TRAVEL = "I spend 45,000 rupees a month, and 10,000 of it is abroad."
         ("Voyager's miles suit you if you travel three times a year.", ""),
         ("Thank you, that's eight years.", "Ninety-six months"),
         ("Horizon needs more. Cards that start at 40,000 may be closer.", ""),
+        ("Horizon's fee abroad is 8,496 a year with GST.", "40,000 a month abroad"),
+        ("With GST and the fee abroad, Horizon costs 20,295.", "40,000 abroad"),
     ],
 )
 def test_figures_worked_out_from_the_records_are_accepted(said, heard):
@@ -133,6 +135,7 @@ def test_it_says_how_a_figure_was_worked_out():
         ("Family pays about 650 back.", "30,000 a month, 12,000 on groceries"),
         ("Voyager's miles give back 4 percent.", ""),
         ("Horizon earns 3 times the miles of Voyager.", ""),
+        ("Horizon's fee abroad is 9,496 a year with GST.", "40,000 a month abroad"),
         ("Horizon's miles are worth 46,500 a year.", "1,00,000, and 50,000 abroad"),
         ("Horizon's miles are worth about 6,000.", "1,50,000, and 75,000 abroad"),
         ("On Family the total is about 14,700 rupees a year.", SHOP),

@@ -5,6 +5,7 @@ from itertools import chain
 from math import floor, log10
 from typing import Any
 
+from agent.evaluate.miles import miles_as_percent, miles_compared, miles_earned
 from agent.evaluate.read_figures import SCALES, UNITS, Figure, Known, read_figures
 from agent.evaluate.working_out import Mentioned
 from backend.records import Bank, Card
@@ -98,9 +99,7 @@ class FigureCheck:
 
     def sort_comparison(self, figure: Figure, sentence: str) -> None:
         """Accept how many times the miles one card gives, or keep its sentence."""
-        ratios = {
-            round(exact, 2): how for exact, how in self.mentioned.miles_compared()
-        }
+        ratios = {round(exact, 2): how for exact, how in miles_compared(self.bank)}
         if how := ratios.get(round(figure.value, 2)):
             self.worked_out.append(f"{figure.value:,g} times = {how}")
         else:
@@ -110,12 +109,14 @@ class FigureCheck:
         """Return the way to work out a figure that comes closest, if there is one."""
         cards, mentioned = self.talking_about, self.mentioned
         if figure.is_percent:
-            ways = mentioned.miles_as_percent(cards) if "mile" in turn else iter(())
+            ways = miles_as_percent(self.bank, cards) if "mile" in turn else iter(())
             return next((how for exact, how in ways if exact == figure.value), None)
         in_rupees = figure.unit in ("rupee", "rupees")
         many = figure.value >= SCALES["lakh"] and "mile" in turn
         if figure.is_miles or (many and not in_rupees):
-            ways = chain(mentioned.miles_earned(cards), mentioned.rupees(turn, cards))
+            ways = chain(
+                miles_earned(cards, mentioned.amounts), mentioned.rupees(turn, cards)
+            )
         elif figure.unit in ("month", "months"):
             ways = mentioned.months_in_work()
         elif figure.unit in ("year", "years"):
