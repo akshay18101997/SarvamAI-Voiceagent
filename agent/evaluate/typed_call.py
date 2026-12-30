@@ -1,0 +1,111 @@
+"""Put a customer on a typed call to the real Lakshmi, with no phone line or voice."""
+
+import asyncio
+import json
+import os
+from contextlib import suppress
+from pathlib import Path
+from typing import Any
+
+import httpx
+from livekit.agents import (
+    AgentSession,
+    APIConnectOptions,
+    APIError,
+    FunctionToolsExecutedEvent,
+    SessionConnectOptions,
+    ToolError,
+    llm,
+)
+
+from agent.api import Backend
+from agent.call import LiveCall
+from agent.lakshmi import Lakshmi
+from agent.voice import MAX_TOOL_STEPS
+from backend.main import app
+from backend.routes import desk
+from backend.rules.private_numbers import mask
+
+# Nobody is waiting on the line, so a slow connection shouldn't count against her.
+PATIENT = APIConnectOptions(timeout=30, max_retry=3)
+
+
+class TypedCall(LiveCall):
+    """A call where the customer types, which notes what the system did and when."""
+
+    def __init__(
+        self, session: AgentSession, backend: Backend, known: dict[str, Any]
+    ) -> None:
+        super().__init__(session, backend, known)
+        self.heard: list[str] = []
+        self.notes: list[tuple[int, str]] = []
+        self.turns = 0
+
+    def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
+        """Save something said, and keep Lakshmi's words for the customer."""
+        if speaker == "lakshmi":
+            self.heard.append(text)
+        self.turns += 1
+        super().save_turn(speaker, text, wait)
+
+    async def ask(self, action: str, **details: Any) -> Any:
+        """Do something for Claude, and note whether the backend allowed it."""
+        sent = mask(json.dumps(details, ensure_ascii=False))
+        try:
+            answer = await super().ask(action, **details)
+        except ToolError as refusal:
+            self.notes.append((self.turns, f"{action} {sent}: {refusal.message}"))
+            raise
+        self.notes.append((self.turns, f"{action} {sent}: done"))
+        return answer
+
+    def note_the_ending(self, event: FunctionToolsExecutedEvent) -> None:
+        """Note how she said the call went, which the backend may overrule."""
+        for used in event.function_calls:
+            if used.name == "end_call":
+                self.notes.append((self.turns, f"end {mask(used.arguments)}"))
+
+    async def say(self, text: str) -> str:
+        """Say something to Lakshmi, and return everything she answers."""
+        self.heard.clear()
+        with suppress(APIError):  # She apologizes for a lost reply, as on a live call.
+            await self.session.run(user_input=text)
+        while self.tasks:
+            await asyncio.wait(self.tasks)
+        return " ".join(self.heard)
+
+
+async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lakshmi]:
+    """Put Lakshmi on a new call at this date and time, with a database of its own."""
+    os.environ["INDIA_BHARAT_DB"] = str(Path(folder) / "calls.db")
+    os.environ["INDIA_BHARAT_NOW"] = now
+    backend = Backend("")
+    backend.client = httpx.AsyncClient(
+        transport=httpx.ASGITransport(app),
+        base_url="http://backend",
+        headers=backend.client.headers,
+    )
+    await backend.create_call()
+    await backend.post("start")
+    session = AgentSession(
+        llm=claude,
+        # Left out, this and the VAD default to models that need audio.
+        vad=None,
+        turn_handling={"turn_detection": None},
+        user_away_timeout=None,
+        conn_options=SessionConnectOptions(llm_conn_options=PATIENT),
+        max_tool_steps=MAX_TOOL_STEPS,
+    )
+    call = TypedCall(session, backend, await backend.knowledge())
+    session.on("function_tools_executed", call.note_the_ending)
+    lakshmi = Lakshmi(call)
+    await session.start(lakshmi, record=False)
+    await session.say(call.scripts["opening"])
+    return call, lakshmi
+
+
+async def hang_up(call: TypedCall) -> desk.CallRecord:
+    """End the call if it hasn't ended, and return what the team would see."""
+    await call.session.aclose()
+    await call.wrap_up()
+    return desk.get_call_record(call.backend.call_id)

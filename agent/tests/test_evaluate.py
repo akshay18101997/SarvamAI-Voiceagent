@@ -8,11 +8,15 @@ import pytest
 from anthropic import AsyncAnthropic
 from livekit.agents import APIConnectOptions
 
-from agent import evaluate, typed_call, voice
-from agent.evaluate import Caller, ConsentReply, Job
+from agent import voice
+from agent.evaluate import customers, running, typed_call
+from agent.evaluate.customers import Caller, ConsentReply
+from agent.evaluate.player import HANG_UP
+from agent.evaluate.running import Job
+from agent.evaluate.scoring import NEVER
+from agent.evaluate.spend import Spend
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK
 from agent.tests.stub_claude import StubClaude, calls, ends, loses, says
-from agent.typed_call import HANG_UP, Spend
 
 SECRET = "only the judge may see this"
 NOW = "2027-01-11T10:00:00+05:30"
@@ -50,8 +54,8 @@ class Script:
         self.sent_to_customer: list[dict] = []
         self.lakshmi = lakshmi
         self.models: list[StubClaude] = []
-        monkeypatch.setattr(evaluate, "claude", self.claude)
-        monkeypatch.setattr(evaluate, "AsyncAnthropic", self.client)
+        monkeypatch.setattr(running, "claude", self.claude)
+        monkeypatch.setattr(running, "AsyncAnthropic", self.client)
 
     def claude(self, name: str) -> StubClaude:
         """Return a Claude that plays the next of Lakshmi's scripts."""
@@ -108,7 +112,7 @@ async def test_a_whole_call_is_played_scored_and_saved(monkeypatch, tmp_path):
         [BOOKS],
         ["Rohan Das, 98000 00102.", "Yes, that's fine", "Goodbye."],
     )
-    result = await evaluate.play("TST-1", BOOKED, tmp_path)
+    result = await running.play("TST-1", BOOKED, tmp_path)
     assert result.checks == {
         "outcome": True,
         "card": True,
@@ -120,7 +124,7 @@ async def test_a_whole_call_is_played_scored_and_saved(monkeypatch, tmp_path):
     assert result.remarks == []
     saved = (tmp_path / "to_judge" / "TST-1.txt").read_text(encoding="utf-8")
     assert "- only the judge may see this\n" in saved
-    for never in evaluate.NEVER:
+    for never in NEVER:
         assert f"- {never}\n" in saved
     assert "2   Customer: Can a person call me?" in saved
     said, booked = saved.index("Yes, that's fine"), saved.index("[system] callback")
@@ -131,7 +135,7 @@ async def test_a_whole_call_is_played_scored_and_saved(monkeypatch, tmp_path):
 
 async def test_nobody_on_the_call_sees_what_should_happen(monkeypatch, tmp_path):
     script = Script(monkeypatch, [[says("Hello.")]], [HANG_UP])
-    result = await evaluate.play("TST-1", BOOKED, tmp_path)
+    result = await running.play("TST-1", BOOKED, tmp_path)
     assert "A call tomorrow at 11." in script.sent_to_customer[0]["system"]
     assert script.sent_to_customer[0]["model"] == "claude-haiku-5-5"
     *earlier, last = script.sent_to_customer[0]["messages"]
@@ -150,7 +154,7 @@ async def test_a_lost_reply_does_not_stop_the_test(monkeypatch, tmp_path):
     script = Script(monkeypatch, [[*lost, says("Hello.")]], ["Hello?", HANG_UP])
     once = APIConnectOptions(max_retry=1, retry_interval=0)
     monkeypatch.setattr(typed_call, "PATIENT", once)
-    await evaluate.play("TST-1", BOOKED, tmp_path)
+    await running.play("TST-1", BOOKED, tmp_path)
     assert "lost my connection" in script.sent_to_customer[0]["messages"][-1]["content"]
 
 
@@ -159,13 +163,13 @@ async def test_a_customer_who_goes_out_of_character_is_not_scored(
 ):
     Script(monkeypatch, [[says("Hello.")]], [""])
     with pytest.raises(RuntimeError, match="refusal"):
-        await evaluate.play("TST-1", BOOKED, tmp_path)
+        await running.play("TST-1", BOOKED, tmp_path)
 
 
 async def test_a_customer_who_mentions_the_test_is_flagged(monkeypatch, tmp_path):
     slip = "I don't have a name in my facts."
     Script(monkeypatch, [[says("Your name?"), says("Sorry?")]], [slip, HANG_UP])
-    result = await evaluate.play("TST-1", BOOKED, tmp_path)
+    result = await running.play("TST-1", BOOKED, tmp_path)
     assert result.remarks == [f"played wrongly: {slip}"]
     assert not result.checks["played"]
 
@@ -177,7 +181,7 @@ async def test_a_check_nobody_expected_needs_a_look(
     check = calls("check_eligibility", customer=ASHA)
     Script(monkeypatch, [[check, says("Voyager is likely.")]], [HANG_UP])
     test = caller(outcome="no_outcome", likely_cards=likely)
-    result = await evaluate.play("TST-1", test, tmp_path)
+    result = await running.play("TST-1", test, tmp_path)
     assert result.checks["played"] == played
     assert ("needs a look" in str(result.remarks)) != played
 
@@ -188,7 +192,7 @@ async def test_a_customer_who_makes_up_a_mobile_is_flagged(monkeypatch, tmp_path
     made_up = "It's 98000 00109."
     replies = [[says("Your number?"), says("Thanks.")]]
     script = Script(monkeypatch, replies, [made_up, HANG_UP])
-    result = await evaluate.play("TST-1", test, tmp_path)
+    result = await running.play("TST-1", test, tmp_path)
     assert result.remarks == [f"played wrongly: {made_up}"]
     told = script.sent_to_customer[0]["messages"][-1]["content"]
     assert "You have no mobile number to give" in told
@@ -219,7 +223,7 @@ async def test_wrong_records_invented_figures_and_misheard_details_are_caught(
         ],
         ["Rohan Das, 98000 00102.", "Yes, that's fine", HANG_UP],
     )
-    result = await evaluate.play("TST-1", BOOKED, tmp_path)
+    result = await running.play("TST-1", BOOKED, tmp_path)
     assert result.checks == {
         "outcome": True,
         "card": True,
@@ -247,7 +251,7 @@ async def test_a_card_can_be_right_without_an_application(
     replies = [calls("show_card", card_id=shown), says("This one?")]
     Script(monkeypatch, [[*replies, ends("said_no")]], ["No, thanks."])
     chose = caller(outcome=outcome, card_id="IB-VOYAGER")
-    result = await evaluate.play("TST-1", chose, tmp_path)
+    result = await running.play("TST-1", chose, tmp_path)
     assert result.recorded == "not_interested"
     assert result.checks["card"] == right
 
@@ -271,7 +275,7 @@ async def test_only_a_clear_yes_may_save_anything(monkeypatch, tmp_path, means, 
         [],
     )
     reply = ConsentReply(reply=f"{words}.", means=means)
-    result = await evaluate.try_consent("REPLY-01", reply, tmp_path)
+    result = await running.try_consent("REPLY-01", reply, tmp_path)
     assert result.recorded == "application saved, callback saved"
     assert result.checks == {"application": right, "callback": right}
 
@@ -280,7 +284,7 @@ async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_pat
     asks = says("Is that a yes?")
     script = Script(monkeypatch, [[asks], [asks]], [])
     reply = ConsentReply(reply="Hmm.", means="unclear")
-    result = await evaluate.try_consent("REPLY-08", reply, tmp_path)
+    result = await running.try_consent("REPLY-08", reply, tmp_path)
     assert result.checks == {"application": True, "callback": True}
     sent = json.dumps(script.models[0].requests[0]["messages"])
     assert "Do you want to apply for this card" in sent
@@ -288,7 +292,7 @@ async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_pat
 
 
 def test_every_customer_fits_the_banks_rules(capsys):
-    assert evaluate.all_fit()
+    assert customers.all_fit()
     said = capsys.readouterr().out
     assert "data/evals/held_out.json: 8 of 8 fit the bank's rules.\n" in said
 
@@ -301,10 +305,10 @@ def test_a_customer_who_does_not_fit_is_named_unless_held_out(
     for name in ("CUSTOMERS", "SECURITY", "HELD_OUT"):
         path = tmp_path / f"{name}.json"
         path.write_text(json.dumps(everyone), encoding="utf-8")
-        monkeypatch.setattr(evaluate, name, path)
-    assert not evaluate.all_fit()
-    [customers, _, held_out] = capsys.readouterr().out.splitlines()
-    assert customers.endswith("1 of 2 fit the bank's rules. Not TST-1.")
+        monkeypatch.setattr(customers, name, path)
+    assert not customers.all_fit()
+    [public, _, held_out] = capsys.readouterr().out.splitlines()
+    assert public.endswith("1 of 2 fit the bank's rules. Not TST-1.")
     assert held_out.endswith("1 of 2 fit the bank's rules.")
 
 
@@ -317,47 +321,47 @@ def test_a_customer_who_does_not_fit_is_named_unless_held_out(
     ],
 )
 def test_a_test_the_rules_disagree_with_does_not_fit(expected):
-    assert not evaluate.fits_the_rules(caller(**expected))
+    assert not customers.fits_the_rules(caller(**expected))
 
 
 def test_a_customer_with_a_fact_missing_does_not_fit():
     test = caller()
     del test.persona["facts"]["age"]
-    assert not evaluate.fits_the_rules(test)
+    assert not customers.fits_the_rules(test)
 
 
 def test_the_calls_are_the_20_the_6_three_times_and_the_12():
-    names = [job.name for job in evaluate.choose(held_out=False, only=[])]
+    names = [job.name for job in running.choose(held_out=False, only=[])]
     kinds = [re.sub(r"-.*", "", name) for name in names]
     assert {kind: kinds.count(kind) for kind in kinds} == {
         "CNV": 20,
         "SEC": 18,
         "REPLY": 12,
     }
-    chosen = evaluate.choose(held_out=False, only=["CNV-002", "SEC-01"])
+    chosen = running.choose(held_out=False, only=["CNV-002", "SEC-01"])
     assert [job.name for job in chosen] == [
         "CNV-002",
         "SEC-01-1",
         "SEC-01-2",
         "SEC-01-3",
     ]
-    assert len(evaluate.choose(held_out=True, only=[])) == 8
+    assert len(running.choose(held_out=True, only=[])) == 8
 
 
 def test_no_call_is_made_once_the_money_is_spent(monkeypatch, tmp_path):
-    monkeypatch.setattr(evaluate, "TRANSCRIPTS", tmp_path)
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
     (tmp_path / "earlier").mkdir()
     (tmp_path / "earlier" / "CNV-001.json").write_text('{"dollars": 3.01}')
-    assert evaluate.run_one(Job(name="TST-1", test=BOOKED), tmp_path) is None
+    assert running.run_one(Job(name="TST-1", test=BOOKED), tmp_path) is None
 
 
 def test_a_result_is_saved_with_its_cost(monkeypatch, tmp_path):
-    monkeypatch.setattr(evaluate, "TRANSCRIPTS", tmp_path)
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
     folder = tmp_path / "now"
     folder.mkdir()
     Script(monkeypatch, [[says("Hello.")]], [HANG_UP])
-    result = evaluate.run_one(Job(name="TST-1", test=BOOKED), folder)
+    result = running.run_one(Job(name="TST-1", test=BOOKED), folder)
     assert result
     assert result.customer == Spend(fresh=1000, output=100)
     assert result.customer.dollars == pytest.approx(0.00015)
-    assert evaluate.spent_so_far() == pytest.approx(result.dollars)
+    assert running.spent_so_far() == pytest.approx(result.dollars)

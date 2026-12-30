@@ -2,7 +2,8 @@
 
 import pytest
 
-from agent.figures import FigureCheck, read_figures
+from agent.evaluate.figure_check import FigureCheck
+from agent.evaluate.read_figures import read_figures
 from backend.records import BANK
 
 

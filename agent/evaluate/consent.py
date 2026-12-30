@@ -5,10 +5,10 @@ from typing import Any
 
 from livekit.agents.llm import ChatContext, FunctionCall, FunctionCallOutput
 
+from agent.evaluate.typed_call import TypedCall
 from agent.lakshmi import Lakshmi
 from agent.tool_inputs import Customer, Details
 from agent.tools import Tools
-from agent.typed_call import TypedCall
 
 NOW = "2027-01-11T10:00:00+05:30"
 KINDS = {"customer": Customer, "details": Details}
