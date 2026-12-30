@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-BACKEND_URL = os.getenv("BACKEND_URL") or "http://127.0.0.1:8000"
+ON_THIS_COMPUTER = "http://127.0.0.1:8000"
 
 
 class Refused(Exception):
@@ -18,7 +18,7 @@ class Backend:
     def __init__(self, call_id: str) -> None:
         self.call_id = call_id
         self.client = httpx.AsyncClient(
-            base_url=BACKEND_URL,
+            base_url=os.getenv("BACKEND_URL") or ON_THIS_COMPUTER,
             timeout=5,
             headers={"X-Agent-Key": os.environ["AGENT_API_KEY"]},
         )

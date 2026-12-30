@@ -16,6 +16,7 @@ from livekit.agents import AgentSession, inference
 from livekit.plugins import anthropic
 
 from agent import main
+from agent.api import Backend
 from agent.call import APOLOGY
 from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
@@ -24,6 +25,12 @@ from backend.main import AGENT_NAME, app
 
 def test_the_backend_sends_for_the_name_she_answers_to():
     assert AGENT_NAME == main.AGENT_NAME == "lakshmi"
+
+
+async def test_the_backends_address_is_read_when_a_call_starts(monkeypatch):
+    assert str(Backend("").client.base_url) == "http://127.0.0.1:8000"
+    monkeypatch.setenv("BACKEND_URL", "https://backend.example")
+    assert str(Backend("").client.base_url) == "https://backend.example"
 
 
 def model_in_use() -> str:

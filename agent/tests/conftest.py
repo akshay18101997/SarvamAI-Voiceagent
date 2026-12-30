@@ -17,6 +17,7 @@ def keys(monkeypatch, tmp_path):
             "wss://test" if key == "LIVEKIT_URL" else "a-made-up-test-key-of-32-letters"
         )
         monkeypatch.setenv(key, made_up)
+    monkeypatch.delenv("BACKEND_URL", raising=False)
     monkeypatch.delenv("CLAUDE_MODEL", raising=False)
     monkeypatch.delenv("CLAUDE_EFFORT", raising=False)
 
