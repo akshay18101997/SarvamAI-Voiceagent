@@ -8,7 +8,7 @@ from aiohttp import ClientError
 from livekit import api
 from livekit.agents import APIConnectOptions, APIError, function_tool, llm
 
-from agent.main import DEFAULT_MODEL, claude
+from agent.voice import DEFAULT_MODEL, claude
 
 KEYS = [
     "ANTHROPIC_API_KEY",

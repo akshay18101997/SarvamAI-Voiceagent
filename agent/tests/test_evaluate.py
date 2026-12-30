@@ -8,7 +8,7 @@ import pytest
 from anthropic import AsyncAnthropic
 from livekit.agents import APIConnectOptions
 
-from agent import evaluate, main, typed_call
+from agent import evaluate, typed_call, voice
 from agent.evaluate import Caller, ConsentReply, Job
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK
 from agent.tests.stub_claude import StubClaude, calls, ends, loses, says
@@ -55,7 +55,7 @@ class Script:
 
     def claude(self, name: str) -> StubClaude:
         """Return a Claude that plays the next of Lakshmi's scripts."""
-        options = main.claude(name)._opts
+        options = voice.claude(name)._opts
         self.models.append(
             StubClaude(
                 *self.lakshmi.pop(0),

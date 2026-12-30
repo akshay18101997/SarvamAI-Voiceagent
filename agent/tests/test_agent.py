@@ -15,7 +15,7 @@ from livekit import rtc
 from livekit.agents import AgentSession, inference
 from livekit.plugins import anthropic
 
-from agent import main
+from agent import main, voice
 from agent.api import Backend
 from agent.call import APOLOGY
 from agent.tests.speaker import Speaker, Voice
@@ -36,7 +36,7 @@ async def test_the_backends_address_is_read_when_a_call_starts(monkeypatch):
 
 def model_in_use() -> str:
     """Return the model a new voice session talks to."""
-    llm = main.voice_session(15).llm
+    llm = voice.voice_session(15).llm
     assert isinstance(llm, anthropic.LLM)
     return llm.model
 
@@ -48,14 +48,14 @@ async def test_the_voice_session_uses_the_model_in_the_environment(monkeypatch):
 
 
 async def test_lakshmi_listens_for_indian_english():
-    stt = main.voice_session(15).stt
+    stt = voice.voice_session(15).stt
     assert isinstance(stt, inference.STT)
     assert stt._opts.language == "en-IN"
     assert "Indian English" in stt._opts.extra_kwargs["prompt"]
 
 
 async def test_lakshmi_uses_her_voice_a_little_faster_than_normal():
-    tts = main.voice_session(15).tts
+    tts = voice.voice_session(15).tts
     assert isinstance(tts, inference.TTS)
     assert tts._opts.voice == "Anjali"
     assert tts._opts.extra_kwargs == {"speaking_rate": 1.1}
@@ -66,20 +66,20 @@ def test_the_tech_stack_names_the_models_in_use():
         encoding="utf-8"
     )
     speech_to_text = (
-        f"`{main.STT_MODEL}`, set to Indian English (`{main.STT_LANGUAGE}`)"
+        f"`{voice.STT_MODEL}`, set to Indian English (`{voice.STT_LANGUAGE}`)"
     )
-    text_to_speech = f"`{main.TTS_MODEL}`, at {main.TTS_SPEED} times normal speed"
-    for used in [main.DEFAULT_MODEL, speech_to_text, text_to_speech, main.TTS_VOICE]:
+    text_to_speech = f"`{voice.TTS_MODEL}`, at {voice.TTS_SPEED} times normal speed"
+    for used in [voice.DEFAULT_MODEL, speech_to_text, text_to_speech, voice.TTS_VOICE]:
         assert used in text
 
 
 async def test_a_lost_connection_to_claude_is_noticed_within_seconds():
-    connection = main.voice_session(15).conn_options.llm_conn_options
+    connection = voice.voice_session(15).conn_options.llm_conn_options
     assert (connection.timeout, connection.max_retry) == (5, 1)
 
 
 async def test_a_stuck_connection_to_claude_is_given_up_on_and_tried_again(monkeypatch):
-    monkeypatch.setattr(main, "SECONDS_TO_CONNECT", 0.05)
+    monkeypatch.setattr(voice, "SECONDS_TO_CONNECT", 0.05)
     connections = []
 
     async def never_answer(reader, writer):
@@ -89,11 +89,11 @@ async def test_a_stuck_connection_to_claude_is_given_up_on_and_tried_again(monke
 
     server = await asyncio.start_server(never_answer, "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
-    async with httpx2.AsyncClient(transport=main.ClaudeTransport()) as client:
+    async with httpx2.AsyncClient(transport=voice.ClaudeTransport()) as client:
         with pytest.raises(httpx2.ConnectTimeout):
             await client.get(f"https://127.0.0.1:{port}", timeout=5)
     server.close()
-    assert len(connections) == 1 + main.CONNECTION_RETRIES
+    assert len(connections) == 1 + voice.CONNECTION_RETRIES
 
 
 async def test_connecting_counts_toward_the_time_limit(monkeypatch):
@@ -101,16 +101,16 @@ async def test_connecting_counts_toward_the_time_limit(monkeypatch):
         await asyncio.Event().wait()
 
     monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", stuck)
-    async with httpx2.AsyncClient(transport=main.ClaudeTransport()) as client:
+    async with httpx2.AsyncClient(transport=voice.ClaudeTransport()) as client:
         with pytest.raises(httpx2.ReadTimeout):
             await client.get("https://claude.example", timeout=0.05)
 
 
 async def test_lakshmi_talks_to_claude_over_one_connection():
-    llm = main.voice_session(15).llm
+    llm = voice.voice_session(15).llm
     assert isinstance(llm, anthropic.LLM)
     transport = llm._client._client._transport
-    assert isinstance(transport, main.ClaudeTransport)
+    assert isinstance(transport, voice.ClaudeTransport)
     assert transport._pool._http2
 
 

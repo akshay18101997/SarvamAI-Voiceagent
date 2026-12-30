@@ -24,8 +24,8 @@ NOT_A_CLAIM = re.compile(
     re.IGNORECASE,
 )
 PART_OF_A_SENTENCE = re.compile(r"[.,;:!?\n]|\b(?:and|but|so)\b", re.IGNORECASE)
-# The end of what has arrived so far, which may be the start of a claim.
 QUALIFIES = r"(?:(?:do|does) )?qualif(?:y|ies) "
+# The end of what has arrived so far, which may be the start of a claim.
 UNFINISHED = re.compile(
     rf"\b(?:{QUALIFIES})?"
     rf"(?:y|yo|you(?:['’]\w*)?(?: (?:are|have|will|would|should|do|been|be))*{SURELY}"

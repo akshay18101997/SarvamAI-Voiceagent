@@ -17,6 +17,7 @@ class Backend:
 
     def __init__(self, call_id: str) -> None:
         self.call_id = call_id
+        self.lost = False  # Whether it has stopped answering.
         self.client = httpx.AsyncClient(
             base_url=os.getenv("BACKEND_URL") or ON_THIS_COMPUTER,
             timeout=5,

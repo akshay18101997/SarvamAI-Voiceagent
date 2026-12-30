@@ -255,8 +255,8 @@ async def test_words_said_while_the_backend_was_away_are_saved_at_the_end(monkey
             return await send(path, **options)
 
         await line.say("What does Everyday cost?")
-        assert line.call.saving
-        await line.call.saving
+        assert line.call.saving.last
+        await line.call.saving.last
         monkeypatch.setattr(line.backend.client, "post", away)
         await line.say("Thank you.")
         await ended(line)
@@ -278,8 +278,8 @@ async def test_words_are_saved_once_when_only_the_answer_is_lost(monkeypatch):
                 raise httpx.ReadTimeout("lost")
             return answer
 
-        assert line.call.saving
-        await line.call.saving
+        assert line.call.saving.last
+        await line.call.saving.last
         monkeypatch.setattr(line.backend.client, "post", lose_the_first_answer)
         line.session.shutdown()
         line.call.save_turn("caller", "Bye.", None)
@@ -619,7 +619,7 @@ async def test_each_wait_is_saved_and_logged_without_what_was_said(caplog):
         "tts_node_ttfb": 0.2,
     }
     async with Line() as line:
-        line.call.turn_ended_at = 100.41
+        line.call.waits.turn_ended_at = 100.41
         heard(
             line,
             ChatMessage(
@@ -702,7 +702,7 @@ async def test_the_wait_for_the_key_facts_is_saved(monkeypatch):
             return say(text, **options)
 
         monkeypatch.setattr(line.session, "say", speak)
-        line.call.caller_stopped_at = 100.0
+        line.call.waits.caller_stopped_at = 100.0
         await line.say("Read them, please.")
     assert line.record()["turns"][2]["wait_seconds"] == 1.5
 

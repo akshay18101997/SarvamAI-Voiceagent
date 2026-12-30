@@ -20,8 +20,8 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from agent.consent import APPLICATION, CALLBACK, NOW, ask_for_consent
 from agent.figures import FigureCheck
-from agent.main import DEFAULT_MODEL, claude
 from agent.typed_call import Player, Spend, TypedCall, answer, hang_up, talk
+from agent.voice import DEFAULT_MODEL, claude
 from backend.records import BANK
 from backend.routes.desk import CallRecord
 from backend.rules.callback_times import callback_refusal

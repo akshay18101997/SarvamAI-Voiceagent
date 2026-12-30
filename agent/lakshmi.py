@@ -1,0 +1,48 @@
+"""Lakshmi herself: what she knows, what she can do and how her replies are fixed."""
+
+from collections.abc import AsyncIterator
+
+from livekit.agents import Agent, FlushSentinel, ModelSettings, llm
+from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
+
+from agent import prompt
+from agent.call import LiveCall
+from agent.tools import Tools
+from agent.wording import CarefulWords
+
+
+class Lakshmi(Agent):
+    """The assistant that talks to the caller."""
+
+    def __init__(self, call: LiveCall) -> None:
+        # The time goes in after her instructions, which have to stay the same on every
+        # call to be cached.
+        context = ChatContext.empty()
+        context.add_message(role="system", content=prompt.clock(call.known))
+        super().__init__(
+            instructions=prompt.instructions(call.known),
+            chat_ctx=context,
+            tools=[*find_function_tools(Tools(call))],
+        )
+        self.call = call
+
+    async def on_user_turn_completed(
+        self, turn_ctx: ChatContext, new_message: ChatMessage
+    ) -> None:
+        """Do what comes between the customer's words and her reply."""
+        await self.call.on_turn_ended()
+
+    async def llm_node(
+        self,
+        chat_ctx: ChatContext,
+        tools: list[llm.Tool],
+        model_settings: ModelSettings,
+    ) -> AsyncIterator[llm.ChatChunk | str | FlushSentinel]:
+        """Pass on Claude's reply, without any claim that someone will get a card."""
+        words = CarefulWords()
+        reply = Agent.default.llm_node(self, chat_ctx, tools, model_settings)
+        async for chunk in reply:
+            if isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
+                chunk.delta.content = words.take(chunk.delta.content)
+            yield chunk
+        yield words.rest()

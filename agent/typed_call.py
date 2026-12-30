@@ -24,7 +24,8 @@ from pydantic import BaseModel
 
 from agent.api import Backend
 from agent.call import LiveCall
-from agent.main import DEFAULT_MODEL, MAX_TOOL_STEPS, Lakshmi
+from agent.lakshmi import Lakshmi
+from agent.voice import DEFAULT_MODEL, MAX_TOOL_STEPS
 from backend.main import app
 from backend.routes import desk
 from backend.rules.private_numbers import mask

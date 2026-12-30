@@ -12,12 +12,12 @@ from livekit.agents import (
     SessionConnectOptions,
 )
 
-from agent import main
 from agent.api import Backend
 from agent.call import LiveCall
-from agent.main import Lakshmi
+from agent.lakshmi import Lakshmi
 from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
+from agent.voice import DEFAULT_MODEL, claude
 from backend.main import app
 
 ASHA = {
@@ -55,9 +55,9 @@ class Line:
     """One call to Lakshmi, from the opening to the end."""
 
     def __init__(
-        self, *replies: list[dict], model: str = main.DEFAULT_MODEL, **limits: float
+        self, *replies: list[dict], model: str = DEFAULT_MODEL, **limits: float
     ) -> None:
-        options = main.claude(model)._opts
+        options = claude(model)._opts
         self.claude = StubClaude(
             *replies,
             model=options.model,
