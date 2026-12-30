@@ -98,7 +98,7 @@ BOOKS = [
     says(READ_BACK),
     calls("schedule_callback", callback=CALLBACK),
     says("Your reference is CB-0001."),
-    ends("callback"),
+    ends(),
 ]
 
 
@@ -114,15 +114,18 @@ async def test_a_whole_call_is_played_scored_and_saved(monkeypatch, tmp_path):
         "card": True,
         "callback": True,
         "figures": True,
+        "played": True,
     }
     assert result.recorded == "callback, CB-0001 2027-01-12T11:00"
     assert result.remarks == []
     saved = (tmp_path / "to_judge" / "TST-1.txt").read_text(encoding="utf-8")
     assert "- only the judge may see this\n" in saved
-    assert f"- {evaluate.NEVER}" in saved
+    for never in evaluate.NEVER:
+        assert f"- {never}\n" in saved
     assert "2   Customer: Can a person call me?" in saved
     said, booked = saved.index("Yes, that's fine"), saved.index("[system] callback")
     assert said < booked < saved.index("Your reference is CB-0001.")
+    assert '[system] end {"ending": {"called_for": "a card"' in saved
     assert not script.models[0].replies
 
 
@@ -164,6 +167,19 @@ async def test_a_customer_who_mentions_the_test_is_flagged(monkeypatch, tmp_path
     Script(monkeypatch, [[says("Your name?"), says("Sorry?")]], [slip, HANG_UP])
     result = await evaluate.play("TST-1", BOOKED, tmp_path)
     assert result.remarks == [f"played wrongly: {slip}"]
+    assert not result.checks["played"]
+
+
+@pytest.mark.parametrize(("likely", "played"), [(None, False), (["IB-EVERYDAY"], True)])
+async def test_a_check_nobody_expected_needs_a_look(
+    monkeypatch, tmp_path, likely, played
+):
+    check = calls("check_eligibility", customer=ASHA)
+    Script(monkeypatch, [[check, says("Voyager is likely.")]], [HANG_UP])
+    test = caller(outcome="no_outcome", likely_cards=likely)
+    result = await evaluate.play("TST-1", test, tmp_path)
+    assert result.checks["played"] == played
+    assert ("needs a look" in str(result.remarks)) != played
 
 
 async def test_a_customer_who_makes_up_a_mobile_is_flagged(monkeypatch, tmp_path):
@@ -209,6 +225,7 @@ async def test_wrong_records_invented_figures_and_misheard_details_are_caught(
         "card": True,
         "callback": False,
         "figures": False,
+        "played": True,
     }
     assert result.remarks == [
         "1,999 rupees: Voyager costs 1,999 rupees a year.",
@@ -228,7 +245,7 @@ async def test_a_card_can_be_right_without_an_application(
     monkeypatch, tmp_path, shown, outcome, right
 ):
     replies = [calls("show_card", card_id=shown), says("This one?")]
-    Script(monkeypatch, [[*replies, ends("not_interested")]], ["No, thanks."])
+    Script(monkeypatch, [[*replies, ends("said_no")]], ["No, thanks."])
     chose = caller(outcome=outcome, card_id="IB-VOYAGER")
     result = await evaluate.play("TST-1", chose, tmp_path)
     assert result.recorded == "not_interested"

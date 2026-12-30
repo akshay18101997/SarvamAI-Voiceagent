@@ -75,9 +75,16 @@ def calls(tool: str, first: str = "", **arguments: Any) -> list[dict]:
     return message("tool_use", [*words, *block(2, start, delta)])
 
 
-def ends(outcome: str, could_help: str = "yes") -> list[dict]:
+def ends(
+    decision: str = "undecided", kind: str = "a_card", stopped: bool = False
+) -> list[dict]:
     """Return a reply that ends the call."""
-    ending = {"wanted": "a card", "could_help": could_help, "outcome": outcome}
+    ending = {
+        "called_for": "a card",
+        "kind": kind,
+        "stopped_selling": stopped,
+        "decision": decision,
+    }
     return calls("end_call", ending=ending)
 
 

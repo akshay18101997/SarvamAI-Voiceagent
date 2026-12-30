@@ -272,6 +272,14 @@ def test_a_hang_up_gets_the_outcome_that_was_saved(claimed):
     assert outcomes == ["no_outcome", "callback", "application", "application"]
 
 
+@pytest.mark.parametrize("claimed", ["stopped", "not_interested", "question_answered"])
+def test_what_was_saved_counts_for_more_than_what_lakshmi_says(claimed):
+    line = Line()
+    line.lakshmi("callback", **CALLBACK)
+    line.lakshmi("end", outcome=claimed)
+    assert line.record()["outcome"] == "callback"
+
+
 @pytest.mark.parametrize("claimed", [None, "stopped", "question_answered", "callback"])
 def test_a_call_where_no_card_is_likely_counts_as_not_eligible(claimed):
     line = Line()

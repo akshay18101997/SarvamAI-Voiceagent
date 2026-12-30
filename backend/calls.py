@@ -232,17 +232,16 @@ def finish(
     A customer who agreed to nothing can't be found in the call's words afterwards.
     """
     details = ON_SCREEN.pop(call_id, None)
-    saved: Outcome | None = None
     if application_on(db, call_id):
-        saved = "application"
+        outcome = "application"
     elif callback_on(db, call_id):
-        saved = "callback"
-    if not saved:
+        outcome = "callback"
+    else:
         forget_customer(db, call_id, details)
-    if not saved and no_card_is_likely(db, call_id):
-        outcome = "not_eligible"
-    elif outcome in (None, "application", "callback"):
-        outcome = saved or "no_outcome"
+        if no_card_is_likely(db, call_id):
+            outcome = "not_eligible"
+        elif outcome in (None, "application", "callback"):
+            outcome = "no_outcome"
     db.execute(
         "UPDATE calls SET status = 'ended', outcome = ?, ended_at = ? "
         "WHERE call_id = ?",

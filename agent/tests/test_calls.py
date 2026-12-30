@@ -30,7 +30,7 @@ async def test_a_full_application_from_hello_to_goodbye(monkeypatch):
         says("Asha Menon, 98000 00101, asha.menon@example.com. Do you want to apply?"),
         calls("start_application", application=APPLICATION),
         says("Your reference is A P P, 0 0 0 1."),
-        ends("application"),
+        ends(),
     ) as line:
         post = line.backend.post
 
@@ -218,7 +218,7 @@ async def test_when_time_runs_out_she_says_that_nothing_was_saved():
     [
         ("a reply", [says("Voyager suits you.")]),
         ("the key facts", [calls("read_key_facts", card_id="IB-STEADY")]),
-        ("the goodbye", [ends("stopped")]),
+        ("the goodbye", [ends(stopped=True)]),
         ("the apology for a lost reply", [loses(""), loses("")]),
     ],
 )
@@ -328,7 +328,7 @@ async def test_a_callback_is_booked_and_then_changed():
         says("Booked."),
         calls("schedule_callback", callback=friday),
         says("Changed."),
-        ends("callback"),
+        ends(),
     ) as line:
         await line.say("It's 98000 00102.")
         await line.say("Yes, that's fine.")
@@ -373,7 +373,7 @@ async def test_each_card_that_is_not_likely_comes_with_its_reason():
 
 
 async def test_a_customer_can_stop_the_goodbye(monkeypatch):
-    async with Line(ends("question_answered"), says("Of course.")) as line:
+    async with Line(ends(), says("Of course.")) as line:
         say = line.session.say
         monkeypatch.setattr(
             line.session,
@@ -539,21 +539,23 @@ async def test_she_has_exactly_the_seven_tools_in_the_plan():
 
 
 @pytest.mark.parametrize(
-    ("could_help", "outcome", "recorded"),
+    ("kind", "stopped", "decision", "recorded"),
     [
-        ("against_the_rules", "not_interested", "stopped"),
-        ("against_the_rules", "question_answered", "stopped"),
-        ("against_the_rules", "not_eligible", "stopped"),
-        ("against_the_rules", "application", "stopped"),
-        ("not_in_records", "question_answered", "question_answered"),
-        ("yes", "not_eligible", "not_eligible"),
-        ("yes", "stopped", "stopped"),
+        ("not_allowed", False, "said_no", "stopped"),
+        ("not_allowed", False, "undecided", "stopped"),
+        ("a_card", True, "said_no", "stopped"),
+        ("an_answer", True, "undecided", "stopped"),
+        ("own_account", False, "undecided", "question_answered"),
+        ("an_answer", False, "said_no", "question_answered"),
+        ("a_card", False, "no_card_available", "not_eligible"),
+        ("a_card", False, "said_no", "not_interested"),
+        ("a_card", False, "undecided", "question_answered"),
     ],
 )
-async def test_refusing_what_they_called_for_counts_as_stopping(
-    could_help, outcome, recorded
+async def test_the_outcome_comes_from_what_they_called_for(
+    kind, stopped, decision, recorded
 ):
-    async with Line(ends(outcome, could_help)) as line:
+    async with Line(ends(decision, kind, stopped)) as line:
         await line.say("Goodbye.")
     assert line.record()["outcome"] == recorded
 
@@ -572,7 +574,7 @@ async def test_a_callback_still_counts_after_a_refusal():
         says(READ_BACK),
         calls("schedule_callback", callback=CALLBACK),
         says("Your reference is CB-0001."),
-        ends("callback", "against_the_rules"),
+        ends("undecided", "not_allowed"),
     ) as line:
         await line.say("Can someone call me?")
         await line.say("Yes, that's fine")

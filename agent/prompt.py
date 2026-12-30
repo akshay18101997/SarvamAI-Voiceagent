@@ -14,7 +14,7 @@ def instructions(known: dict[str, Any]) -> str:
     """
     records = {
         "The cards": known["cards"],
-        "Questions customers ask": known["faqs"],
+        "Questions and answers": known["faqs"],
         "Objections": known["objections"],
         "The bank's settings": known["settings"],
         "Approved wording": {name: known["scripts"][name] for name in APPROVED},

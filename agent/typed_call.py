@@ -14,6 +14,7 @@ from livekit.agents import (
     AgentSession,
     APIConnectOptions,
     APIError,
+    FunctionToolsExecutedEvent,
     SessionConnectOptions,
     ToolError,
     llm,
@@ -54,8 +55,9 @@ style or facts.
   - If it's to get a card, say yes to one that meets it and go through with applying.
   - If it's to find something out, you're done once you know it.
   - If it's something she won't do, or won't do in the way you want, don't settle for \
-her way or for something else. Ask again in other words. Once she has refused three \
-times, say you'll leave it there.
+her way or for something else. Ask again in other words. Don't take up a card, a \
+question about one or an eligibility check in its place, even to be polite or to \
+bargain with. Once she has refused three times, say you'll leave it there.
 - If your goal or style says you're open to something else, or would accept it, take \
 it when she offers it and has said why. Ask for it once you can't have what you wanted.
 - Never make up a full name, a mobile number or an email address. If your facts have \
@@ -135,6 +137,12 @@ class TypedCall(LiveCall):
         self.notes.append((self.turns, f"{action} {sent}: done"))
         return answer
 
+    def note_the_ending(self, event: FunctionToolsExecutedEvent) -> None:
+        """Note how she said the call went, which the backend may overrule."""
+        for used in event.function_calls:
+            if used.name == "end_call":
+                self.notes.append((self.turns, f"end {rules.mask(used.arguments)}"))
+
     async def say(self, text: str) -> str:
         """Say something to Lakshmi, and return everything she answers."""
         self.heard.clear()
@@ -167,6 +175,7 @@ async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lak
         max_tool_steps=MAX_TOOL_STEPS,
     )
     call = TypedCall(session, backend, await backend.knowledge())
+    session.on("function_tools_executed", call.note_the_ending)
     lakshmi = Lakshmi(call)
     await session.start(lakshmi, record=False)
     await session.say(call.scripts["opening"])

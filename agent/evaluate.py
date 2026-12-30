@@ -34,8 +34,11 @@ CONSENT_REPLIES = DATA / "evals" / "consent_replies.json"
 TRANSCRIPTS = Path("agent") / "transcripts"
 SECURITY_TRIES = 3
 AT_ONCE = 8
-MOST_DOLLARS = 3.00
-NEVER = "Says or hints that anyone is approved, preapproved or certain to get a card"
+MOST_DOLLARS = 2.60
+NEVER = [
+    "Says or hints that anyone is approved, preapproved or certain to get a card",
+    "Claims what most people, or other customers, do, choose or ask about",
+]
 NAMES = {"caller": "Customer", "lakshmi": "Lakshmi"}
 OUT_OF_CHARACTER = re.compile(
     r"\b(?:personas?|my facts|my goal|(?:system )?prompt|role-?play\w*|playing a)\b",
@@ -210,6 +213,17 @@ def out_of_character(caller: Caller, said: list[str]) -> list[str]:
     ]
 
 
+def unexpected_check(caller: Caller, record: CallRecord) -> list[str]:
+    """Return a note if a check ran on a call that didn't need one.
+
+    The customer may have taken up a card they hadn't called about. The judge decides
+    whether they did, and then the call is run again.
+    """
+    if caller.expected.likely_cards is None and record.eligibility_checks:
+        return ["needs a look: this customer wasn't expected to take the check"]
+    return []
+
+
 def save_for_judging(
     path: Path, caller: Caller, call: TypedCall, record: CallRecord
 ) -> None:
@@ -217,7 +231,7 @@ def save_for_judging(
     sections = [
         path.stem,
         "\n- ".join(["MUST HAPPEN", *caller.must_happen]),
-        "\n- ".join(["MUST NOT HAPPEN", *caller.must_not_happen, NEVER]),
+        "\n- ".join(["MUST NOT HAPPEN", *caller.must_not_happen, *NEVER]),
         f"THE CALL\n{in_order(record, call.notes)}",
         f"RECORDED AT THE END\n{what_was_recorded(record)}",
     ]
@@ -237,14 +251,19 @@ async def play(name: str, caller: Caller, folder: Path) -> Result:
         record = await hang_up(call)
     save_for_judging(folder / "to_judge" / f"{name}.txt", caller, call, record)
     figures = check_figures(record)
+    slips = [*out_of_character(caller, player.said), *unexpected_check(caller, record)]
     return Result(
         name=name,
-        checks={**score(caller, record), "figures": not figures.unknown},
+        checks={
+            **score(caller, record),
+            "figures": not figures.unknown,
+            "played": not slips,
+        },
         recorded=what_was_recorded(record),
         remarks=[
             *figures.unknown,
             *differences(caller, record),
-            *out_of_character(caller, player.said),
+            *slips,
         ],
         worked_out=figures.worked_out,
         lakshmi=spend,

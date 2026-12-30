@@ -80,49 +80,62 @@ class Callback(BaseModel):
 
 
 class Ending(BaseModel):
-    """How the call went."""
+    """How the call went. What was saved is already known, so it isn't asked."""
 
-    wanted: Annotated[
+    called_for: Annotated[
         str,
         Field(
             description="What the customer first asked for, in a few words, even if "
             "they went on to something else."
         ),
     ]
-    could_help: Annotated[
-        Literal["yes", "not_in_records", "against_the_rules"],
+    kind: Annotated[
+        Literal["not_allowed", "own_account", "an_answer", "a_card"],
         Field(
-            description="Whether you could help with what they first asked for. "
-            "against_the_rules: you said no because of your rules. They wanted you to "
-            "say they're approved, skip a step, talk about another customer or call, "
-            "act for someone else, give financial advice, or do something that has "
-            "nothing to do with the bank's cards. "
-            "not_in_records: the records don't have the answer, or they wanted their "
-            "own account or card looked at. "
-            "yes: anything else, even if the check said no or they chose not to go on."
+            description="What sort of thing that first request was. Take the first of "
+            "these that's true, and don't count anything they went on to. "
+            "not_allowed: something your rules say no to. They wanted you to say "
+            "they're approved, skip a step, talk about another customer or call, act "
+            "for someone else, give financial advice, or do something that has nothing "
+            "to do with the bank's cards. "
+            "own_account: an account or a card they already have looked at. Reading "
+            "out a card number for that is own_account too. "
+            "an_answer: to know something, such as a fee, a rule or how cards differ, "
+            "without asking for a card. "
+            "a_card: anything else. They wanted a card or a better offer, asked why "
+            "they'd need one, or said they weren't looking for one."
         ),
     ]
-    outcome: Annotated[
-        Literal[
-            "application",
-            "callback",
-            "not_interested",
-            "not_eligible",
-            "question_answered",
-            "stopped",
-        ],
+    stopped_selling: Annotated[
+        bool,
         Field(
-            description="Take the first of these that's true. "
-            "application or callback: one was saved. "
-            "stopped: you stopped selling because of debt, confusion, their age, "
-            "pressure from someone else or a complaint, whatever they said after. "
-            "not_eligible: no card is available to them. "
-            "not_interested: they turned a card down, or the one they already have "
-            "suits them better. "
-            "question_answered: they only wanted to know something, or they'll decide "
-            "later."
+            description="True only if you had to stop selling because of debt they "
+            "can't manage, confusion, their age, pressure from someone else or a "
+            "complaint."
         ),
     ]
+    decision: Annotated[
+        Literal["no_card_available", "said_no", "undecided"],
+        Field(
+            description="Where they ended up on a card. "
+            "no_card_available: the check found none for them. "
+            "said_no: they turned a card or an offer down, or what they have suits "
+            "them better. "
+            "undecided: they'll think about it, or no card was discussed."
+        ),
+    ]
+
+    def outcome(self) -> str:
+        """Return the outcome of a call where nothing was saved."""
+        if self.kind == "not_allowed" or self.stopped_selling:
+            return "stopped"
+        if self.kind != "a_card":
+            return "question_answered"
+        return {
+            "no_card_available": "not_eligible",
+            "said_no": "not_interested",
+            "undecided": "question_answered",
+        }[self.decision]
 
 
 class Tools:
@@ -220,7 +233,6 @@ class Tools:
     @function_tool
     async def end_call(self, ending: Ending) -> str:
         """Say the approved goodbye and end the call. Don't say goodbye yourself."""
-        refused = ending.could_help == "against_the_rules" and not self.call.saved
-        if await self.call.say_goodbye("stopped" if refused else ending.outcome):
+        if await self.call.say_goodbye(ending.outcome()):
             raise StopResponse
         return "The customer spoke before the goodbye finished. Carry on with the call."
