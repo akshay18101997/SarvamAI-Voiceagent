@@ -3,6 +3,7 @@
 import logging
 
 import hpack
+import pytest
 from livekit.agents import APIStatusError
 
 
@@ -12,9 +13,10 @@ def test_the_claude_key_stays_out_of_the_log(caplog):
     assert caplog.text == ""
 
 
-def test_livekits_own_log_lines_leave_out_what_was_said(caplog):
+@pytest.mark.parametrize("name", ["livekit.agents", "livekit.plugins.deepgram"])
+def test_livekits_own_log_lines_leave_out_what_was_said(caplog, name):
     said = {"lk.pii.user_input": "My name is Sara.", "language": "en"}
-    logging.getLogger("livekit.agents").warning("skipping user input", extra=said)
+    logging.getLogger(name).warning("skipping user input", extra=said)
     [record] = caplog.records
     assert vars(record)["language"] == "en"
     assert "Sara" not in str(vars(record))

@@ -2,12 +2,15 @@
 
 import asyncio
 import os
+import time
 from statistics import median
 
 from aiohttp import ClientError
 from livekit import api
 from livekit.agents import APIConnectOptions, APIError, function_tool, llm
+from livekit.agents.utils import http_context
 
+from agent.backup import deepgrams_hearing, deepgrams_voice
 from agent.voice import DEFAULT_MODEL, claude
 
 KEYS = [
@@ -20,6 +23,8 @@ KEYS = [
 ]
 INSTRUCTIONS = "You are on a voice call. Check the backend with your tool when asked."
 ROUNDS = 3
+# The number has to come back in digits, because only digits are hidden in transcripts.
+TO_SAY = "My number is nine eight zero zero zero, zero zero one zero one."
 
 
 @function_tool
@@ -77,6 +82,21 @@ async def check_livekit() -> str:
     return "LiveKit: connected"
 
 
+async def check_deepgram() -> str:
+    """Have the backup voice say something, and return what the backup heard."""
+    if not os.getenv("DEEPGRAM_API_KEY"):
+        return "Deepgram: no key, so calls fail when LiveKit's speech credit runs out"
+    started_at = time.time()
+    try:
+        async with http_context.open():
+            spoken = await deepgrams_voice().synthesize(TO_SAY).collect()
+            heard = await deepgrams_hearing().recognize(spoken)
+    except APIError as error:
+        return f"Deepgram: failed, {error}"
+    words = heard.alternatives[0].text
+    return f'Deepgram: said and heard "{words}" in {time.time() - started_at:.1f} s'
+
+
 async def main() -> None:
     """Check every key, then the services behind them."""
     missing = [key for key in KEYS if not os.getenv(key)]
@@ -85,6 +105,7 @@ async def main() -> None:
         return
     print(await check_livekit())
     print(await check_claude(DEFAULT_MODEL))
+    print(await check_deepgram())
 
 
 if __name__ == "__main__":

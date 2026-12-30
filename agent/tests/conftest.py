@@ -20,6 +20,7 @@ def keys(monkeypatch, tmp_path):
     monkeypatch.delenv("BACKEND_URL", raising=False)
     monkeypatch.delenv("CLAUDE_MODEL", raising=False)
     monkeypatch.delenv("CLAUDE_EFFORT", raising=False)
+    monkeypatch.delenv("DEEPGRAM_API_KEY", raising=False)
 
 
 @pytest.fixture

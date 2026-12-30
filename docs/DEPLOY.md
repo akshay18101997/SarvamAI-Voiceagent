@@ -21,6 +21,7 @@ Neither region can be changed later. You would have to create the service or the
 | `AGENT_API_KEY` | A new one, not the one in `.env` | You paste it | In `.env.online` | Yes |
 | `DESK_PASSCODE` | A new one, not the one in `.env` | You paste it | Never | Yes |
 | `ANTHROPIC_API_KEY` | From the Claude Console, best as a new key | Never | In `.env.online` | Yes |
+| `DEEPGRAM_API_KEY` | From the Deepgram console. Leave it out and there's no backup for LiveKit's speech | Never | In `.env.online` | Yes |
 | `BACKEND_URL` | The public address, such as `https://sarvamai-voiceagent.onrender.com` | Not needed | In `.env.online` | No |
 | `LAKSHMI_NAME` | `lakshmi-online`, the same in both | In `render.yaml` | In the `Dockerfile` | No |
 | `VISITOR_HEADER` | `CF-Connecting-IP` | In `render.yaml` | Not needed | No |
@@ -102,6 +103,21 @@ cp .lakshmi/livekit.toml .
 
 7. When `lk agent status` says she's running, delete `.env.online`. LiveKit keeps the values, and never shows them again.
 
+## Add the backup for LiveKit's speech
+
+When LiveKit's free speech runs out, Lakshmi can go on with Deepgram. She asks LiveKit first on every call, so she goes back to it on her own once its credit starts again.
+
+1. Create an account at [console.deepgram.com](https://console.deepgram.com). It comes with $200 of credit. Don't add a card: without one, Deepgram refuses once the credit is used, and never charges you.
+2. In the console, create an API key called `lakshmi`.
+3. Put it in `.env` as `DEEPGRAM_API_KEY`, and run `npm run check:keys`. It has Deepgram say a sentence and shows what Deepgram heard. The number in it should come back in digits.
+4. Put the same line in `.env.online`, and give it to the online Lakshmi. This keeps her other keys, and restarts her. Then delete `.env.online`.
+
+```
+lk agent update-secrets --secrets-file .env.online
+```
+
+To go back to LiveKit only, delete the key in Deepgram's console. LiveKit's own speech goes on working.
+
 ## Step 5: Check it
 
 Open the address, tick the box and start a call. On LiveKit's free plan, Lakshmi can take 10 to 20 seconds to join when nobody has called for a while. After 15 quiet minutes, the page itself takes about a minute to open.
@@ -157,9 +173,10 @@ Checked on December 30, 2026. Check again before you pay for anything.
 | | Free | Paid |
 |---|---|---|
 | **Render** | $0. Sleeps after 15 quiet minutes and takes about a minute to wake. Loses the saved calls whenever it restarts or sleeps | $7 a month. Never sleeps. Keeping the calls needs a disk too, at $0.25 per GB a month |
-| **LiveKit** | $0. $2.50 of speech a month, which LiveKit puts at about 50 minutes, and then calls fail until the 1st. Lakshmi takes 10 to 20 seconds to wake. 5 calls at once | From $50 a month. $5 of speech, then you pay for what's used. No waking, and going back a version is immediate. 20 calls at once |
+| **LiveKit** | $0. $2.50 of speech a month, which LiveKit puts at about 50 minutes, and then calls need Deepgram or fail until the 1st. Lakshmi takes 10 to 20 seconds to wake. 5 calls at once | From $50 a month. $5 of speech, then you pay for what's used. No waking, and going back a version is immediate. 20 calls at once |
 | **Claude** | None | About 1 cent a call with Haiku 5.5 |
 
 - **The speech credit is the one that runs out.** It covers speech to text and the voice. Making another free LiveKit project doesn't help, because they share it.
-- **Your own speech keys avoid that limit, but it takes two and some code.** One is from AssemblyAI, for hearing, and one from Inworld, for the voice. One alone leaves the other on LiveKit's credit. AssemblyAI lists $0.45 an hour and $50 of free credit for new accounts. Inworld's own pages disagree, at $20 or $25 per million characters, which is about 1.5 cents for a minute of call at most. LiveKit's 1,000 free minutes of Lakshmi's time would then be the next limit.
-- **The most a day can cost:** 30 calls of 8 minutes is 240 minutes. At LiveKit's prices that's about $5.40 of speech on a paid plan. On the free plan it stops at the credit.
+- **A Deepgram key gets past that limit.** One key covers hearing and the voice. A new account has $200 of credit. Hearing costs $0.0048 a minute and the voice $0.045 per 1,000 characters, which comes to about 3 cents a minute of call. So the credit lasts about 100 hours, or 780 calls of 8 minutes. Deepgram's price page says the credit doesn't expire, and its guide says it does after a year. Checked on December 31, 2026.
+- **LiveKit's 1,000 free minutes of Lakshmi's time are the next limit.** That's about 125 calls of 8 minutes a month. Deepgram doesn't help with that one.
+- **The most a day can cost:** 30 calls of 8 minutes is 240 minutes. At LiveKit's prices that's about $5.40 of speech on a paid plan. On the free plan LiveKit's part stops at its credit, and Deepgram's would be about $7.60 of its $200.

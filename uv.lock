@@ -845,7 +845,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
     { name = "httpx2", extra = ["http2"] },
-    { name = "livekit-agents", extra = ["anthropic"] },
+    { name = "livekit-agents", extra = ["anthropic", "deepgram"] },
     { name = "livekit-api" },
     { name = "python-dotenv" },
     { name = "tzdata" },
@@ -872,7 +872,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.170.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "httpx2", extras = ["http2"], specifier = ">=2.18.4" },
-    { name = "livekit-agents", extras = ["anthropic"], specifier = "~=1.9.7" },
+    { name = "livekit-agents", extras = ["anthropic", "deepgram"], specifier = "~=1.9.7" },
     { name = "livekit-api", specifier = ">=2.1.0" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "tzdata", specifier = ">=2026.6" },
@@ -1059,6 +1059,12 @@ wheels = [
 anthropic = [
     { name = "livekit-plugins-anthropic" },
 ]
+codecs = [
+    { name = "numpy" },
+]
+deepgram = [
+    { name = "livekit-plugins-deepgram" },
+]
 
 [[package]]
 name = "livekit-api"
@@ -1134,6 +1140,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/aa/47/0bbfbca9a7bb9ccbb97f757e7fba70ec4fe9bcea48820ac3ac231152ae6e/livekit_plugins_anthropic-1.9.7.tar.gz", hash = "sha256:270423a90174aa488c9ef9749ae255fb9e4507412b3940d2802ab4713bce38e4", size = 11082, upload-time = "2026-12-22T21:00:56.195Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/00/51/3ab70508c0232549540fb27d4f7e71156eb1218f563d55774cdc53aa8e99/livekit_plugins_anthropic-1.9.7-py3-none-any.whl", hash = "sha256:f92f91663ea9e447d454409ea41f559b8955233c588f037d40c8eae9ca44cf9b", size = 12940, upload-time = "2026-12-22T21:00:55.127Z" },
+]
+
+[[package]]
+name = "livekit-plugins-deepgram"
+version = "1.9.7"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "livekit-agents", extra = ["codecs"] },
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7a/46/2222cb38c754c0609719352d4faac36007e5f04206f55298f773667c73cc/livekit_plugins_deepgram-1.9.7.tar.gz", hash = "sha256:bf6e354aa6ecf2b6196911039396d5685d735631ae694797a3ccc9bcee666b66", size = 27709, upload-time = "2026-12-22T21:01:52.608Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/fe/5dc3ae988a3cb8920835284147e1f19dad2d7f8bbb39154039eb60d360e9/livekit_plugins_deepgram-1.9.7-py3-none-any.whl", hash = "sha256:a652cb449f47cc53f5b026d83e584e12e19cd673052e09b74bdc48e7f652e6c3", size = 34729, upload-time = "2026-12-22T21:01:51.525Z" },
 ]
 
 [[package]]

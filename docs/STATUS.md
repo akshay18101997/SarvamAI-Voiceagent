@@ -30,7 +30,7 @@ Version 1.1 is online, and nobody has called it yet. It was released on December
 
 **`agent/`** is Lakshmi, on Claude Haiku 5.5, with an Indian English voice and speech recognition set to Indian English.
 
-- `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings.
+- `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings. `backup.py` has Deepgram, which hears and speaks for her when LiveKit's speech refuses.
 - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
 - `tools.py` has the seven things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back.
 - `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. When her speech or Claude fails for good, it ends the call as `broke_down`. Once nobody has been on the call for 15 seconds, she ends it.
@@ -39,7 +39,7 @@ Version 1.1 is online, and nobody has called it yet. It was released on December
 - `waits.py` times each reply. The log splits it into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
 - `speech.py` spells out mobiles, emails and reference numbers for the voice.
 - `wording.py` changes "you qualify", "you're approved" and the like to "you're likely to qualify", before it's spoken or saved. It knows a list of phrases, so it can't catch every way of saying it.
-- `logs.py` keeps what was said out of the log, including in errors. A refusal shows its code and category. `check.py` checks your keys and times Claude.
+- `logs.py` keeps what was said out of the log, including in errors. A refusal shows its code and category. `check.py` checks your keys, times Claude and tries Deepgram.
 - `evaluate/` scores her against the test callers, and is never part of a live call. Haiku 5.5 plays each one, and the real Lakshmi answers in text, with her own tools, rules, clock and a separate database. Transcripts go in `agent/transcripts/`, which git ignores.
 
 **`web/`** has the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one, and every fee and rate comes from the backend.
@@ -252,7 +252,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says the two aren't connected.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
-- **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1.
+- **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1. Three calls on December 31 ended within two seconds each because of it.
+- **The Deepgram backup hasn't spoken yet.** It's built and tested with stand-ins, and Deepgram's servers in India answer. It needs a key, and nobody has heard its voice. It isn't online either.
 - **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.

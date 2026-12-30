@@ -59,7 +59,7 @@ You need four things on your computer. Check each one in a terminal:
      ```
      uv run python -c "import secrets; print('DESK_PASSCODE=' + secrets.token_hex(10))"
      ```
-4. Run `npm run check:keys`. It names any key that's missing, then says whether Claude and LiveKit accept theirs and how quickly Claude answers.
+4. Run `npm run check:keys`. It names any key that's missing, then says whether Claude and LiveKit accept theirs and how quickly Claude answers. If you've added a Deepgram key, the backup for LiveKit's speech, it tries that too.
 
 ## Talk to her
 

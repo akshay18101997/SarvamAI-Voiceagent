@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from dataclasses import replace
 from typing import cast
 
 import httpx2
@@ -12,10 +13,13 @@ from livekit.agents import (
     APIConnectOptions,
     SessionConnectOptions,
     inference,
+    stt,
+    tts,
 )
 from livekit.plugins import anthropic
 from livekit.plugins.anthropic.models import Effort
 
+from agent.backup import CONNECTIONS, hearing_with_backup, voice_with_backup
 from agent.logs import keep_customers_out
 from agent.speech import spell_out
 
@@ -86,18 +90,28 @@ def claude(name: str) -> anthropic.LLM:
 
 
 def voice_session(silence_seconds: float | None) -> AgentSession:
-    """Return a session that listens, thinks with Claude and speaks."""
+    """Return a session that listens, thinks with Claude and speaks.
+
+    With a Deepgram key, Deepgram takes over whenever LiveKit's speech service refuses.
+    """
+    hearing: stt.STT = inference.STT(
+        STT_MODEL, language=STT_LANGUAGE, extra_kwargs={"prompt": STT_CONTEXT}
+    )
+    speaking: tts.TTS = inference.TTS(
+        TTS_MODEL, voice=TTS_VOICE, extra_kwargs={"speaking_rate": TTS_SPEED}
+    )
+    connections = SessionConnectOptions()
+    if os.getenv("DEEPGRAM_API_KEY"):
+        hearing = hearing_with_backup(hearing)
+        speaking = voice_with_backup(speaking)
+        connections = CONNECTIONS
     return AgentSession(
-        stt=inference.STT(
-            STT_MODEL, language=STT_LANGUAGE, extra_kwargs={"prompt": STT_CONTEXT}
-        ),
+        stt=hearing,
         llm=claude(os.getenv("CLAUDE_MODEL") or DEFAULT_MODEL),
-        tts=inference.TTS(
-            TTS_MODEL, voice=TTS_VOICE, extra_kwargs={"speaking_rate": TTS_SPEED}
-        ),
+        tts=speaking,
         tts_text_transforms=["filter_markdown", "filter_emoji", spell_out],
         turn_handling={"turn_detection": inference.TurnDetector()},
         user_away_timeout=silence_seconds,
-        conn_options=SessionConnectOptions(llm_conn_options=CLAUDE_CONNECTION),
+        conn_options=replace(connections, llm_conn_options=CLAUDE_CONNECTION),
         max_tool_steps=MAX_TOOL_STEPS,
     )

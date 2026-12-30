@@ -50,7 +50,8 @@ def keep_the_first_line(record: logging.LogRecord) -> bool:
 def keep_customers_out() -> None:
     """Set up every logger that could hold something a customer said."""
     logging.setLogRecordFactory(without_error_words)
-    for name in ("livekit", "livekit.agents", "livekit.plugins.anthropic"):
+    plugins = ("livekit.plugins.anthropic", "livekit.plugins.deepgram")
+    for name in ("livekit", "livekit.agents", *plugins):
         logging.getLogger(name).addFilter(drop_what_was_said)
     logging.getLogger("asyncio").addFilter(keep_the_first_line)
     # HTTP/2's own log lines show every header, and one of them is the Claude key.

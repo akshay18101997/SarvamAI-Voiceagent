@@ -487,6 +487,25 @@ Suggested, and not agreed or planned in detail:
 - **Version 1.2:** quicker replies, starting with showing the card without a tool; keeping calls for the full 7 days, which needs a paid plan or a hosted database; a rating after each call; the version and the time of each stage saved with every call; the checks run on GitHub at every push; and a weekly review that turns real problems into test customers. Lakshmi never changes without the owner's approval.
 - **Version 2:** Hindi, and Hindi mixed with English.
 
+## Version 1.2
+
+### Phase 12: Keep talking when LiveKit's speech runs out
+
+On December 31, 2026, three calls ended within two seconds each, because LiveKit's free speech credit had run out. The page didn't say why. The owner asked for a second speech service, Deepgram, that takes over when that happens.
+
+LiveKit still carries the call. Only hearing and the voice move to Deepgram, through LiveKit's own fallback adapter. LiveKit comes first on every call, so nothing changes while it has credit.
+
+- [x] When her speech fails for good, the call is recorded as `broke_down`, and the caller's page says the problem is on our side
+- [x] The log shows the code and category of a refusal, and never its words
+- [x] When LiveKit's voice refuses, the caller hears Deepgram's, and the call keeps it to the end
+- [x] When both services refuse, the call ends within seconds. With LiveKit's usual settings, it took 18 seconds of silence
+- [x] Without a Deepgram key, she works as before
+- [x] Deepgram's servers in India refuse a made-up key for hearing and for the voice, so the addresses are right
+- [ ] **(person)** Create a Deepgram account and key. `npm run check:keys` then shows a sentence that Deepgram said and heard, with the number in digits
+- [ ] **(person)** Talk to her with Deepgram: she sounds right, spells out an email clearly, and hears Indian names and mobile numbers. `docs/STATUS.md` has the reply times
+- [ ] Release it: push, update Render, update Lakshmi, then give her the key
+- [x] `npm run check` passes
+
 ## Not in this plan
 
 - Everything under "Not for now" in `docs/SPEC.md`

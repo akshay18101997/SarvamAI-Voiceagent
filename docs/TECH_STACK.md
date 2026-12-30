@@ -24,12 +24,15 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
 | Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent`, set to Indian English (`en-IN`) |
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
 | Text to speech | Inworld's Anjali voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
+| Backup for both speech services | Deepgram, straight from its servers in India | `nova-3` for hearing, set to `en-IN`, and `flux-priya-en` for the voice. Only with `DEEPGRAM_API_KEY` |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
 | Judging the test calls | The script checks the facts, and a separate helper reads the transcripts in Claude Code | no API calls |
 
 If Inworld fails, LiveKit switches to another company's voice on its own, first Cartesia and then Deepgram, and Lakshmi sounds different until the call reconnects. We've never seen it happen.
 
-Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services.
+**When LiveKit refuses altogether, Deepgram takes over.** That's what happens when LiveKit's free speech credit runs out, because it covers every company LiveKit offers. `agent/backup.py` asks LiveKit first on every call, and moves to Deepgram the moment it refuses. A call that has switched keeps Deepgram's voice to the end, and she goes back to LiveKit on the next call once there's credit. Hearing and voice switch separately. Without a Deepgram key, nothing changes and the call ends.
+
+Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services. Deepgram is a third, for the backup only.
 
 ## Claude in a voice call
 
@@ -72,7 +75,7 @@ The measured figures are medians from the 20 test callers in round 3 of Phase 6,
 LiveKit Cloud's free plan includes, each month:
 
 - 1,000 minutes of agent time, 5 calls at once and one deployed agent, which is all we need
-- **$2.50 of speech to text and text to speech, which LiveKit puts at about 50 minutes.** That's roughly ten five-minute calls, and it's the limit you'll meet first. It's a hard cap: once it's used up, calls fail until the first of the next month. By December 30, 2026, 80% of that month's was used. Scoring her with `agent.evaluate` uses none of it. The next plan is $50 a month.
+- **$2.50 of speech to text and text to speech, which LiveKit puts at about 50 minutes.** That's roughly ten five-minute calls, and it's the limit you'll meet first. It's a hard cap: once it's used up, calls fail until the first of the next month, unless Deepgram is set up. December 2026's was used up by the 30th. Scoring her with `agent.evaluate` uses none of it. The next plan is $50 a month.
 
 ## Hosting
 
@@ -95,6 +98,8 @@ Checked on December 29, 2026. Prices, limits and model names change, so check ag
 - LiveKit's speech models and voices: https://docs.livekit.io/agents/models/inference/ and https://docs.livekit.io/agents/models/tts/
 - Lakshmi's voice: https://inworld.ai/voices/anjali
 - LiveKit's plans: https://livekit.com/pricing
+- Switching to another speech service: https://docs.livekit.io/agents/logic/fallback-strategies/
+- Deepgram's prices, voices and servers in India: https://deepgram.com/pricing, https://developers.deepgram.com/docs/flux-tts/voices and https://developers.deepgram.com/reference/regional-endpoints
 - Render's free services: https://render.com/docs/free
 - Reserve Bank of India's directions on credit cards, updated October 1, 2026, which the callback hours, the key facts and the consent questions follow: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155
 - Reserve Bank of India's rules on identifying customers, which say an Aadhaar isn't mandatory. Asking for one is this bank's own choice: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141

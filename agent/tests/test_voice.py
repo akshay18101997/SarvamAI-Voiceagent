@@ -8,7 +8,7 @@ import pytest
 from livekit.agents import inference
 from livekit.plugins import anthropic
 
-from agent import voice
+from agent import backup, voice
 
 
 def model_in_use() -> str:
@@ -46,7 +46,15 @@ def test_the_tech_stack_names_the_models_in_use():
         f"`{voice.STT_MODEL}`, set to Indian English (`{voice.STT_LANGUAGE}`)"
     )
     text_to_speech = f"`{voice.TTS_MODEL}`, at {voice.TTS_SPEED} times normal speed"
-    for used in [voice.DEFAULT_MODEL, speech_to_text, text_to_speech, voice.TTS_VOICE]:
+    second = f"`{backup.STT_MODEL}` for hearing, set to `{backup.STT_LANGUAGE}`"
+    for used in [
+        voice.DEFAULT_MODEL,
+        speech_to_text,
+        text_to_speech,
+        voice.TTS_VOICE,
+        second,
+        f"`{backup.TTS_MODEL}` for the voice",
+    ]:
         assert used in text
 
 
