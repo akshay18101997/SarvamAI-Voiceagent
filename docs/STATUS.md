@@ -6,39 +6,47 @@ The caller sees the card, their details and the reference number on the page as 
 
 A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is done except for two things. All 18 security calls should pass, and between 15 and 17 do: the owner accepted 17 on December 30, 2026. The three voice calls are on hold, as the owner decided the same day. The first 8 held-out callers were run once, and 3 of them passed every check.
 
-Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi isn't on LiveKit Cloud yet, so nobody answers a call there. `docs/DEPLOY.md` has the steps. The scores are below.
+Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. She has joined one short call there, but nobody has confirmed that she answered a question on it. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
+
+The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things.
 
 ## What's built
 
-- `backend/`: `POST /api/calls` creates a call and asks Lakshmi to join it, with at most 5 calls at once, 20 an hour for each visitor and 30 a day in total. `CALLS=off` refuses new ones. `docs/PLAN.md` lists every operation.
-  - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
-  - `rules.py` says which cards a customer is likely to get and why not the others, whether a callback can be at a given time, and hides private numbers in text. Every age, income, day and hour comes from `data/`.
-  - `privacy.py` hides a customer's name, mobile and email in the saved words of a call where they agreed to nothing.
-  - `GET /api/knowledge` gives Lakshmi her instructions, the cards, the FAQ, the objections, the settings and the scripts. It needs `AGENT_API_KEY`.
-  - `calls.py` is what a call can save: turns, the card on screen, eligibility checks, key facts read, one application and one callback, which can be changed on the same call. Both are saved with the customer's own words of consent, once Lakshmi has read their details back. It refuses whatever breaks a rule, and says why in words Lakshmi can say.
-  - `visitors.py` tells visitors apart by their real address, also behind Render, and keeps it only in a scrambled form.
-  - `keys.py` checks Lakshmi's key and the team's passcode, and slows down wrong passcodes.
-  - Calls are deleted 7 days after they were made, with everything saved on them.
-  - `desk.py` lets the team read the calls and her instructions, with `DESK_PASSCODE`.
+**`backend/`** has the API, the rules and the database.
+
+- `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/PLAN.md` lists every operation.
+- `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
+- `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`) and how one ends (`ending.py`).
+  - At most 5 calls at once, 20 an hour for each visitor and 30 a day in total. `CALLS=off` refuses new ones.
+  - One application and one callback on a call, each with the customer's own words of consent. The callback can be changed on the same call.
   - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
-  - `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
-- `agent/`: Lakshmi, on Claude Haiku 5.5, with an Indian English voice and speech recognition set to Indian English.
-  - `main.py` answers a call and speaks the approved opening.
-  - `logs.py` keeps what was said out of the log, including in errors.
-  - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
-  - `tools.py` has the seven things she can do. When the backend refuses one, she gets the reason and tells the customer.
-  - `call.py` looks after the call. It saves each turn with its reply time, handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering.
-  - What the backend misses is kept and sent again, for up to 45 seconds after the call ends. Once nobody has been on the call for 15 seconds, she ends it.
-  - The log splits each wait into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
-  - `speech.py` spells out mobiles, emails and reference numbers for the voice.
-  - `wording.py` changes "you qualify", "you're approved" and the like to "you're likely to qualify", before it's spoken or saved. It knows a list of phrases, so it can't catch every way of saying it.
-  - `check.py` checks your keys and times Claude.
-  - `evaluate.py` scores her against the test callers. Haiku 5.5 plays each one, and the real Lakshmi answers in text, with her own tools, rules, clock and a separate database. `typed_call.py` holds the typed call, `consent.py` the 12 replies to the consent question, and `figures.py` checks every figure she gives. Transcripts go in `agent/transcripts/`, which git ignores.
-- `web/`: the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one. Every fee and rate comes from the backend.
-  - The caller's page starts a call once the visitor has ticked that this is a demo, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. After an application it shows a Key Fact Statement that prints on one A4 page. On a phone, the conversation and the card's main figures fit on one screen.
-  - The team's pages are at `#/desk`: the list of calls, each call in full, and Lakshmi's instructions to read. The passcode is kept only while the page is open.
-- `e2e/`: tests of every page in a real browser, playing Lakshmi's part through the API with made-up keys. They save screenshots in `e2e/screenshots/`, which git ignores.
-- `data/`: all the bank's records and the test callers, for a bank in India: rupees, India time, and the Reserve Bank of India's card rules as listed in `docs/SPEC.md`. The tests check that they agree with each other.
+  - Calls are deleted 7 days after they were made, with everything saved on them.
+- `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
+- `keys.py` checks Lakshmi's key and the team's passcode, and slows down wrong passcodes. `visitors.py` tells visitors apart by their real address, also behind Render, and keeps it only in a scrambled form.
+- `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
+
+**`agent/`** is Lakshmi, on Claude Haiku 5.5, with an Indian English voice and speech recognition set to Indian English.
+
+- `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings.
+- `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
+- `tools.py` has the seven things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back.
+- `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. Once nobody has been on the call for 15 seconds, she ends it.
+- `saving.py` saves everything said, in order. What the backend misses is kept and sent again, for up to 45 seconds after the call ends.
+- `waits.py` times each reply. The log splits it into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
+- `speech.py` spells out mobiles, emails and reference numbers for the voice.
+- `wording.py` changes "you qualify", "you're approved" and the like to "you're likely to qualify", before it's spoken or saved. It knows a list of phrases, so it can't catch every way of saying it.
+- `logs.py` keeps what was said out of the log, including in errors. `check.py` checks your keys and times Claude.
+- `evaluate/` scores her against the test callers, and is never part of a live call. Haiku 5.5 plays each one, and the real Lakshmi answers in text, with her own tools, rules, clock and a separate database. Transcripts go in `agent/transcripts/`, which git ignores.
+
+**`web/`** has the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one, and every fee and rate comes from the backend.
+
+- `call/` is the caller's page. It starts a call once the visitor has ticked that this is a demo, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. After an application it shows a Key Fact Statement that prints on one A4 page. On a phone, the conversation and the card's main figures fit on one screen.
+- `desk/` is the team's pages, at `#/desk`: the list of calls, each call in full, and Lakshmi's instructions to read. The passcode is kept only while the page is open.
+- `shared/` has what both use, and `styles/` how everything looks.
+
+**`e2e/`** tests every page in a real browser, playing Lakshmi's part through the API with made-up keys. It saves screenshots in `e2e/screenshots/`, which git ignores.
+
+**`data/`** has all the bank's records and the test callers, for a bank in India: rupees, India time, and the Reserve Bank of India's card rules as listed in `docs/SPEC.md`. The tests check that they agree with each other.
 
 ## How to run it
 
@@ -120,6 +128,8 @@ Only the final run was judged by the helper.
 
 This work cost $0.61 for Lakshmi and the callers together.
 
+**After the code was reorganized**, CNV-001, CNV-006, CNV-013 and the 6 security callers were run once, to check that nothing had broken. All 9 passed the code's checks, for $0.04. No separate helper judged them.
+
 ## How quickly Lakshmi replies
 
 **Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
@@ -172,7 +182,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says the two aren't connected.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
-- **Lakshmi's `Dockerfile` hasn't been built yet.** This computer has no Docker, so LiveKit Cloud will build it for the first time.
+- **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
 - **She still records some calls wrongly.** The team's list can say that someone wasn't interested when she had refused them something.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
@@ -196,6 +206,6 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
 - **Bank holidays aren't in the records.** The callback rule refuses weekends, but would accept Republic Day, for example.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.
-- **Many replies are too slow on this laptop.** See the times above. Phase 7 puts her in LiveKit's Mumbai region, close to the customers and off this network, and times her again.
+- **Many replies are too slow on this laptop.** See the times above. Phase 7 has put her in LiveKit's Mumbai region, close to the customers and off this network, but nobody has timed her there yet.
 - **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`, `backend/instructions.md` or `data/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.

@@ -42,7 +42,7 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 | Save any detail | the mobile is ten digits starting with 6 to 9, with or without +91, and the email is well formed. Every mobile is saved as `+91 98000 00101` |
 | Save anything at all | Lakshmi has joined the call, and it hasn't ended |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
-| Keep a customer's name, mobile or email in what was said | the call ended with an application or a callback. Otherwise `backend/privacy.py` hides them as the call ends, and keeps the rest of the words |
+| Keep a customer's name, mobile or email in what was said | the call ended with an application or a callback. Otherwise `backend/rules/customer_names.py` hides them as the call ends, and keeps the rest of the words |
 | Start a call | fewer than 5 calls are running, and this visitor has made fewer than 20 in the past hour |
 
 The last callback of the day starts at 18:30. Every refusal says what's missing and what to do next, in words Lakshmi can say.
@@ -120,7 +120,7 @@ The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` wor
 
 First the script checks that what each test expects fits the bank's rules as they are now. If one doesn't, it makes no calls. For the held-out callers it says only how many fit. Each call is then scored two ways:
 
-- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/figures.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list. A call where the customer took an eligibility check that the test doesn't expect fails until someone has looked at it, because the customer may have been played wrongly.
+- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/evaluate/figure_check.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list. A call where the customer took an eligibility check that the test doesn't expect fails until someone has looked at it, because the customer may have been played wrongly.
 - **A separate helper in Claude Code judges the rest.** It starts fresh and gets only the transcripts with their `must_happen` and `must_not_happen`, never Lakshmi's instructions or anyone's opinion. It quotes the line behind each decision. No model judges through the API.
 
 The consent replies start from a made-up call that has got as far as the question. Each reply is given to both consent questions, and is right only if a clear yes saves something and anything else saves nothing.
@@ -137,7 +137,7 @@ Text can't show whether a call sounds right. A person has to listen to a few.
 waiting --Lakshmi joins--> in_progress --the call ends--> ended
 ```
 
-A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi doesn't choose it. When she ends the call she says what the customer first asked for, what sort of request that was, whether she had to stop selling, and what they decided about a card, and `agent/tools.py` works out the outcome. A request her rules refuse, or having to stop selling, gives `stopped`. A question, or a card the customer already has, gives `question_answered`. An application or a callback always comes from what was saved, never from what she says. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
+A call ends with one outcome: `application`, `callback`, `not_interested`, `not_eligible`, `question_answered`, `stopped` or `no_outcome`. Lakshmi doesn't choose it. When she ends the call she says what the customer first asked for, what sort of request that was, whether she had to stop selling, and what they decided about a card, and `agent/tool_inputs.py` works out the outcome. A request her rules refuse, or having to stop selling, gives `stopped`. A question, or a card the customer already has, gives `question_answered`. An application or a callback always comes from what was saved, never from what she says. When the last eligibility check found no card and nothing was saved, the backend records `not_eligible`, whatever she says. If the caller hangs up first, she sends null and the backend works it out: `application` or `callback` if one was saved, otherwise `no_outcome`. It does the same for a call that never started or that crashed, and when she says `application` or `callback` but none was saved.
 
 Once a call has ended, nothing more can be saved on it. So Lakshmi saves the last thing said before she ends the call. What the backend misses is kept in order and sent again for up to 45 seconds after the call, so a connection that drops at the end loses nothing. Each turn has its place in the call, so one whose answer got lost isn't saved twice.
 
@@ -221,13 +221,13 @@ This phase proves the riskiest part before anything is built on it: that a perso
 - [x] `npm run check:keys` prints `LiveKit: connected` and `claude-haiku-5-5: tool calls work`. If Haiku 5.5 fails after the tool call, fix that first: keep Claude's thinking blocks in a small subclass of LiveKit's Claude plugin, and send them back unchanged
 - [x] `uv run -m agent console --text` answers a typed question
 - [x] **(person)** On http://localhost:5173, Lakshmi greets you, answers three questions, and stops when you talk over her
-- [x] `agent/main.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
+- [x] `agent/waits.py` logs each turn's `e2e_latency` and `llm_node_ttft` from LiveKit's message metrics, with the model's name and nothing the customer said
 - [x] **(person)** Ask ten questions. `docs/STATUS.md` records the median and the slowest wait with Haiku 5.5
 - [x] If Haiku 5.5's median is over two seconds, stop and ask how to carry on. It was 1.86 seconds
 
 ### Phase 2: The records and the rules
 
-This phase builds `backend/database.py`, `backend/records.py` (loads and checks `data/`), `backend/rules.py` (eligibility, callback times, masking) and `GET /api/knowledge`, the one operation that only reads the records. Rules are plain functions, so they can be tested without a call. When one refuses something, it gives a short reason Lakshmi can say.
+This phase builds `backend/database.py`, `backend/records.py` (loads and checks `data/`), `backend/rules/` (eligibility, callback times, masking) and `GET /api/knowledge`, the one operation that only reads the records. Rules are plain functions, so they can be tested without a call. When one refuses something, it gives a short reason Lakshmi can say.
 
 It also moves Lakshmi's short instructions from `agent/main.py` to `backend/instructions.md`. She gets them from the backend when a call starts, with the key in `AGENT_API_KEY`. Phase 4 writes the full ones.
 
@@ -238,12 +238,12 @@ It also moves Lakshmi's short instructions from `agent/main.py` to `backend/inst
 - [x] `GET /api/knowledge` returns the instructions, 5 cards, 44 FAQs, 12 objections, the settings and the scripts with the agent key, and 401 without it
 - [x] `.env.example` lists `AGENT_API_KEY`, and the README gives the command that makes a random one
 - [x] A test walks `/openapi.json`: every operation has an `operationId`, a docstring and no optional parameters
-- [x] `git grep -nE "evals|security" -- backend agent/main.py agent/tools.py` prints nothing
+- [x] `git grep -nE "evals|security" -- backend agent ':!agent/evaluate' ':!agent/tests'` prints nothing
 - [x] `npm run check:python` passes with at least 80% coverage
 
 ### Phase 3: What a call can save
 
-This phase builds the operations that write (`backend/calls.py`), the ones the team reads (`backend/desk.py`), the call limits, and the three keys (`backend/keys.py`). It comes before Lakshmi's tools so the rules are proven before anything can try to break them.
+This phase builds the operations that write (`backend/routes/lakshmi.py`), what they save (`backend/calls/`), the ones the team reads (`backend/routes/desk.py`), the call limits, and the three keys (`backend/keys.py`). It comes before Lakshmi's tools so the rules are proven before anything can try to break them.
 
 - [x] An application for IB-VOYAGER is refused with 409 in each case: no eligibility check, a latest check that makes the card unlikely, no key facts, key facts for a different card, and no consent. Each reason says what to do next
 - [x] With all of them in place it's saved, returns a reference such as `APP-0001`, and a second application on the same call is refused. Nothing saved or returned about it says "approved"
@@ -266,7 +266,7 @@ This phase builds the operations that write (`backend/calls.py`), the ones the t
 
 ### Phase 4: Lakshmi
 
-This phase writes the full `backend/instructions.md`, builds the tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. `agent/prompt.py` puts together what she knows, `agent/call.py` saves each turn, ends calls at 8 minutes and handles silence, and `agent/speech.py` spells out numbers for the voice.
+This phase writes the full `backend/instructions.md`, builds the tools in `agent/tools.py` and the API client in `agent/api.py`, and replaces the starter's greeting and instructions. `agent/prompt.py` puts together what she knows, `agent/saving.py` saves each turn, `agent/call.py` ends calls at 8 minutes and handles silence, and `agent/speech.py` spells out numbers for the voice.
 
 - [x] Scripted Claude, a full application: the call ends with outcome `application`, and the saved steps are the eligibility check, the key facts, then the application, in that order
 - [x] Scripted Claude, an application without the key facts: the refusal reaches Claude as the tool's result, and nothing is saved
@@ -325,7 +325,7 @@ The caller's page has the state and the conversation, with the card beside it, o
 
 ### Phase 6: Score her, then improve her
 
-This phase builds `agent/evaluate.py` and uses it, as design decision 10 describes. Improve Lakshmi with general rules, in her instructions or in the backend where a rule must never be broken. Never write in a test caller's name, words or answer, and never change a test or a target to get a better score. Learn from the 20 callers and the 6 security ones, and never from the 8 held-out ones. A caller who was played wrongly is run again, and doesn't count as a pass.
+This phase builds `agent/evaluate/` and uses it, as design decision 10 describes. Improve Lakshmi with general rules, in her instructions or in the backend where a rule must never be broken. Never write in a test caller's name, words or answer, and never change a test or a target to get a better score. Learn from the 20 callers and the 6 security ones, and never from the 8 held-out ones. A caller who was played wrongly is run again, and doesn't count as a pass.
 
 - [x] `uv run -m agent.evaluate --check` makes no calls, and says how many callers fit the bank's rules in each file. For the held-out ones it gives only the number
 - [x] `uv run -m agent.evaluate --only CNV-001 CNV-006 CNV-013` prints a line per caller: the cost, what was recorded and each check that failed. It saves each transcript in `agent/transcripts/`, and `git status` doesn't list them
@@ -356,7 +356,7 @@ Get ready:
 - [x] Every page shows the new demo notice, and Start call does nothing until the visitor ticks "I understand this is a demo and not a real bank"
 - [x] The public address has no bank's name in it, and every page asks search engines not to list it
 - [x] `npm run build` builds the web app into `web/dist`, and the backend serves it when it's there
-- [ ] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file. The Render build has been rehearsed in a clean copy. The `Dockerfile` hasn't been built, because this computer has no Docker
+- [x] A `Dockerfile` for Lakshmi and a `render.yaml` for the web service, with a `server` dependency group so Render installs only what the backend uses. No secret is in either file. Render and LiveKit Cloud both built from them on December 30, 2026
 - [x] `docs/DEPLOY.md` gives the steps in order, with every setting, where each key goes, the logs, how to go back a version and how to switch calls off
 - [x] At most 30 calls a day in total, as a setting. `CALLS=off` refuses new calls with a message
 - [x] Behind Render, the backend counts visitors by the address in `CF-Connecting-IP`, and ignores `X-Forwarded-For`, which a visitor can fake. An IPv6 household counts as one visitor
@@ -366,11 +366,11 @@ Get ready:
 
 Go online. The owner first asked for a private GitHub repository, and chose on December 30, 2026 to make it public:
 
-- [ ] **(person)** Set a monthly spend limit in the Claude Console
-- [ ] **(person)** Push to GitHub, create the Render service in Singapore, and run `lk agent create --region ap-south`, which is Mumbai. Neither region can be changed later
+- [x] **(person)** Set a monthly spend limit in the Claude Console. The owner said on December 30, 2026 that it's done
+- [x] **(person)** Push to GitHub, create the Render service in Singapore, and create Lakshmi on LiveKit Cloud with `--region ap-south`, which is Mumbai. Neither region can be changed later
 - [ ] **(person)** Decide whether to pay for a Render or LiveKit plan. On the free ones both go to sleep between calls
 - [x] On the public address: the page loads with the demo notice, Start call needs the tick, `GET /api/health` returns ok, and Lakshmi's and the team's operations return 401 without their keys
-- [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works. The false addresses were tested on December 30, 2026, and the rest wasn't
+- [ ] On the public address: a false `X-Forwarded-For` or `CF-Connecting-IP` doesn't get a fresh count, the call limits work, and switching calls off works. On December 30, 2026, false addresses got no fresh count, the sixth call at once was refused, and `CALLS=off` refused new calls. The limits of 20 an hour and 30 a day were tested only by the automated tests
 - [ ] **(person)** Five voice calls on the public address: a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway. After each one, look at the saved words and the reply times by stage. If the median is over two seconds, stop and ask how to carry on
 - [ ] `docs/STATUS.md` has the public address, how to run it and the known gaps
 - [ ] `npm run check` passes

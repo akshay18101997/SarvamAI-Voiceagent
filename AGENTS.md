@@ -25,7 +25,7 @@ Treat the documents in `docs/` as the customer's requirements. Build only what t
 - `docs/`: the documents above
 - `data/`: the bank's records, the FAQ and the test callers, described in `data/README.md`
 - `backend/`: the API, the rules and the database
-- `agent/`: Lakshmi
+- `agent/`: Lakshmi, and the test customers in `agent/evaluate/`
 - `web/`: the caller's page and the team's pages
 - `e2e/`: end-to-end tests
 - `render.yaml` and `Dockerfile`: how Render and LiveKit Cloud build it, as `docs/DEPLOY.md` describes
@@ -34,8 +34,8 @@ Treat the documents in `docs/` as the customer's requirements. Build only what t
 ## Easy to get wrong
 
 - LiveKit changes quickly. Look things up with the `livekit-docs` MCP server before you use them, not from memory.
-- Claude Opus 5.6 rejects requests that older models accept. The list is in `docs/TECH_STACK.md`, and `agent/tests/test_agent.py` checks it.
-- The rules belong in the backend. Lakshmi's instructions make her polite; the backend makes her safe.
+- Claude Opus 5.6 rejects requests that older models accept. The list is in `docs/TECH_STACK.md`, and `agent/tests/test_prompt.py` checks it.
+- The rules belong in the backend, in `backend/rules/`. Lakshmi's instructions make her polite; the backend makes her safe.
 - Money is in rupees, in lakh and crore, and every time is `Asia/Kolkata`. The Reserve Bank of India's rules we follow are in `docs/SPEC.md`.
 - `data/evals/held_out.json` stays closed until you're asked to score it.
 - `.env` holds real keys. Never print it, read it or commit it. To see whether the keys work, run `npm run check:keys`.

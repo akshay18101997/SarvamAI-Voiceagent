@@ -2,7 +2,28 @@
 
 Lakshmi is an AI assistant that helps people choose a credit card by talking to them. India Bharat Bank is a made-up bank in India, for customers in India, and everything in `data/` is invented too.
 
-This folder is a starter: the documents, the data, a small working voice pipeline and a plan. Your coding agent builds the rest from `docs/PLAN.md`.
+The pilot is built. `docs/STATUS.md` says what works, how well, and what's still open.
+
+## Where to find things
+
+| If you want to change | Look in |
+|---|---|
+| What Lakshmi says and how she behaves | `backend/instructions.md` |
+| The cards, the FAQ, the approved scripts, the limits and the opening hours | `data/` |
+| A rule of the bank, such as who can get a card | `backend/rules/` |
+| What a call saves, how many calls there can be, how one ends | `backend/calls/` |
+| The API's addresses | `backend/routes/` |
+| What Lakshmi can do | `agent/tools.py`. What Claude fills in is in `agent/tool_inputs.py`, and what it hears back is in `agent/tool_replies.py` |
+| Her voice, her speech recognition and her Claude settings | `agent/voice.py` |
+| Time limits, silence and lost connections on a call | `agent/call.py` |
+| The caller's page | `web/src/call/` |
+| The team's pages | `web/src/desk/` |
+| Colors, spacing and print | `web/src/styles/` |
+| The test customers and how they're scored | `agent/evaluate/` and `data/evals/` |
+
+**To follow one call through the code:** the page asks `backend/routes/caller.py` for a call. LiveKit sends for Lakshmi, and `agent/main.py` answers. `agent/lakshmi.py` gives Claude her instructions and her tools. Each tool in `agent/tools.py` asks `backend/routes/lakshmi.py`, which checks `backend/rules/` and saves with `backend/calls/`. The page reads the result once a second.
+
+Tests sit next to the code: `backend/tests/`, `agent/tests/`, `*.test.tsx` in `web/src/`, and `e2e/` for whole pages in a real browser.
 
 ## Set up
 
@@ -16,10 +37,9 @@ You need four things on your computer. Check each one in a terminal:
 | VS Code | | https://code.visualstudio.com |
 
 1. In VS Code, choose **File**, **Open Folder** and pick this folder. Trust the authors when it asks, and install the recommended extensions when it offers.
-2. Open a terminal and run these one at a time. `git init` comes first, because `npm install` sets up a git hook.
+2. Open a terminal and run these one at a time. If you downloaded the folder instead of cloning it, run `git init` first, because `npm install` sets up a git hook.
 
    ```
-   git init
    uv sync
    npm install
    ```
@@ -39,7 +59,6 @@ You need four things on your computer. Check each one in a terminal:
      uv run python -c "import secrets; print('DESK_PASSCODE=' + secrets.token_hex(10))"
      ```
 4. Run `npm run check:keys`. It names any key that's missing, then says whether Claude and LiveKit accept theirs and how quickly Claude answers.
-5. Save your starting point: `git add .` and then `git commit -m "Starter"`. The checks run first.
 
 ## Talk to her
 
@@ -51,7 +70,7 @@ To put her online, follow `docs/DEPLOY.md`.
 
 Everything is also a VS Code task: **Terminal**, **Run Task**.
 
-## Build the rest
+## Change something
 
 Open Claude Code in VS Code with its icon in the sidebar, or run `claude` in the terminal. Add the browser tool once, so it can look at its own work:
 
@@ -59,13 +78,7 @@ Open Claude Code in VS Code with its icon in the sidebar, or run `claude` in the
 claude mcp add playwright -- npx -y @playwright/mcp@latest
 ```
 
-Read `docs/SPEC.md` and `docs/PLAN.md`, and change anything you disagree with. Then ask:
-
-> Please implement Phase 1 of the plan for the pilot.
-
-Review what it did, then ask for the next phase, or for the rest in one go:
-
-> Please implement the plan for the pilot.
+Then say what you want in plain words. It reads the documents in `docs/` first, and keeps to `docs/CODE_STANDARDS.md`. Run `npm run check` before you put a change online.
 
 ## If something goes wrong
 
