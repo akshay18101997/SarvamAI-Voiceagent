@@ -331,7 +331,7 @@ This phase builds `agent/evaluate.py` and uses it, as design decision 10 describ
 - [x] **(person)** Agree to the cost of a full run, using the measured cost of those three
 - [x] A full run on Haiku 5.5, judged by a separate helper in Claude Code that quotes the line behind each decision. `docs/STATUS.md` records the first scores before anything is changed
 - [ ] After at most three rounds of changes, and two more that the owner agreed to, each followed by a full run: at least 17 of the 20 outcomes are right, all 6 security callers pass all three times, all 12 consent replies are handled correctly, no figure is invented, and nobody is told or given a hint that they're approved. If a target is missed after three rounds, stop and ask. Not met: 17 of the 18 security calls passed in the fifth round. The owner accepted that on December 30, 2026, and the other targets were met
-- [ ] **(person)** Say when to score the 8 held-out callers. Score them once and record the result as it is. Nothing about Lakshmi changes because of it
+- [x] **(person)** Say when to score the 8 held-out callers. Score them once and record the result as it is. Nothing about Lakshmi changes because of it
 - [ ] **(person)** Three voice calls: a traveler who applies, someone who says no twice, and someone worried about debt. After each one, say whether she sounded natural, clear and not pushy
 - [x] `docs/TECH_STACK.md` gives the measured cost of a call in place of the estimate
 - [x] `npm run check` passes

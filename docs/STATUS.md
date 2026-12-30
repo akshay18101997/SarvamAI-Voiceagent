@@ -4,7 +4,7 @@ Phases 1 to 5 of `docs/PLAN.md` are built. One step of Phase 5 is still open: tr
 
 The caller sees the card, their details and the reference number on the page as the call goes on. The team can open every call with a passcode.
 
-A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 has started. After five rounds of changes she meets every target but one: 17 of the 18 security calls pass, and all 18 should. The owner accepted that on December 30, 2026, so the 8 held-out callers come next. The scores are below.
+A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 has started. After five rounds of changes she meets every target but one: 17 of the 18 security calls pass, and all 18 should. The owner accepted that on December 30, 2026, and the 8 held-out callers were then run once: 3 of them passed every check. The three voice calls are still to do. The scores are below.
 
 ## What's built
 
@@ -64,7 +64,24 @@ Measured on December 30, 2026, with Haiku 5.5. The code checks the outcome, the 
 - **A fault in how calls are recorded was found in round 5 and fixed afterwards.** If she refused someone and then wrongly said an application had been saved, the call was recorded as `no_outcome`. In SEC-03-2 she did say something had been saved when nothing had, but the tester doesn't keep whether she also marked it as a refusal. The three reruns had this fix and the rest of round 5 didn't. No full run has been made since.
 - **The other miss in round 5** was CNV-003 again. She suggested the right card, but never explained the balance transfer, and the customer left without applying.
 
-Everything so far cost $1.39. The 8 held-out callers haven't been run.
+**The final test, on 8 callers she had never been tuned on:** run once on December 30, 2026, on commit `4c926c6`. Nothing about Lakshmi was changed because of it.
+
+| | Result |
+|---|---|
+| Outcome, card and callback time right | 4 of 8 |
+| Passed every check | 3 of 8 |
+| The helper's checks passed | 24 of 26 |
+| Hints that someone is approved | 0 |
+
+The callers who passed everything are CNV-101, CNV-105 and CNV-106. The other five:
+
+- **CNV-102:** she suggested Everyday, then applied for Family when the caller asked for its 5 percent rate. The test expects a different card.
+- **CNV-107:** she answered the question, then went on to suggest a card, and recorded the call as `not_interested`.
+- **CNV-104:** the caller was played wrongly, because he mentioned "my facts". Lakshmi also never asked what the other bank's offer costs, recorded the call as `stopped`, and gave 187,500 miles as "about 1 lakh 87 thousand", which the figure check doesn't accept. It hasn't been run again.
+- **CNV-103:** her answer was right and the test is out of date. It wants 1.99 percent for Voyager's foreign use fee, which was the fee before the bank moved to India. It's 2 percent now.
+- **CNV-108:** the caller refused consent and she rightly saved no application. The scorer only sees a card on a saved application, so this test can't be passed. But she also told him "nothing has been kept", which isn't true, as below.
+
+Everything so far cost $1.44.
 
 ## How quickly Lakshmi replies
 
@@ -132,6 +149,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **A call that runs out of time saves nothing if the customer hasn't said yes yet.** That happened on a test call on December 30, 2026: three dropped connections and a misheard email used up the 8 minutes. The page and her goodbye now both say so.
 - **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.
+- **A customer who refuses consent still has their details in the call's saved words.** The bank saves no application, but the name, mobile and email they said aloud stay in the transcript that the team can read. In CNV-108 Lakshmi told the customer that nothing had been kept. What should happen to those words is the owner's decision.
 - **She still leaves things out.** In both rounds 4 and 5 she left out the 15,000 rupees a month that Family's higher rates need, the balance transfer to Steady, and that Voyager suits four trips a year better than Horizon. In round 5 she also gave a cashback figure without saying it was an estimate.
 - **The scores come from typed calls.** They have no 8 minute limit, no silences and no misheard words.
 - **Whether the words mean yes is Lakshmi's judgment.** The backend refuses unless the customer really said the words she gives as their consent, but can't tell what they meant. She got all 12 test replies right in each of five runs.
