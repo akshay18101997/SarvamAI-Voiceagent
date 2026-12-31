@@ -73,6 +73,7 @@ def test_debt_of_half_of_income_counts_and_more_does_not(debt, failed):
         ({"age": 34, "lives_in_india": False}, "residence"),
         ({"lives_in_india": True, "has_pan_and_aadhaar": False}, "documents"),
         ({"employment": "salaried", "months_in_work": 2}, "time_in_work_salaried"),
+        ({"months_in_work": 2}, "time_in_work"),  # Too few for any kind of work.
         ({"monthly_income": 24999}, "income"),
         ({"monthly_income": 90000, "monthly_debt_payments": 45001}, "debt"),
     ],
@@ -90,7 +91,7 @@ def test_one_answer_can_rule_out_every_card(so_far, failed):
         {},
         {"age": 34, "lives_in_india": True, "has_pan_and_aadhaar": True},
         {"employment": "self_employed"},
-        {"months_in_work": 1},
+        {"months_in_work": 3},
         {"monthly_debt_payments": 90000},
         {"monthly_income": 30000},
     ],

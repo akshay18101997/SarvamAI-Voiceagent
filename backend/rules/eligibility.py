@@ -35,10 +35,15 @@ class CardCheck(BaseModel):
 
 
 def is_too_new(customer: Customer, rules: EligibilityRules) -> bool:
-    """Return whether they haven't been in their job or business for long enough."""
-    if customer.employment is None or customer.months_in_work is None:
+    """Return whether they haven't been in work for long enough.
+
+    Too short a time for any kind of work is enough, before they've said which it is.
+    """
+    if customer.months_in_work is None:
         return False
-    return customer.months_in_work < rules.min_months_in_work[customer.employment]
+    needed = rules.min_months_in_work
+    kind = customer.employment
+    return customer.months_in_work < (needed[kind] if kind else min(needed.values()))
 
 
 def owes_too_much(customer: Customer, rules: EligibilityRules) -> bool:
@@ -55,12 +60,13 @@ def check_card(card: Card, customer: Customer, rules: EligibilityRules) -> CardC
     A question with no answer yet doesn't fail a rule.
     """
     age, income = customer.age, customer.monthly_income
+    kind_of_work = f"_{customer.employment}" if customer.employment else ""
     fails = {
         "age": age is not None and not rules.min_age <= age <= rules.max_age,
         "residence": customer.lives_in_india is False and rules.must_live_in_india,
         "documents": customer.has_pan_and_aadhaar is False
         and rules.must_have_pan_and_aadhaar,
-        f"time_in_work_{customer.employment}": is_too_new(customer, rules),
+        f"time_in_work{kind_of_work}": is_too_new(customer, rules),
         "debt": owes_too_much(customer, rules),
         "income": income is not None and income < card.min_monthly_income,
     }
