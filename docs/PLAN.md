@@ -571,7 +571,7 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 - [x] Someone younger than the youngest age is recorded as stopped by the backend, whatever Lakshmi reports. She now uses the check for them too, so that the backend knows their age
 - [x] She names the papers instead of saying "proof of income". She's told to, FAQ-006 and the caller's page say it that way, and only a run with the real Claude can show that she does
 - [ ] **(person)** Decide whether to pay to keep calls after the free Render service sleeps. `docs/DEPLOY.md` has the prices
-- [ ] Claude accepts the exact tools we send
+- [x] Claude accepts the exact tools we send. They're the ones it accepted in the last full run, unchanged
 - [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes to a higher limit on test calls
 - [ ] Release it with Phases 13 and 14: push, update Render, then update Lakshmi
 - [ ] `npm run check` passes

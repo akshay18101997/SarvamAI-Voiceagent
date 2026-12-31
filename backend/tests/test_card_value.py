@@ -165,6 +165,16 @@ def test_the_callers_page_compares_two_cards_as_the_call_goes_on():
     assert line.page()["comparison"]["spent"] == 480_000
 
 
+def test_nothing_is_compared_once_a_check_leaves_fewer_than_two_cards():
+    line = Line()
+    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR"}
+    line.lakshmi("value", **in_rupees)
+    line.lakshmi("card", card_id="IB-HORIZON")
+    line.lakshmi("eligibility", **{**ASHA, "age": 70})
+    assert line.page()["comparison"] is None
+    assert line.lakshmi("value", **in_rupees).json()["on_screen"] == []
+
+
 def test_a_currency_without_a_rate_is_asked_for_in_rupees():
     refused = Line().lakshmi("value", **WORK_TRIPS)
     assert refused.status_code == 409

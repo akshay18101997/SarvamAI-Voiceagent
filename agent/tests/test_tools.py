@@ -280,6 +280,21 @@ async def test_she_leaves_the_sums_to_the_screen():
     assert "in full. Leave the rest" in (await value_for(**everything_at_home))[-1]
 
 
+async def test_she_gives_the_sums_herself_when_no_two_cards_are_on_the_screen():
+    too_old = {**ASHA, "age": 70}
+    async with Line(
+        calls("check_eligibility", customer=too_old),
+        says("Not at the moment."),
+        works_out(),
+        says("Horizon would have left more."),
+    ) as line:
+        await line.say("Can I have Horizon? I'm 70.")
+        await line.say("What would it have been worth?")
+        said = line.tool_result().split("\n")[-1]
+    assert "screen" not in said
+    assert "what it earns along with each of its fees" in said
+
+
 async def test_she_says_she_is_working_it_out_while_claude_works():
     async with Line(works_out(), says("Horizon leaves more.")) as line:
         line.session.output.audio = line.speaker

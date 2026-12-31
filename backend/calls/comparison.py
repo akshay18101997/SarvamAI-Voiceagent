@@ -30,7 +30,7 @@ def values_on(db: sqlite3.Connection, call_id: str) -> list[ValueOfCards]:
 
 
 def comparison_on(db: sqlite3.Connection, call_id: str) -> ValueOfCards | None:
-    """Return the two cards to put side by side, once a value has been worked out."""
+    """Return the two cards to put side by side, or nothing if there aren't two."""
     values = values_on(db, call_id)
     if not values:
         return None
@@ -38,4 +38,4 @@ def comparison_on(db: sqlite3.Connection, call_id: str) -> ValueOfCards | None:
     checks = latest_check(db, call_id)
     ruled_out = {check.card_id for check in checks if not check.likely}
     two = side_by_side(values[-1].cards, on_screen, ruled_out)
-    return values[-1].model_copy(update={"cards": two})
+    return values[-1].model_copy(update={"cards": two}) if len(two) > 1 else None
