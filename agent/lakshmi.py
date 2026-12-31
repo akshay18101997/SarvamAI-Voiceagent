@@ -39,10 +39,13 @@ class Lakshmi(Agent):
         model_settings: ModelSettings,
     ) -> AsyncIterator[llm.ChatChunk | str | FlushSentinel]:
         """Pass on Claude's reply, without any claim that someone will get a card."""
+        if chat_ctx.items[-1].type == "message":
+            self.call.quiet = True  # This isn't the rest of a reply, after a tool.
         words = CarefulWords()
         reply = Agent.default.llm_node(self, chat_ctx, tools, model_settings)
         async for chunk in reply:
             if isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
                 chunk.delta.content = words.take(chunk.delta.content)
+                self.call.quiet = False
             yield chunk
         yield words.rest()

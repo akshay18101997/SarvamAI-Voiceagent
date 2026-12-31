@@ -53,12 +53,13 @@ class LiveCall:
         self.scripts = known["scripts"]
         self.waits = Waits()
         self.saving = Saving(backend, self.soon, self.lose_backend)
-        self.tasks: set[asyncio.Task[None]] = set()
+        self.tasks: set[asyncio.Task[Any]] = set()
         self.timers: list[asyncio.Task[None]] = []
         self.outcome: str | None = None
         self.ending = False
         self.something_saved = False  # An application or a callback.
         self.asked_if_there = False
+        self.quiet = True  # Whether she has yet to say anything in this reply.
         self.reply_lost = False
         self.lost_replies = 0
         self.time_nearly_up = False
@@ -70,7 +71,7 @@ class LiveCall:
         session.on("error", self.on_error)
         session.on("close", self.on_close)
 
-    def soon(self, work: Coroutine[Any, Any, None]) -> asyncio.Task[None]:
+    def soon[Result](self, work: Coroutine[Any, Any, Result]) -> asyncio.Task[Result]:
         """Run something alongside the call, and keep hold of it until it's done."""
         task = asyncio.create_task(work)
         self.tasks.add(task)
@@ -229,6 +230,15 @@ class LiveCall:
         wait = self.waits.until(self.waits.lakshmi_started_at)
         self.save_turn("lakshmi", said, wait)
         return not handle.interrupted
+
+    def break_the_silence(self) -> None:
+        """Say that she's working something out, unless she has said anything already.
+
+        Claude gets on with the answer in the meantime.
+        """
+        if self.quiet:
+            self.quiet = False
+            self.soon(self.read_out(self.scripts["working_it_out"]))
 
     async def say_goodbye(self, outcome: str) -> bool:
         """Say goodbye and hang up, unless the customer speaks before the end of it."""

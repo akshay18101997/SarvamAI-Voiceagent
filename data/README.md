@@ -15,7 +15,7 @@ The scripts and rules follow what the Reserve Bank of India asks of card issuers
 
 - `faq.json`: the FAQ knowledge base, 44 questions with answers written to be spoken.
 - `objections.json`: twelve common objections, how to answer each one and what never to say.
-- `scripts.json`: wording approved by Compliance and read word for word: the opening, each card's key facts, the consent questions, the goodbyes, and what she says when a customer goes quiet or her reply is lost.
+- `scripts.json`: wording approved by Compliance and read word for word: the opening, each card's key facts, the consent questions, the goodbyes, and what she says when a customer goes quiet, when her reply is lost or while she works something out.
 - `sales_playbook.md`: how the cards team sells. Lakshmi's instructions are written from it.
 
 Figures in the FAQ and the scripts repeat the ones in `cards.json`, `company.json` and `eligibility.json`. `backend/tests/test_data.py` checks that they match, so change both together.

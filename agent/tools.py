@@ -43,6 +43,7 @@ class Tools:
         covers its fee or which card comes out ahead, and again whenever what they
         spend changes. It takes amounts in any currency. Never do these sums yourself.
         """
+        self.call.break_the_silence()
         value = await self.call.ask("value", **spending.model_dump())
         return tool_replies.value_worked_out(value, spending, self.cards)
 

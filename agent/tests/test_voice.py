@@ -5,6 +5,9 @@ from pathlib import Path
 
 import httpx2
 import pytest
+from h2.config import H2Configuration
+from h2.connection import H2Connection
+from h2.events import RequestReceived
 from livekit.agents import inference
 from livekit.plugins import anthropic
 
@@ -89,6 +92,36 @@ async def test_connecting_counts_toward_the_time_limit(monkeypatch):
     async with httpx2.AsyncClient(transport=voice.ClaudeTransport()) as client:
         with pytest.raises(httpx2.ReadTimeout):
             await client.get("https://claude.example", timeout=0.05)
+
+
+async def test_a_stuck_request_is_tried_again_on_a_new_connection():
+    requests_on = []
+
+    async def go_silent_after_one(reader, writer):
+        mine = len(requests_on)
+        requests_on.append(0)
+        state = H2Connection(H2Configuration(client_side=False))
+        state.initiate_connection()
+        while data := await reader.read(65535):
+            for event in state.receive_data(data):
+                if isinstance(event, RequestReceived):
+                    requests_on[mine] += 1
+                    if requests_on[0] != 2 or mine:
+                        headers = [(":status", "200")]
+                        state.send_headers(event.stream_id, headers, end_stream=True)
+            writer.write(state.data_to_send())
+
+    server = await asyncio.start_server(go_silent_after_one, "127.0.0.1", 0)
+    address = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+    transport = voice.ClaudeTransport()
+    transport._pool._http1 = False  # HTTP/2 without a certificate.
+    async with httpx2.AsyncClient(transport=transport) as client:
+        await client.get(address)
+        with pytest.raises(httpx2.ReadTimeout):
+            await client.get(address, timeout=0.2)
+        assert (await client.get(address, timeout=2)).status_code == 200
+    server.close()
+    assert requests_on == [2, 1]
 
 
 async def test_lakshmi_talks_to_claude_over_one_connection():

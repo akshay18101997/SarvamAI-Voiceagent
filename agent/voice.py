@@ -74,6 +74,8 @@ class ClaudeTransport(httpx2.AsyncHTTPTransport):
             async with asyncio.timeout(timeout["read"]):
                 return await super().handle_async_request(request)
         except TimeoutError:
+            # Left open, a connection that has died would be used for the next try too.
+            await self.aclose()
             raise httpx2.ReadTimeout("Claude didn't answer in time") from None
 
 

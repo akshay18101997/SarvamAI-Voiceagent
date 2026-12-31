@@ -544,6 +544,38 @@ On December 31, 2026, the owner asked on a live call whether Horizon was worth i
 - [ ] **(person)** Ask her on a live call whether a card is worth its fee, with an amount in dollars
 - [x] `npm run check` passes
 
+## Version 1.3
+
+On December 31, 2026, the owner asked for these before Phases 13 and 14 go online, in this order. All of it is released together.
+
+### Phase 15: Reply faster
+
+On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 because a reply from Claude was lost. LiveKit kept no log of it. A stuck request was cancelled after 5 seconds, but its connection stayed open, so the second try went out on the same dead connection. A test on this computer showed that. It may be what happened on the call, but nothing proves it.
+
+- [x] After a stuck request, the next try goes out on a new connection
+- [x] She says "Let me work that out for you" as soon as Claude asks for the calculator, unless she has said something already. Claude works on the answer while she says it
+
+### Phase 16: Show the sums, and say less
+
+- [ ] The page shows two cards side by side: what each earns in a year, each fee and what's left. One is the card on the screen, and the other is the best of the rest. A card the check has ruled out isn't offered as the other
+- [ ] The page gives the exchange rate and its date, and says that these are estimates and what they assume
+- [ ] Aloud, she says only what each card leaves, which comes out ahead and what that assumes. She gives the parts when she's asked
+
+### Phase 17: Help the team read calls
+
+- [ ] The team's list marks a call where she gave a figure that isn't in the records and can't be worked out from them. The call's page shows the sentence. The mistakes on the owner's call are all found, apart from any listed here
+- [ ] The team can copy a conversation, with the customer's name, mobile and email hidden even when they agreed to be contacted
+
+### Phase 18: Small fixes, then release
+
+- [ ] Someone younger than the youngest age is recorded as stopped by the backend, whatever Lakshmi reports
+- [ ] She names the papers instead of saying "proof of income"
+- [ ] **(person)** Decide whether to pay to keep calls after the free Render service sleeps. `docs/DEPLOY.md` has the prices
+- [ ] Claude accepts the exact tools we send
+- [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes to a higher limit on test calls
+- [ ] Release it with Phases 13 and 14: push, update Render, then update Lakshmi
+- [ ] `npm run check` passes
+
 ## Not in this plan
 
 - Everything under "Not for now" in `docs/SPEC.md`

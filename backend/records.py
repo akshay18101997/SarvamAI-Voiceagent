@@ -205,6 +205,7 @@ class Scripts(Record):
     private_details_warning: str
     time_nearly_up: str
     time_up_nothing_saved: str
+    working_it_out: str
     still_there: str
     reply_lost: str
     goodbye: str

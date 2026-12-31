@@ -1,5 +1,6 @@
 """Check Lakshmi's eight tools."""
 
+import asyncio
 from datetime import date
 
 import pytest
@@ -234,10 +235,16 @@ SPENDING = {
 }
 
 
+def works_out(first: str = "", **spending: object) -> list[dict]:
+    """Return a reply that uses the calculator, perhaps after a few words."""
+    return calls("work_out_value", first, spending={**SPENDING, **spending})
+
+
 async def value_for(**spending: object) -> list[str]:
     """Return what the tool says about some spending, line by line."""
-    tool = calls("work_out_value", spending={**SPENDING, **spending})
-    async with Line(tool, says("Horizon leaves you more.")) as line:
+    async with Line(
+        works_out("", **spending), says("Horizon leaves you more.")
+    ) as line:
         await line.say("Is Horizon or Voyager worth it for me?")
         return line.tool_result().split("\n")
 
@@ -259,6 +266,41 @@ async def test_she_is_given_what_each_card_leaves_after_every_fee():
         "India Bharat Everyday costs them 37,600: earns 12,000, no annual fee, "
         "less foreign currency fee 49,600 (3.5 percent)."
     )
+
+
+async def test_she_says_she_is_working_it_out_while_claude_works():
+    async with Line(works_out(), says("Horizon leaves more.")) as line:
+        line.session.output.audio = line.speaker
+        asking = asyncio.create_task(line.say("Is it worth its fee?"))
+        async with asyncio.timeout(5):
+            await line.speaker.playing.wait()
+            while len(line.claude.requests) < 2:
+                assert line.speaker.playing.is_set()
+                await asyncio.sleep(0.01)
+        await asking
+    assert line.transcript()[1:] == [
+        ("caller", "Is it worth its fee?"),
+        ("lakshmi", line.scripts["working_it_out"]),
+        ("lakshmi", "Horizon leaves more."),
+    ]
+
+
+async def test_she_does_not_say_it_twice_or_after_her_own_words():
+    async with Line(
+        works_out(first="Good question."),
+        says("Horizon."),
+        works_out(),
+        works_out(abroad_each_time=2000.0),
+        says("Horizon again."),
+    ) as line:
+        await line.say("Is it worth its fee?")
+        await line.say("And if I spent more?")
+    assert [text for who, text in line.transcript()[1:] if who == "lakshmi"] == [
+        "Good question.",
+        "Horizon.",
+        line.scripts["working_it_out"],
+        "Horizon again.",
+    ]
 
 
 async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
