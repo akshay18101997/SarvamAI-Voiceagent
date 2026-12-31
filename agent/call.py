@@ -1,10 +1,9 @@
-"""One live call: its time limits, what goes wrong on it and how it ends."""
+"""One live call: what's said on it, what goes wrong and how she ends it."""
 
 import asyncio
 import logging
 import time
 from collections.abc import Coroutine
-from contextlib import suppress
 from typing import Any
 
 import httpx
@@ -33,12 +32,8 @@ APOLOGY = (
     "or carry on with this call. Please try again in a little while. Goodbye."
 )
 CUT_OFF = "[This was cut short before the end.]"
-# Long enough for the key facts, which are the longest thing she says.
-SECONDS_TO_FINISH = 60
 # After this many in a row, asking the customer to say it again won't help.
 LOST_REPLIES_TO_END = 3
-# How long to go on trying to save the end of a call.
-SECONDS_TO_SAVE = 45
 
 
 class LiveCall:
@@ -78,19 +73,6 @@ class LiveCall:
         task.add_done_callback(self.tasks.discard)
         return task
 
-    def start_clock(self) -> None:
-        """Start counting toward the warning and the end of the call."""
-        limits = self.known["settings"]["calls"]
-        self.timers = [
-            self.soon(self.warn_after(limits["warn_after_minutes"] * 60)),
-            self.soon(self.end_after(limits["max_minutes"] * 60)),
-        ]
-
-    async def warn_after(self, seconds: float) -> None:
-        """Note when the time is nearly up."""
-        await asyncio.sleep(seconds)
-        self.time_nearly_up = True
-
     async def on_turn_ended(self) -> None:
         """Say once that the time is nearly up, before replying to the customer.
 
@@ -101,15 +83,6 @@ class LiveCall:
             self.time_nearly_up = False
             self.heard_warning = True
             await self.session.say(self.scripts["time_nearly_up"])
-
-    async def end_after(self, seconds: float) -> None:
-        """End the call when its time is up, once she has answered the customer."""
-        await asyncio.sleep(seconds)
-        with suppress(TimeoutError):
-            async with asyncio.timeout(SECONDS_TO_FINISH):
-                await self.listening.wait()
-        last_words = "goodbye" if self.something_saved else "time_up_nothing_saved"
-        await self.finish(self.scripts[last_words])
 
     def on_callers_state(self, event: UserStateChangedEvent) -> None:
         """Ask a silent caller once whether they're there, then end the call."""
@@ -260,32 +233,3 @@ class LiveCall:
         await self.session.interrupt(force=True)
         await self.session.say(last_words, allow_interruptions=False)
         self.session.shutdown()
-
-    async def wrap_up(self) -> None:
-        """Save what's left, and record how the call ended.
-
-        There's no outcome when the caller hung up or the call was cut short, and the
-        backend then works one out from what was saved.
-        """
-        self.ending = True
-        for timer in self.timers:
-            timer.cancel()
-        await self.saving.caught_up()
-        try:
-            async with asyncio.timeout(SECONDS_TO_SAVE):
-                while not await self.save_the_end():
-                    await asyncio.sleep(1)
-        except TimeoutError:
-            logger.error("the end of the call wasn't saved")
-        await self.backend.client.aclose()
-
-    async def save_the_end(self) -> bool:
-        """Return whether the backend answered, and so has everything said."""
-        try:
-            await self.saving.send_unsaved()
-            await self.backend.post("end", outcome=self.outcome)
-        except Refused:
-            logger.error("the backend refused to end the call")
-        except httpx.HTTPError:
-            return False
-        return True

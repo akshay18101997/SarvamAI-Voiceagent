@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from backend import clock, exchange_rates
 from backend.calls import saved
-from backend.calls.comparison import comparison_on, save_value
+from backend.calls.comparison import comparison_on, save_value, work_out
 from backend.calls.ending import finish, open_calls
 from backend.calls.models import (
     Application,
@@ -30,7 +30,7 @@ from backend.keys import agent_only
 from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
 from backend.rules.callback_times import callback_refusal
-from backend.rules.card_value import Spending, compare
+from backend.rules.card_value import Spending
 from backend.rules.consent import consent_refusal
 from backend.rules.eligibility import CardCheck, Customer, still_to_ask
 from backend.rules.eligibility import check_eligibility as check_every_card
@@ -134,15 +134,7 @@ def work_out_value(call_id: str, spending: Spending) -> WorkedOut:
                 "I don't have an exchange rate for that currency at the moment. "
                 "Ask for the amount in rupees.",
             )
-        month = spending.in_a_month(rate.rupees)
-        value = ValueOfCards(
-            spent=month.total * 12,
-            spent_abroad=month.abroad * 12,
-            currency_abroad=spending.currency_abroad,
-            rupees_to_one=rate.rupees,
-            rate_from=rate.as_of,
-            cards=compare(BANK.cards, month, BANK.company),
-        )
+        value = work_out(spending, rate)
         save_value(db, call_id, value, now)
         shown = comparison_on(db, call_id)
     names = [card.name for card in shown.cards] if shown else []

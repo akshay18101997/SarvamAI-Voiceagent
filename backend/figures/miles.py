@@ -36,7 +36,7 @@ def spending_to_cover_a_fee(
     """Work out the spending whose miles are worth a card's annual fee."""
     terms = bank.company.miles
     for card in cards:
-        fee = card.annual_fee * (1 + bank.company.gst_percent / 100)
+        fee = bank.company.with_gst(card.annual_fee)
         for each in miles_per_rupee(card):
             yield (
                 fee / (each * terms.worth / terms.miles),

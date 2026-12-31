@@ -72,9 +72,8 @@ class Mentioned:
 
     def miles_earned(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
         """Work out the miles on what may be spent, which a fee or a limit isn't."""
-        gst = 1 + self.bank.company.gst_percent / 100
         own = amounts_of(self.bank.cards)
-        never_spent = [each for amount in own for each in (amount, amount * gst)]
+        never_spent = [*own, *map(self.bank.company.with_gst, own)]
         the_rest = {total - part for total, part in permutations(self.spending, 2)}
         theirs = {*self.spending, *self.halves, *the_rest}
         may_be_spent = [
@@ -106,7 +105,8 @@ class Mentioned:
 
     def rupees(self, turn: str, cards: list[Card]) -> Iterator[tuple[float, str]]:
         """Work out amounts of money from the ones already mentioned."""
-        gst = self.bank.company.gst_percent
+        company = self.bank.company
+        gst = company.gst_percent
         own = amounts_of(cards)
         said = list(dict.fromkeys(self.amounts))
         for amount in [*said, *own]:
@@ -115,13 +115,13 @@ class Mentioned:
             yield amount / 12, f"{amount:,g} / 12 months"
             if "gst" in turn:
                 yield amount * gst / 100, f"{amount:,g} x {gst:g}%"
-                yield amount * (1 + gst / 100), f"{amount:,g} + {gst:g}% GST"
+                yield company.with_gst(amount), f"{amount:,g} + {gst:g}% GST"
         for amount, percent in product(said, self.rates(turn, cards)):
             exact, how = amount * percent / 100, f"{amount:,g} x {percent:g}%"
             yield exact, how
             yield exact * 12, f"{how} x 12 months"
             if "gst" in turn:
-                yield exact * (1 + gst / 100), f"{how} + {gst:g}% GST"
+                yield company.with_gst(exact), f"{how} + {gst:g}% GST"
         if "gst" in turn and ("abroad" in turn or "foreign" in turn):
             yield from self.year_abroad(cards, said)
         yield from self.sums(turn, cards, said, own)
@@ -138,14 +138,15 @@ class Mentioned:
         self, cards: list[Card], said: list[float]
     ) -> Iterator[tuple[float, str]]:
         """Work out a year of the fee for spending abroad, then add the annual fee."""
-        with_gst = 1 + self.bank.company.gst_percent / 100
+        with_gst = self.bank.company.with_gst
         for card, amount in product(cards, said):
             percent = card.foreign_currency_fee_percent
-            fee = amount * 12 * percent / 100 * with_gst
+            fee = with_gst(amount * 12 * percent / 100)
             how = f"{amount:,g} x 12 months x {percent:g}% + GST"
             yield fee, how
             if card.annual_fee:
-                yield fee + card.annual_fee * with_gst, f"{how} + the annual fee + GST"
+                total = fee + with_gst(card.annual_fee)
+                yield total, f"{how} + the annual fee + GST"
 
     def sums(
         self, turn: str, cards: list[Card], said: list[float], own: list[float]
@@ -163,7 +164,7 @@ class Mentioned:
             yield sum(some), how
             yield sum(some) * 12, f"({how}) x 12 months"
         for fee, amount in product([card.annual_fee for card in cards], said):
-            with_gst = fee * (1 + gst / 100)
+            with_gst = self.bank.company.with_gst(fee)
             if fee and "gst" in turn:
                 yield amount - with_gst, f"{amount:,g} - ({fee:,g} + {gst:g}% GST)"
 

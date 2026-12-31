@@ -6,7 +6,22 @@ import sqlite3
 from backend.calls.models import ValueOfCards
 from backend.calls.saved import find, latest_check
 from backend.clock import stamp
-from backend.rules.card_value import side_by_side
+from backend.exchange_rates import ExchangeRate
+from backend.records import BANK
+from backend.rules.card_value import MONTHS, Spending, compare, side_by_side
+
+
+def work_out(spending: Spending, rate: ExchangeRate) -> ValueOfCards:
+    """Work out a year with every card, from what a customer would spend."""
+    month = spending.in_a_month(rate.rupees)
+    return ValueOfCards(
+        spent=month.total * MONTHS,
+        spent_abroad=month.abroad * MONTHS,
+        currency_abroad=spending.currency_abroad,
+        rupees_to_one=rate.rupees,
+        rate_from=rate.as_of,
+        cards=compare(BANK.cards, month, BANK.company),
+    )
 
 
 def save_value(

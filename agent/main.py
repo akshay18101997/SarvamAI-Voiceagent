@@ -9,8 +9,10 @@ import httpx
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext
 
 from agent.api import Backend, Refused
-from agent.call import APOLOGY, SECONDS_TO_SAVE, LiveCall
+from agent.call import APOLOGY, LiveCall
+from agent.ending import SECONDS_TO_SAVE, wrap_up
 from agent.lakshmi import Lakshmi
+from agent.time_limits import start_clock
 from agent.typed_details import TypedDetails
 from agent.voice import voice_session
 
@@ -70,13 +72,13 @@ async def answer(ctx: JobContext) -> None:
     call = LiveCall(session, backend, known)
 
     async def hang_up() -> None:
-        await asyncio.gather(ctx.delete_room(), call.wrap_up())
+        await asyncio.gather(ctx.delete_room(), wrap_up(call))
 
     ctx.add_shutdown_callback(hang_up)
     session.on("close", lambda event: ctx.shutdown(event.reason.value))
     await session.start(Lakshmi(call), room=ctx.room, record=False)
     session.say(known["scripts"]["opening"])
-    call.start_clock()
+    start_clock(call)
     if not in_terminal:
         TypedDetails(call).listen(ctx.room.local_participant)
         call.timers.append(call.soon(hang_up_when_alone(ctx, session)))

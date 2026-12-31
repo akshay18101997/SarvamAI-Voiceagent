@@ -96,15 +96,14 @@ def rewards_in_a_month(rewards: Rewards, spent: MonthlySpending) -> float:
 
 def value_of(card: Card, spent: MonthlySpending, company: Company) -> CardValue:
     """Work out a year with one card, for someone who pays every bill in full."""
-    with_gst = 1 + company.gst_percent / 100
     rewards = rewards_in_a_month(card.rewards, spent) * MONTHS
     miles = rewards if card.rewards.type == "miles" else 0
     earned = miles / company.miles.miles * company.miles.worth if miles else rewards
     waived_at = card.annual_fee_waived_at_yearly_spend
     waived = waived_at is not None and spent.total * MONTHS >= waived_at
-    annual_fee = 0 if waived else card.annual_fee * with_gst
+    annual_fee = 0 if waived else company.with_gst(card.annual_fee)
     percent_abroad = card.foreign_currency_fee_percent
-    fee_abroad = spent.abroad * MONTHS * percent_abroad / 100 * with_gst
+    fee_abroad = company.with_gst(spent.abroad * MONTHS * percent_abroad / 100)
     return CardValue(
         card_id=card.card_id,
         name=card.name,

@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from agent import call
+from agent import ending
 from agent.call import APOLOGY
 from agent.tests.line import CALLBACK, READ_BACK, Line, ended
 from agent.tests.stub_claude import calls, loses, says, shows
@@ -22,7 +22,7 @@ async def test_she_apologizes_and_ends_when_the_backend_stops(monkeypatch, failu
                 return httpx.Response(failure, request=httpx.Request("POST", "/"))
             raise failure
 
-        monkeypatch.setattr(call, "SECONDS_TO_SAVE", 0.1)
+        monkeypatch.setattr(ending, "SECONDS_TO_SAVE", 0.1)
         heard = []
         line.session.on(
             "conversation_item_added",

@@ -178,6 +178,10 @@ class Company(Record):
     repayment: Repayment
     miles: Miles
 
+    def with_gst(self, amount: float) -> float:
+        """Return an amount with GST added."""
+        return amount * (1 + self.gst_percent / 100)
+
 
 class EligibilityRules(Record):
     """Who can have a card. Each card has its own minimum income."""

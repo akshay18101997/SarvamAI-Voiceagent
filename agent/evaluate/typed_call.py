@@ -21,6 +21,7 @@ from livekit.agents import (
 
 from agent.api import Backend
 from agent.call import LiveCall
+from agent.ending import wrap_up
 from agent.lakshmi import Lakshmi
 from agent.voice import MAX_TOOL_STEPS
 from backend import exchange_rates
@@ -126,5 +127,5 @@ def figures_on(call: TypedCall) -> FigureCheck:
 async def hang_up(call: TypedCall) -> desk.CallRecord:
     """End the call if it hasn't ended, and return what the team would see."""
     await call.session.aclose()
-    await call.wrap_up()
+    await wrap_up(call)
     return desk.get_call_record(call.backend.call_id)

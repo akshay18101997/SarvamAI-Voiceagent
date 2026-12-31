@@ -14,9 +14,11 @@ from livekit.agents import (
 
 from agent.api import Backend
 from agent.call import LiveCall
+from agent.ending import wrap_up
 from agent.lakshmi import Lakshmi
 from agent.tests.speaker import Speaker, Voice
 from agent.tests.stub_claude import StubClaude
+from agent.time_limits import start_clock
 from agent.voice import DEFAULT_MODEL, claude
 from backend.main import app
 
@@ -86,13 +88,13 @@ class Line:
         self.call = LiveCall(self.session, self.backend, known)
         await self.session.start(Lakshmi(self.call))
         await self.session.say(self.scripts["opening"])
-        self.call.start_clock()
+        start_clock(self.call)
         self.speaker = Speaker()
         return self
 
     async def __aexit__(self, *_: object) -> None:
         await self.session.aclose()
-        await self.call.wrap_up()
+        await wrap_up(self.call)
 
     async def say(self, text: str) -> None:
         """Say something to Lakshmi, and wait until she has answered."""
