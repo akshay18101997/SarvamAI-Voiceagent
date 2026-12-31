@@ -173,6 +173,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
 | `POST /api/calls/{call_id}/typed-details` | `type_details` | caller | Put the details the customer typed on their screen, without saving them. 422 names the fields that are wrong |
 | `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them. 409 when they'd replace typed ones she hasn't read back |
+| `POST /api/calls/{call_id}/value` | `work_out_value` | Lakshmi | Work out a year with every card on what the customer spends, the best first. 409 when there's no exchange rate for their currency. Saves nothing |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
@@ -186,11 +187,12 @@ Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 
 
 ## Lakshmi's tools
 
-Seven, each a thin wrapper around one API call. When the backend refuses, the tool gives Claude the backend's reason, says nothing was saved, and the call goes on.
+Eight, each a thin wrapper around one API call. When the backend refuses, the tool gives Claude the backend's reason, says nothing was saved, and the call goes on.
 
 | Tool | Inputs | Notes |
 |---|---|---|
 | `show_card` | card id | Called whenever she recommends or explains a card |
+| `work_out_value` | a month at supermarkets, on school fees and bills, and on everything else in India; an amount abroad, how many times a year, and its currency | Returns what each card earns, its fees with GST and what's left, already rounded and in lakh |
 | `check_eligibility` | age, lives in India, has a PAN and an Aadhaar, employment, months in work, monthly income, monthly debt payments | Returns likely cards and reasons, never a decision |
 | `read_key_facts` | card id | Speaks the approved script (design decision 6) |
 | `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing. It isn't needed for details the customer typed, which are on the page already |
@@ -525,6 +527,20 @@ The backend still decides. It takes the answers so far, and when they rule out e
 - [x] Claude accepts the exact tools we send. It refused the first version of this one, and a test now covers why
 - [x] A full run: at least 22 of the 26 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 23, 18 of 18 and 12. The owner raised the limit on test calls from $3.50 to $3.75 for it
 - [ ] Release it: push, update Render, then update Lakshmi
+- [x] `npm run check` passes
+
+### Phase 14: Work out what a card is worth
+
+On December 31, 2026, the owner asked on a live call whether Horizon was worth its fee. Lakshmi did the sums in her head and changed her answer three times. She was ten times too low at first, then right, then wrong again about Voyager. She also couldn't take an amount in dollars. The owner asked for a calculator and for exchange rates.
+
+- [x] The backend works out a year with every card: the rewards with their conditions and limits, the annual fee or its waiver, the foreign currency fee, GST, and what's left
+- [x] Amounts abroad can be for a month, a trip or a year, in any currency Frankfurter has. Lakshmi says the rate she used
+- [x] No call waits for an exchange rate, and a call goes on without one
+- [x] Her instructions send every one of these sums to the tool, and she never takes its figures back. CNV-027 tests it. Her figures were right in both tries, though the test customer was played wrongly in one
+- [x] Claude accepts the exact tools we send
+- [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly
+- [ ] Release it with Phase 13: push, update Render, then update Lakshmi
+- [ ] **(person)** Ask her on a live call whether a card is worth its fee, with an amount in dollars
 - [x] `npm run check` passes
 
 ## Not in this plan

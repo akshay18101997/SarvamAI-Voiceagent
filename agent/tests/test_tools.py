@@ -1,4 +1,6 @@
-"""Check Lakshmi's seven tools."""
+"""Check Lakshmi's eight tools."""
+
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +8,7 @@ from fastapi.testclient import TestClient
 from agent.call import CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
 from agent.tests.stub_claude import calls, ends, says, shows
+from backend import exchange_rates
 from backend.main import app
 
 pytestmark = pytest.mark.usefixtures("backend")
@@ -221,11 +224,62 @@ async def test_she_carries_on_asking_while_a_card_is_possible():
         assert "I still need these answers: lives in india" in line.tool_result()
 
 
-async def test_she_has_exactly_the_seven_tools_in_the_plan():
+SPENDING = {
+    "supermarkets": 0,
+    "school_and_bills": 0,
+    "other_in_india": 0,
+    "abroad_each_time": 100_000,
+    "times_abroad_a_year": 12,
+    "currency_abroad": "INR",
+}
+
+
+async def value_for(**spending: object) -> list[str]:
+    """Return what the tool says about some spending, line by line."""
+    tool = calls("work_out_value", spending={**SPENDING, **spending})
+    async with Line(tool, says("Horizon leaves you more.")) as line:
+        await line.say("Is Horizon or Voyager worth it for me?")
+        return line.tool_result().split("\n")
+
+
+async def test_she_is_given_what_each_card_leaves_after_every_fee():
+    lines = await value_for()
+    assert lines[:3] == [
+        "In rupees, for a year of spending 12 lakh, 12 lakh of it abroad. "
+        "The best comes first.",
+        "India Bharat Horizon: 36 lakh miles, worth 54,000; annual fee 11,800 with "
+        "GST, waived from 12 lakh 50 thousand of spending a year; foreign currency "
+        "fee 21,200 with GST, at 1.5 percent; 21,000 left.",
+        "India Bharat Voyager: 24 lakh miles, worth 36,000; annual fee 3,540 with "
+        "GST; foreign currency fee 28,300 with GST, at 2 percent; 4,140 left.",
+    ]
+    assert "India Bharat Everyday: earns 12,000 rupees; no annual fee;" in lines[3]
+    assert "costs 37,600 overall." in lines[3]
+
+
+async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
+    dollar = exchange_rates.ExchangeRate(rupees=93.56, as_of=date(2026, 12, 31))
+    monkeypatch.setitem(exchange_rates.RATES, "USD", dollar)
+    lines = await value_for(
+        abroad_each_time=1000, currency_abroad="USD", other_in_india=20_000
+    )
+    assert "93.56 rupees to one USD, the rate on 31 December" in lines[1]
+    assert "Miles are for each rupee, not for each USD." in lines[1]
+    assert "annual fee waived at this spending" in lines[2]
+
+
+async def test_she_asks_for_rupees_when_a_currency_has_no_rate(monkeypatch):
+    monkeypatch.setattr(exchange_rates, "RATES", {})
+    lines = await value_for(currency_abroad="USD")
+    assert lines[0].endswith("Ask for the amount in rupees.")
+
+
+async def test_she_has_exactly_the_eight_tools_in_the_plan():
     async with Line(says("Hello.")) as line:
         await line.say("Hi")
     assert {tool["name"] for tool in line.claude.requests[0]["tools"]} == {
         "show_card",
+        "work_out_value",
         "check_eligibility",
         "read_key_facts",
         "show_details",

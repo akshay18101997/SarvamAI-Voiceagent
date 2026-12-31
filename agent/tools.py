@@ -1,4 +1,4 @@
-"""The seven things Lakshmi can do. The backend decides whether each one is allowed.
+"""The eight things Lakshmi can do. The backend decides whether each one is allowed.
 
 Claude sees each tool's name and description, and what it returns.
 """
@@ -8,7 +8,14 @@ from livekit.agents.llm import StopResponse
 
 from agent import tool_replies
 from agent.call import LiveCall
-from agent.tool_inputs import Application, Callback, Customer, Details, Ending
+from agent.tool_inputs import (
+    Application,
+    Callback,
+    Customer,
+    Details,
+    Ending,
+    Spending,
+)
 
 
 class Tools:
@@ -28,6 +35,16 @@ class Tools:
         """
         await self.call.ask("card", card_id=card_id)
         return tool_replies.card_shown(self.cards[card_id])
+
+    @function_tool
+    async def work_out_value(self, spending: Spending) -> str:
+        """Work out what each card would earn and cost the customer in a year, and
+        what's left. Use it before you say what a card would earn them, whether it
+        covers its fee or which card comes out ahead, and again whenever what they
+        spend changes. It takes amounts in any currency. Never do these sums yourself.
+        """
+        value = await self.call.ask("value", **spending.model_dump())
+        return tool_replies.value_worked_out(value, spending, self.cards)
 
     @function_tool
     async def check_eligibility(self, customer: Customer) -> str:

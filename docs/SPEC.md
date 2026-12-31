@@ -43,7 +43,7 @@ The team's pages hold customers' details, so they need a passcode.
 ## Rules
 
 1. Lakshmi says at the start that she's an AI, who she works for, what the call is for, about how long it takes and that it's written down. She carries on only if the customer agrees.
-2. Every figure comes from our records in `data/`. If the answer isn't there, Lakshmi says so and offers a callback.
+2. Every figure comes from our records in `data/`. If the answer isn't there, Lakshmi says so and offers a callback. What a card would earn, cost and leave a customer in a year is worked out by the system, never by Lakshmi: the rewards, less the annual fee and the foreign currency fee, both with GST. Customers can give what they spend in any currency. The exchange rate comes from a public service, and Lakshmi says it when she uses it.
 3. Lakshmi never says or hints that someone is approved. The bank decides later.
 4. The key facts for a card are read out, word for word, before an application for it starts. The system must refuse the application until then, even if Lakshmi tries.
 5. The system must refuse an application for a card the customer isn't likely to get.

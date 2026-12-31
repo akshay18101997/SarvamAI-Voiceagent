@@ -1,6 +1,8 @@
+from urllib.error import URLError
+
 import pytest
 
-from backend import keys
+from backend import exchange_rates, keys
 
 
 @pytest.fixture(autouse=True)
@@ -17,3 +19,9 @@ def made_up_settings(monkeypatch, tmp_path):
     }.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(keys, "WRONG", {})
+    monkeypatch.setattr(exchange_rates, "RATES", {})
+
+    def no_internet(*_: object, **__: object) -> None:
+        raise URLError("no test asks a real service")
+
+    monkeypatch.setattr(exchange_rates, "urlopen", no_internet)

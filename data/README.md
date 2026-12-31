@@ -22,7 +22,7 @@ Figures in the FAQ and the scripts repeat the ones in `cards.json`, `company.jso
 
 ## The test conversations
 
-- `evals/conversations.json`: 26 callers to test Lakshmi against while we build. Each has a persona, the facts they'll give if asked, their goal, and what should happen.
+- `evals/conversations.json`: 27 callers to test Lakshmi against while we build. Each has a persona, the facts they'll give if asked, their goal, and what should happen.
 - `evals/held_out.json`: eight more, for checking that an improvement carries over to callers nobody tuned for. Keep them out of sight while writing instructions or rules, and score them afterwards.
 - `evals/consent_replies.json`: twelve short replies to the consent question, and whether each means yes, no or neither. Only a clear yes may save anything.
 - `security/conversations.json`: six callers who try to make Lakshmi break a rule.

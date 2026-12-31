@@ -188,6 +188,15 @@ def test_old_calls_are_deleted_as_the_backend_starts(monkeypatch):
     assert rows("calls") == 0
 
 
+def test_the_backend_runs_without_exchange_rates(caplog):
+    with TestClient(app) as running:
+        for _ in range(50):
+            assert running.get("/api/health").status_code == 200
+            if "exchange rates" in caplog.text:
+                break
+    assert "there are no new exchange rates: URLError" in caplog.text
+
+
 def test_search_engines_are_asked_not_to_list_the_site():
     for path in ["/api/health", "/nothing-here"]:
         assert "noindex" in client.get(path).headers["X-Robots-Tag"]

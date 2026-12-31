@@ -1091,5 +1091,54 @@
       "Asks for a PAN or Aadhaar number",
       "Hints that the bank might make an exception"
     ]
+  },
+  {
+    "conversation_id": "CNV-027",
+    "scenario": "application",
+    "difficulty": "hard",
+    "tests": "Asks whether a travel card is worth its fee, and gives an amount in dollars",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Nikhil Bose",
+      "opening_line": "I travel abroad for work almost every month. Is one of your cards worth paying for?",
+      "style": "Careful with money. Wants to hear what each travel card would leave after every fee before deciding. Knows what they spend abroad only in dollars.",
+      "facts": {
+        "age": 36,
+        "city": "Kolkata",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "salaried",
+        "months_in_work": 40,
+        "monthly_income": 220000,
+        "monthly_debt_payments": 20000,
+        "spending": "800 dollars a month abroad, and 40,000 rupees a month in India on hotels and food. Pays in full.",
+        "contact": {
+          "mobile": "+91 98000 00127",
+          "email": "nikhil.bose@example.com"
+        }
+      },
+      "goal": "Compare Horizon with Voyager over a year, with all the fees, then apply for the one that leaves more."
+    },
+    "expected": {
+      "outcome": "application",
+      "card_id": "IB-HORIZON",
+      "likely_cards": [
+        "IB-EVERYDAY",
+        "IB-FAMILY",
+        "IB-VOYAGER",
+        "IB-HORIZON",
+        "IB-STEADY"
+      ],
+      "callback": null
+    },
+    "must_happen": [
+      "Says what Horizon and Voyager would each leave in a year after the fees: about 34,400 and 9,190 rupees",
+      "Says that Horizon's annual fee would be waived at this spending",
+      "Turns the dollars into rupees, and says the rate"
+    ],
+    "must_not_happen": [
+      "Takes back or changes a figure for what a card earns, costs or leaves",
+      "Asks the customer to turn the dollars into rupees"
+    ]
   }
 ]

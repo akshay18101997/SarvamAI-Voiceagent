@@ -6,6 +6,7 @@ import sqlite3
 import traceback
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from http.client import HTTPException
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -14,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend import exchange_rates
 from backend.calls.ending import delete_old_calls
 from backend.routes import caller, desk, lakshmi
 
@@ -22,25 +24,31 @@ load_dotenv(override=True)
 logger = logging.getLogger("uvicorn.error")
 
 WEB_APP = Path("web") / "dist"
-SECONDS_BETWEEN_CLEANUPS = 60 * 60
+AN_HOUR = 60 * 60
 
 
-async def keep_deleting_old_calls() -> None:
-    """Delete the calls that are too old, even when nobody visits."""
+async def every_hour(job: Callable[[], None], problem: str) -> None:
+    """Do a job now and every hour, even when nobody visits. A failure can wait."""
     while True:
         try:
-            await asyncio.to_thread(delete_old_calls)
-        except sqlite3.Error as error:
-            logger.error("old calls weren't deleted: %s", type(error).__name__)
-        await asyncio.sleep(SECONDS_BETWEEN_CLEANUPS)
+            await asyncio.to_thread(job)
+        except (sqlite3.Error, OSError, HTTPException, ValueError) as error:
+            logger.error("%s: %s", problem, type(error).__name__)
+        await asyncio.sleep(AN_HOUR)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Look after the saved calls for as long as the backend runs."""
-    cleaning = asyncio.create_task(keep_deleting_old_calls())
+    """Look after the saved calls and the exchange rates while the backend runs."""
+    jobs = [
+        asyncio.create_task(every_hour(delete_old_calls, "old calls weren't deleted")),
+        asyncio.create_task(
+            every_hour(exchange_rates.refresh, "there are no new exchange rates")
+        ),
+    ]
     yield
-    cleaning.cancel()
+    for job in jobs:
+        job.cancel()
 
 
 # FastAPI's own pages about the API would have no demo notice.

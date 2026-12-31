@@ -11,6 +11,7 @@ The pilot is built. `docs/STATUS.md` says what works, how well, and what's still
 | What Lakshmi says and how she behaves | `backend/instructions.md` |
 | The cards, the FAQ, the approved scripts, the limits and the opening hours | `data/` |
 | A rule of the bank, such as who can get a card | `backend/rules/` |
+| What a card earns and costs in a year, and the exchange rates | `backend/rules/card_value.py` and `backend/exchange_rates.py` |
 | What a call saves, how many calls there can be, how one ends | `backend/calls/` |
 | The API's addresses | `backend/routes/` |
 | What Lakshmi can do | `agent/tools.py`. What Claude fills in is in `agent/tool_inputs.py`, and what it hears back is in `agent/tool_replies.py` |

@@ -60,6 +60,10 @@ class FigureCheck:
         self.unknown: list[str] = []
         self.talking_about = bank.cards  # The cards she named last.
 
+    def give(self, text: str) -> None:
+        """Take in what the backend worked out for her, because she should repeat it."""
+        self.shared.add_figures(read_figures(text))
+
     def hear(self, text: str) -> None:
         """Take in what the customer says, because Lakshmi can repeat it."""
         self.mentioned.hear(text)

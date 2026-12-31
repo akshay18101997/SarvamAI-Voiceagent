@@ -17,13 +17,14 @@ Version 1.1 and the Deepgram backup are online, and one call there went well. Th
 **`backend/`** has the API, the rules and the database.
 
 - `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/PLAN.md` lists every operation.
-- `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
+- `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. `card_value.py` works out what each card earns, costs and leaves in a year. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
 - `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`), the details nobody has agreed to save yet (`on_screen.py`) and how one ends (`ending.py`).
   - At most 5 calls at once, 20 an hour for each visitor and 30 a day in total. `CALLS=off` refuses new ones.
   - One application and one callback on a call, each with the customer's own words of consent. The callback can be changed on the same call.
   - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
   - The customer can type those details instead, once a card's key facts have been read or Lakshmi has taken some down. The backend refuses to save any others than the ones on the page, and a yes only counts if it came after the typing.
   - Calls are deleted 7 days after they were made, with everything saved on them.
+- `exchange_rates.py` gets the rates to the rupee from Frankfurter, as the backend starts and once an hour.
 - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
 - `keys.py` checks Lakshmi's key and the team's passcode, and slows down wrong passcodes. `visitors.py` tells visitors apart by their real address, also behind Render, and keeps it only in a scrambled form.
 - `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
@@ -32,7 +33,7 @@ Version 1.1 and the Deepgram backup are online, and one call there went well. Th
 
 - `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings. `backup.py` has Deepgram, which hears and speaks for her when LiveKit's speech refuses.
 - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
-- `tools.py` has the seven things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back.
+- `tools.py` has the eight things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back. `amounts.py` puts amounts in lakh and crore for it.
 - `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. When her speech or Claude fails for good, it ends the call as `broke_down`. Once nobody has been on the call for 15 seconds, she ends it.
 - `typed_details.py` hears from the page when a customer types their details, and has Lakshmi read them back. The message itself carries no details.
 - `saving.py` saves everything said, in order. What the backend misses is kept and sent again, for up to 45 seconds after the call ends.
@@ -57,7 +58,7 @@ Version 1.1 and the Deepgram backup are online, and one call there went well. Th
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
 - `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
-- `uv run -m agent.evaluate` scores Lakshmi against the 26 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
+- `uv run -m agent.evaluate` scores Lakshmi against the 27 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
 - `npm run build` builds the web app into `web/dist`, and the backend then serves it at its own address
 - `npm run check` runs every check
 
@@ -192,7 +193,7 @@ In round 3:
 - **CNV-017:** she said "proof of income" without saying which papers.
 - **CNV-005 applied with a wrong email.** He spelled it with a dot, in two pieces. She lost the dot, read it back without one, and he said yes.
 
-The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.61 in all, of the $3.75 allowed.
+The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.65 in all, of the $3.75 allowed.
 
 **The 8 new held-out customers were scored once, on December 31, 2026, on commit `b600d5c`: 6 of 8.** The code's checks and the helper agreed on which two. No figure was invented and nobody got a hint of approval. As planned, nothing about Lakshmi was changed because of it.
 
@@ -234,6 +235,8 @@ Five customers couldn't have any card. She told each one in the same reply as th
 Two more calls on December 30, for Phase 5, had 39 replies with a median of 2.67 seconds and a slowest of 14.76. The connection to Claude dropped during them too.
 
 **Online, on the public address:** one call on December 31, 2026, with Deepgram and 13 replies. The median was 1.23 seconds and the slowest 3.56, so a typical reply meets the spec's two seconds. Claude took most of the time in the slow ones.
+
+The owner's longer call there later that day had 14 replies, and missed the two seconds. The median was 2.9 seconds. The slowest was 16.8, when a reply from Claude was lost and she asked the customer to repeat it. The four turns with sums took 3.1 to 6.6 seconds.
 
 **With Deepgram, after LiveKit's credit ran out:** two live calls on a laptop on December 31, 2026. The first, with Priya's voice, had 7 replies with a median of 2.71 seconds and a slowest of 5.94. The second, with Meena's, had 10 with a median of 2.33 and a slowest of 5.05. Both miss the spec's two seconds.
 
@@ -280,6 +283,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
 - **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. It met its targets in a full run, but nobody has tried it on a live call.
+- **Working out what a card is worth isn't online yet.** Until it is, she does those sums in her head, and gave the owner wrong ones on December 31, 2026. It's Phase 14 of `docs/PLAN.md`. Three test calls got every sum right, but there has been no full run with it. The tool adds a second request to Claude, so those replies may be slower than others.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.

@@ -192,3 +192,10 @@ def test_few_random_amounts_are_accepted():
         each for each in amounts if not check(context.format(each), *heard).unknown
     ]
     assert len(accepted) <= len(amounts) / 10
+
+
+def test_figures_the_backend_worked_out_can_be_repeated():
+    figures = FigureCheck(BANK)
+    figures.give("India Bharat Horizon: 34 lakh miles, worth 51,300; 28,700 left.")
+    figures.check("Horizon leaves you about 28,700 rupees a year, and not 31,400.")
+    assert [unknown.split()[0] for unknown in figures.unknown] == ["31,400"]

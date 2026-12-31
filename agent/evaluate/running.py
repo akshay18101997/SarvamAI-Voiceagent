@@ -73,7 +73,7 @@ async def play(name: str, caller: Caller, folder: Path) -> Result:
         await talk(call, player)
         record = await hang_up(call)
     save_for_judging(folder / "to_judge" / f"{name}.txt", caller, call, record)
-    figures = check_figures(record)
+    figures = check_figures(record, call.worked_out)
     slips = [*out_of_character(caller, player.said), *unexpected_check(caller, record)]
     return Result(
         name=name,

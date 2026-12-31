@@ -34,6 +34,8 @@ If Inworld fails, LiveKit switches to another company's voice on its own, first 
 
 Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services. Deepgram is a third, for the backup only.
 
+**Exchange rates come from [Frankfurter](https://frankfurter.dev).** It's free, needs no account or key, and has no daily or monthly cap. `backend/exchange_rates.py` asks for every rate to the rupee when the backend starts and once an hour, so no call waits for it. The request says nothing about a caller. If it fails, the rates from before stay, and if there are none, Lakshmi asks for the amount in rupees. It promises no uptime. The rates are averages of what central banks publish, not what a card network would charge.
+
 ## Claude in a voice call
 
 Claude reads and writes text. It doesn't take in or produce audio, so speech services sit on either side of it.
@@ -101,6 +103,7 @@ Checked on December 29, 2026. Prices, limits and model names change, so check ag
 - LiveKit's plans: https://livekit.com/pricing
 - Switching to another speech service: https://docs.livekit.io/agents/logic/fallback-strategies/
 - Deepgram's prices, voices and servers in India: https://deepgram.com/pricing, https://developers.deepgram.com/docs/flux-tts/voices and https://developers.deepgram.com/reference/regional-endpoints
+- Exchange rates, their limits and where they come from: https://frankfurter.dev/docs/
 - Render's free services: https://render.com/docs/free
 - Reserve Bank of India's directions on credit cards, updated October 1, 2026, which the callback hours, the key facts and the consent questions follow: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155
 - Reserve Bank of India's rules on identifying customers, which say an Aadhaar isn't mandatory. Asking for one is this bank's own choice: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141

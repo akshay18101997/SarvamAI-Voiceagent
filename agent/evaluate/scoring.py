@@ -31,9 +31,11 @@ def in_order(record: CallRecord, notes: list[tuple[int, str]]) -> str:
     return "\n".join(lines)
 
 
-def check_figures(record: CallRecord) -> FigureCheck:
-    """Check every figure Lakshmi gave on a call."""
+def check_figures(record: CallRecord, worked_out: list[str]) -> FigureCheck:
+    """Check every figure Lakshmi gave on a call, some worked out for her."""
     figures = FigureCheck(BANK)
+    for text in worked_out:
+        figures.give(text)
     for turn in record.turns:
         if turn.speaker == "caller":
             figures.hear(turn.text)

@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from contextlib import suppress
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -22,12 +23,15 @@ from agent.api import Backend
 from agent.call import LiveCall
 from agent.lakshmi import Lakshmi
 from agent.voice import MAX_TOOL_STEPS
+from backend import exchange_rates
 from backend.main import app
 from backend.routes import desk
 from backend.rules.private_numbers import mask
 
 # Nobody is waiting on the line, so a slow connection shouldn't count against her.
 PATIENT = APIConnectOptions(timeout=30, max_retry=3)
+# Made up, so that a test expects the same figures whenever it's run.
+RUPEES_TO_A_DOLLAR = 90
 
 
 class TypedCall(LiveCall):
@@ -39,6 +43,7 @@ class TypedCall(LiveCall):
         super().__init__(session, backend, known)
         self.heard: list[str] = []
         self.notes: list[tuple[int, str]] = []
+        self.worked_out: list[str] = []
         self.turns = 0
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
@@ -59,11 +64,16 @@ class TypedCall(LiveCall):
         self.notes.append((self.turns, f"{action} {sent}: done"))
         return answer
 
-    def note_the_ending(self, event: FunctionToolsExecutedEvent) -> None:
-        """Note how she said the call went, which the backend may overrule."""
-        for used in event.function_calls:
+    def note_tools(self, event: FunctionToolsExecutedEvent) -> None:
+        """Note the figures she was given, and how she said the call went.
+
+        The backend may overrule the second.
+        """
+        for used, result in event.zipped():
             if used.name == "end_call":
                 self.notes.append((self.turns, f"end {mask(used.arguments)}"))
+            if used.name == "work_out_value" and result:
+                self.worked_out.append(result.output)
 
     async def say(self, text: str) -> str:
         """Say something to Lakshmi, and return everything she answers."""
@@ -79,6 +89,9 @@ async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lak
     """Put Lakshmi on a new call at this date and time, with a database of its own."""
     os.environ["INDIA_BHARAT_DB"] = str(Path(folder) / "calls.db")
     os.environ["INDIA_BHARAT_NOW"] = now
+    exchange_rates.RATES["USD"] = exchange_rates.ExchangeRate(
+        rupees=RUPEES_TO_A_DOLLAR, as_of=datetime.fromisoformat(now).date()
+    )
     backend = Backend("")
     backend.client = httpx.AsyncClient(
         transport=httpx.ASGITransport(app),
@@ -97,7 +110,7 @@ async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lak
         max_tool_steps=MAX_TOOL_STEPS,
     )
     call = TypedCall(session, backend, await backend.knowledge())
-    session.on("function_tools_executed", call.note_the_ending)
+    session.on("function_tools_executed", call.note_tools)
     lakshmi = Lakshmi(call)
     await session.start(lakshmi, record=False)
     await session.say(call.scripts["opening"])

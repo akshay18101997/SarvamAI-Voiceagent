@@ -1,11 +1,12 @@
 """What only Lakshmi can do, with the agent key."""
 
 import sqlite3
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from backend import clock
+from backend import clock, exchange_rates
 from backend.calls import saved
 from backend.calls.ending import finish, open_calls
 from backend.calls.models import (
@@ -28,6 +29,7 @@ from backend.keys import agent_only
 from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
 from backend.rules.callback_times import callback_refusal
+from backend.rules.card_value import CardValue, Spending, compare
 from backend.rules.consent import consent_refusal
 from backend.rules.eligibility import CardCheck, Customer, still_to_ask
 from backend.rules.eligibility import check_eligibility as check_every_card
@@ -45,6 +47,16 @@ class Knowledge(BaseModel):
     settings: Company
     scripts: Scripts
     now: str
+
+
+class ValueOfCards(BaseModel):
+    """A year with each card, in rupees, and the exchange rate that was used."""
+
+    spent: float
+    spent_abroad: float
+    rupees_to_one: float
+    rate_from: date | None
+    cards: list[CardValue]
 
 
 def call_so_far(db: sqlite3.Connection, call_id: str) -> CallSoFar:
@@ -111,6 +123,28 @@ def show_details(call_id: str, details: Details) -> None:
         saved.check_in_progress(db, call_id)
         if refusal := write_down(db, call_id, details):
             raise HTTPException(409, refusal)
+
+
+@router.post("/calls/{call_id}/value", operation_id="work_out_value")
+def work_out_value(call_id: str, spending: Spending) -> ValueOfCards:
+    """Work out what each card would earn and cost someone in a year."""
+    with open_calls() as (db, _):
+        saved.check_in_progress(db, call_id)
+    rate = exchange_rates.find(spending.currency_abroad)
+    if rate is None:
+        raise HTTPException(
+            409,
+            "I don't have an exchange rate for that currency at the moment. "
+            "Ask for the amount in rupees.",
+        )
+    month = spending.in_a_month(rate.rupees)
+    return ValueOfCards(
+        spent=month.total * 12,
+        spent_abroad=month.abroad * 12,
+        rupees_to_one=rate.rupees,
+        rate_from=rate.as_of,
+        cards=compare(BANK.cards, month, BANK.company),
+    )
 
 
 @router.post("/calls/{call_id}/eligibility", operation_id="check_eligibility")

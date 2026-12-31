@@ -45,6 +45,41 @@ class Customer(BaseModel):
     ]
 
 
+class Spending(BaseModel):
+    """What the customer would put on the card. Use 0 for what they don't spend."""
+
+    supermarkets: Annotated[
+        float, Field(description="Rupees a month at supermarkets in India.")
+    ]
+    school_and_bills: Annotated[
+        float, Field(description="Rupees a month on school fees and utility bills.")
+    ]
+    other_in_india: Annotated[
+        float, Field(description="Rupees a month on everything else in India.")
+    ]
+    abroad_each_time: Annotated[
+        float,
+        Field(
+            description="What they spend abroad each month, each trip or each year, "
+            "just as they said it. Never convert it."
+        ),
+    ]
+    times_abroad_a_year: Annotated[
+        int,
+        Field(
+            description="How often they spend that amount in a year: 12 if it's for a "
+            "month, 1 if it's for a year, or how many trips they take."
+        ),
+    ]
+    currency_abroad: Annotated[
+        str,
+        Field(
+            description="The currency of that amount in three letters, such as USD, or "
+            "INR for rupees."
+        ),
+    ]
+
+
 class Details(BaseModel):
     """The details the customer gave."""
 
