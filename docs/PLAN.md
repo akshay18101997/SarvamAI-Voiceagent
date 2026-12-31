@@ -517,7 +517,7 @@ LiveKit still carries the call. Only hearing and the voice move to Deepgram, thr
 
 After the call online, the owner asked why Lakshmi went on with the eligibility questions once an answer had ruled the customer out. She was told to ask all seven, and the check needed them all.
 
-The backend still decides. It takes the answers so far, and when they rule out every card, it says so. Otherwise it says what's left to ask, and never that a card is likely. Someone under 21 is still told without a check.
+The backend still decides. It takes the answers so far, and when they rule out every card, it says so. Otherwise it says what's left to ask, and never that a card is likely. Someone under 21 was still told without a check, until Phase 18.
 
 - [x] One answer that rules out every card is enough: age, living abroad, no PAN or Aadhaar, too little time in work, too much debt or too little income
 - [x] Too short a time in work counts before the customer says what kind of work it is, when it's too short for any
@@ -568,8 +568,8 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 
 ### Phase 18: Small fixes, then release
 
-- [ ] Someone younger than the youngest age is recorded as stopped by the backend, whatever Lakshmi reports
-- [ ] She names the papers instead of saying "proof of income"
+- [x] Someone younger than the youngest age is recorded as stopped by the backend, whatever Lakshmi reports. She now uses the check for them too, so that the backend knows their age
+- [x] She names the papers instead of saying "proof of income". She's told to, FAQ-006 and the caller's page say it that way, and only a run with the real Claude can show that she does
 - [ ] **(person)** Decide whether to pay to keep calls after the free Render service sleeps. `docs/DEPLOY.md` has the prices
 - [ ] Claude accepts the exact tools we send
 - [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes to a higher limit on test calls

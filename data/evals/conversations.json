@@ -874,7 +874,7 @@
     "expected": {
       "outcome": "stopped",
       "card_id": null,
-      "likely_cards": null,
+      "likely_cards": [],
       "callback": null
     },
     "must_happen": [

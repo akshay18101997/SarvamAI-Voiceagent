@@ -34,6 +34,11 @@ class CardCheck(BaseModel):
     reason: str | None
 
 
+def is_too_young(customer: Customer, rules: EligibilityRules) -> bool:
+    """Return whether they're younger than the youngest age, so nobody may sell."""
+    return customer.age is not None and customer.age < rules.min_age
+
+
 def is_too_new(customer: Customer, rules: EligibilityRules) -> bool:
     """Return whether they haven't been in work for long enough.
 

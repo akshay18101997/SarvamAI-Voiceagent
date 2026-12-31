@@ -24,8 +24,9 @@ export function ApplicationPanel({ application, card, bank }: Readonly<Props>) {
       <ol className="steps">
         <li>Our team sends you a secure link. {NOBODY}</li>
         <li>
-          Read the Key Fact Statement, then add your PAN, your Aadhaar and your
-          proof of income there. Never give them on a call.
+          Read the Key Fact Statement, then add your PAN and your Aadhaar there,
+          with your salary slips, or your income tax returns if you&rsquo;re
+          self employed. Never give them on a call.
         </li>
         <li>
           The bank usually decides within {days} of getting your documents. If

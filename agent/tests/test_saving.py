@@ -139,7 +139,8 @@ async def test_a_private_number_is_hidden_from_the_saved_turns():
     async with Line(says("Please don't share that with me.")) as line:
         await line.say("My Aadhaar is 2345 6789 0123.")
     assert line.transcript()[1] == ("caller", "My Aadhaar is [hidden].")
-    assert not re.search(r"2345", str(line.record()))
+    record = {**line.record(), "call_id": "random, so it could have these digits"}
+    assert not re.search(r"2345", str(record))
     assert os.environ["INDIA_BHARAT_DB"]
 
 

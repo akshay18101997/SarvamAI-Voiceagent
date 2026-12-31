@@ -82,14 +82,25 @@ def callback_on(db: sqlite3.Connection, call_id: str) -> Callback | None:
     return next(map(read_callback, rows), None)
 
 
-def latest_check(db: sqlite3.Connection, call_id: str) -> list[CardCheck]:
-    """Return the last eligibility check on a call, or nothing if there wasn't one."""
-    row = db.execute(
-        "SELECT result FROM eligibility_checks WHERE call_id = ? "
+def latest_check_row(db: sqlite3.Connection, call_id: str) -> sqlite3.Row | None:
+    """Return the last eligibility check on a call as it was saved."""
+    return db.execute(
+        "SELECT * FROM eligibility_checks WHERE call_id = ? "
         "ORDER BY check_id DESC LIMIT 1",
         [call_id],
     ).fetchone()
+
+
+def latest_check(db: sqlite3.Connection, call_id: str) -> list[CardCheck]:
+    """Return the last eligibility check on a call, or nothing if there wasn't one."""
+    row = latest_check_row(db, call_id)
     return CHECKS.validate_json(row["result"]) if row else []
+
+
+def customer_checked(db: sqlite3.Connection, call_id: str) -> Customer | None:
+    """Return what the customer said for the last eligibility check."""
+    row = latest_check_row(db, call_id)
+    return Customer.model_validate_json(row["customer"]) if row else None
 
 
 def key_facts_heard(db: sqlite3.Connection, call_id: str) -> list[sqlite3.Row]:

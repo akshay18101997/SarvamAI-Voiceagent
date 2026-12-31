@@ -12,6 +12,7 @@ from backend.calls.on_screen import forget
 from backend.calls.saved import (
     application_on,
     callback_on,
+    customer_checked,
     latest_check,
     reword_turns,
     turns_on,
@@ -19,6 +20,7 @@ from backend.calls.saved import (
 from backend.database import transaction
 from backend.records import BANK
 from backend.rules.customer_names import hide_customer
+from backend.rules.eligibility import is_too_young
 
 SAVED_ON_A_CALL = [
     "turns",
@@ -46,6 +48,17 @@ def words_without_customer(turns: list[sqlite3.Row], shown: list[Details]) -> li
     return texts
 
 
+def what_ruled_them_out(db: sqlite3.Connection, call_id: str) -> Outcome | None:
+    """Return how a call went when the last check left the customer without a card."""
+    customer = customer_checked(db, call_id)
+    if customer and is_too_young(customer, BANK.eligibility):
+        return "stopped"
+    checks = latest_check(db, call_id)
+    if checks and not any(check.likely for check in checks):
+        return "not_eligible"
+    return None
+
+
 def right_outcome(
     db: sqlite3.Connection, call_id: str, claimed: Outcome | None
 ) -> Outcome:
@@ -56,9 +69,8 @@ def right_outcome(
         return "callback"
     if claimed == "broke_down":
         return claimed
-    checks = latest_check(db, call_id)
-    if checks and not any(check.likely for check in checks):
-        return "not_eligible"
+    if ruled_out := what_ruled_them_out(db, call_id):
+        return ruled_out
     if claimed in (None, "application", "callback"):
         return "no_outcome"
     return claimed

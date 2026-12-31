@@ -95,6 +95,17 @@ def test_a_call_where_no_card_is_likely_counts_as_not_eligible(claimed):
     assert line.record()["outcome"] == "not_eligible"
 
 
+@pytest.mark.parametrize("claimed", [None, "stopped", "not_eligible"])
+@pytest.mark.parametrize(
+    ("age", "outcome"), [(20, "stopped"), (21, None), (66, "not_eligible")]
+)
+def test_a_call_with_someone_too_young_counts_as_stopped(age, outcome, claimed):
+    line = Line()
+    line.lakshmi("eligibility", **{**ASHA, "age": age})
+    line.lakshmi("end", outcome=claimed)
+    assert line.record()["outcome"] == (outcome or claimed or "no_outcome")
+
+
 def test_only_the_last_check_decides_whether_someone_is_eligible():
     line = Line()
     line.lakshmi("eligibility", **{**ASHA, "monthly_income": 1000})

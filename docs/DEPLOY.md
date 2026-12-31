@@ -180,3 +180,16 @@ Checked on December 30, 2026. Check again before you pay for anything.
 - **A Deepgram key gets past that limit.** One key covers hearing and the voice. A new account has $200 of credit. Hearing costs $0.0048 a minute and the voice $0.045 per 1,000 characters, which comes to about 3 cents a minute of call. So the credit lasts about 100 hours, or 780 calls of 8 minutes. Deepgram's price page says the credit doesn't expire, and its guide says it does after a year. Checked on December 31, 2026.
 - **LiveKit's 1,000 free minutes of Lakshmi's time are the next limit.** That's about 125 calls of 8 minutes a month. Deepgram doesn't help with that one.
 - **The most a day can cost:** 30 calls of 8 minutes is 240 minutes. At LiveKit's prices that's about $5.40 of speech on a paid plan. On the free plan LiveKit's part stops at its credit, and Deepgram's would be about $7.60 of its $200.
+
+### Keeping saved calls
+
+The free Render service forgets every saved call when it sleeps or restarts. These are the ways round that. Prices were checked on December 31, 2026.
+
+| | A month | What it takes |
+|---|---|---|
+| **Stay free, and copy what matters** | $0 | Open a call on the team's page soon after it ends, and press Copy conversation |
+| **Render's paid service with a 1 GB disk** | $7.25 | A setting for where the database is kept, and a few seconds offline at each deploy. The site also stops sleeping, so nobody waits a minute for it |
+| **A free Postgres database at Neon** | $0 | Moving the backend from SQLite to Postgres, and a new company that holds callers' names and numbers. Neon lists Singapore, not India. The site still sleeps |
+| **Render's own Postgres** | $6 and up, or free for 30 days | The same move. The free one is deleted after its 30 days and 14 more |
+
+Render's paid service with a disk is the best of these once the calls matter, because it's the smallest change and it also ends the wait. Until then, staying free is fine for a demo.
