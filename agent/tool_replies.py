@@ -26,10 +26,12 @@ NOT_ELIGIBLE = (
     "that could change with time."
 )
 HOW_TO_GIVE_THE_VALUE = (
-    "Give these figures as they are, for the cards you're talking about. Say that "
-    "they're estimates for someone who pays in full, and that miles are only worth "
-    "this on travel booked with us. Welcome offers aren't counted. They're right, so "
-    "never work one out again or take one back."
+    "Give these figures as they are, for the card or two you're talking about. When "
+    "you say what a card earns, give each of its fees and what it leaves as well, so "
+    "that it adds up. Say that they're estimates for someone who pays in full, and "
+    "that miles are only worth this on travel booked with us. Welcome offers aren't "
+    "counted. The figures are right, so never work one out again or take one back, "
+    "and don't mention a tool."
 )
 GOODBYE_CUT_SHORT = (
     "The customer spoke before the goodbye finished. Carry on with the call."
@@ -100,29 +102,39 @@ def card_shown(card: dict[str, Any]) -> str:
     )
 
 
-def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
-    """Say what one card earns and costs in a year, and what's left."""
-    earned = f"earns {in_words(value['earned'])} rupees"
-    if value["miles"]:
-        earned = f"{in_words(value['miles'])} miles, worth {in_words(value['earned'])}"
-    waived_at = card["annual_fee_waived_at_yearly_spend"]
-    if value["annual_fee"]:
-        fee = f"annual fee {in_words(value['annual_fee'])} with GST"
-        if waived_at:
-            fee += f", waived from {in_words(waived_at)} of spending a year"
-    else:
-        fee = "annual fee waived at this spending" if waived_at else "no annual fee"
-    parts = [earned, fee]
-    if value["fee_abroad"]:
-        parts.append(
-            f"foreign currency fee {in_words(value['fee_abroad'])} with GST, at "
-            f"{card['foreign_currency_fee_percent']:g} percent"
-        )
-    left = value["left"]
-    parts.append(
-        f"{in_words(left)} left" if left >= 0 else f"costs {in_words(-left)} overall"
+def what_it_earns(card: dict[str, Any], value: dict[str, Any]) -> str:
+    """Say what a card earns in a year, and how when it's in miles."""
+    earned = f"earns {in_words(value['earned'])}"
+    if not value["miles"]:
+        return earned
+    rates = " and ".join(
+        f"{rate['miles_per_rupee']:g} a rupee on {rate['on'].lower()}"
+        for rate in card["rewards"]["rates"]
     )
-    return f"{card['name']}: {'; '.join(parts)}."
+    return f"{earned} ({in_words(value['miles'])} miles, at {rates})"
+
+
+def its_annual_fee(card: dict[str, Any], value: dict[str, Any]) -> str:
+    """Say what the annual fee comes to, and what waives it."""
+    waived_at = card["annual_fee_waived_at_yearly_spend"]
+    if not value["annual_fee"]:
+        return "annual fee waived at this spending" if waived_at else "no annual fee"
+    fee = f"less annual fee {in_words(value['annual_fee'])}"
+    if not waived_at:
+        return fee
+    return f"{fee} (waived from {in_words(waived_at)} of spending a year)"
+
+
+def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
+    """Say what a year with one card leaves, and how that adds up."""
+    left = value["left"]
+    parts = [what_it_earns(card, value), its_annual_fee(card, value)]
+    if value["fee_abroad"]:
+        percent = card["foreign_currency_fee_percent"]
+        fee = in_words(value["fee_abroad"])
+        parts.append(f"less foreign currency fee {fee} ({percent:g} percent)")
+    result = "leaves" if left >= 0 else "costs them"
+    return f"{card['name']} {result} {in_words(abs(left))}: {', '.join(parts)}."
 
 
 def value_worked_out(
@@ -132,15 +144,15 @@ def value_worked_out(
     abroad = f", {in_words(value['spent_abroad'])} of it abroad"
     lines = [
         f"In rupees, for a year of spending {in_words(value['spent'])}"
-        f"{abroad if value['spent_abroad'] else ''}. The best comes first."
+        f"{abroad if value['spent_abroad'] else ''}. The fees include GST. "
+        "The best comes first."
     ]
     if value["rate_from"]:
         day = datetime.fromisoformat(value["rate_from"])
         lines.append(
             f"That's at {value['rupees_to_one']:.4g} rupees to one "
             f"{spending.currency_abroad}, the rate on {day:%d %B}. Say so, and that "
-            "the rate on the day will differ. Miles are for each rupee, not for each "
-            f"{spending.currency_abroad}."
+            "the rate on the day will differ."
         )
     lines += [year_with(cards[each["card_id"]], each) for each in value["cards"]]
     return "\n".join([*lines, HOW_TO_GIVE_THE_VALUE])

@@ -246,15 +246,19 @@ async def test_she_is_given_what_each_card_leaves_after_every_fee():
     lines = await value_for()
     assert lines[:3] == [
         "In rupees, for a year of spending 12 lakh, 12 lakh of it abroad. "
-        "The best comes first.",
-        "India Bharat Horizon: 36 lakh miles, worth 54,000; annual fee 11,800 with "
-        "GST, waived from 12 lakh 50 thousand of spending a year; foreign currency "
-        "fee 21,200 with GST, at 1.5 percent; 21,000 left.",
-        "India Bharat Voyager: 24 lakh miles, worth 36,000; annual fee 3,540 with "
-        "GST; foreign currency fee 28,300 with GST, at 2 percent; 4,140 left.",
+        "The fees include GST. The best comes first.",
+        "India Bharat Horizon leaves 21,000: earns 54,000 (36 lakh miles, at 1.5 a "
+        "rupee on spending in rupees and 3 a rupee on spending in a foreign currency), "
+        "less annual fee 11,800 (waived from 12 lakh 50 thousand of spending a year), "
+        "less foreign currency fee 21,200 (1.5 percent).",
+        "India Bharat Voyager leaves 4,140: earns 36,000 (24 lakh miles, at 1 a rupee "
+        "on spending in rupees and 2 a rupee on spending in a foreign currency), "
+        "less annual fee 3,540, less foreign currency fee 28,300 (2 percent).",
     ]
-    assert "India Bharat Everyday: earns 12,000 rupees; no annual fee;" in lines[3]
-    assert "costs 37,600 overall." in lines[3]
+    assert lines[3] == (
+        "India Bharat Everyday costs them 37,600: earns 12,000, no annual fee, "
+        "less foreign currency fee 49,600 (3.5 percent)."
+    )
 
 
 async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
@@ -264,7 +268,6 @@ async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
         abroad_each_time=1000, currency_abroad="USD", other_in_india=20_000
     )
     assert "93.56 rupees to one USD, the rate on 31 December" in lines[1]
-    assert "Miles are for each rupee, not for each USD." in lines[1]
     assert "annual fee waived at this spending" in lines[2]
 
 
