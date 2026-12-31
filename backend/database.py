@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS values_worked_out (
     worked_out_at TEXT NOT NULL
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS words_to_copy (
+    call_id TEXT PRIMARY KEY REFERENCES calls,
+    words TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS key_facts_read (
     call_id TEXT NOT NULL REFERENCES calls,
     card_id TEXT NOT NULL,

@@ -21,6 +21,7 @@ The pilot is built. `docs/STATUS.md` says what works, how well, and what's still
 | The caller's page | `web/src/call/` |
 | The team's pages | `web/src/desk/` |
 | Colors, spacing and print | `web/src/styles/` |
+| Whether a figure Lakshmi gave can be explained | `backend/figures/` |
 | The test customers and how they're scored | `agent/evaluate/` and `data/evals/` |
 
 **To follow one call through the code:** the page asks `backend/routes/caller.py` for a call. LiveKit sends for Lakshmi, and `agent/main.py` answers. `agent/lakshmi.py` gives Claude her instructions and her tools. Each tool in `agent/tools.py` asks `backend/routes/lakshmi.py`, which checks `backend/rules/` and saves with `backend/calls/`. The page reads the result once a second.

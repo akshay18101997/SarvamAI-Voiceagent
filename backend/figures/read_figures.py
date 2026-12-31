@@ -2,11 +2,13 @@
 
 import re
 from dataclasses import dataclass, field
+from math import floor, log10
 from typing import Any
 
-from agent.speech import DIGITS, SPELLED_OUT
+from backend.rules.customer_names import EMAIL, MOBILE
+from backend.rules.private_numbers import DIGITS
 
-ONES = {word: number for number, word in enumerate(DIGITS) if number}
+ONES = {word: int(digit) for word, digit in DIGITS.items() if digit != "0"}
 TEENS = {
     **{"zero": 0, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13},
     **{"fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17},
@@ -23,12 +25,14 @@ UNITS = {
     *("day", "days", "month", "months", "year", "years"),
     *("visit", "visits", "trips", "transfers", "guest", "guests", "tickets"),
 }
+FAIR_ROUNDING = 0.02  # "Roughly 5,000" is fair for 5,062, and not for 5,400.
 
 MONTH = (
     r"(?:january|february|march|april|may|june|july|august|september|october"
     r"|november|december)"
 )
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
+CONTACT = re.compile(rf"{MOBILE}|{EMAIL}|\b[A-Z]{{2,3}}-\d+\b")  # APP-0001
 NOT_FIGURES = re.compile(
     r"\bplus 91\b|"
     r"\b[a-z]{3,}\d+\b|"  # part of an email address
@@ -95,7 +99,7 @@ def scaled_up(found: re.Match[str]) -> str:
 
 def read_figures(text: str) -> list[Figure]:
     """Return every number in some text, reading "1 lakh 25 thousand" whole."""
-    text = SPELLED_OUT.sub(" ; ", text).lower()
+    text = CONTACT.sub(" ; ", text).lower()
     text = re.sub(r"\ba (?=hundred|thousand|lakh|crore)", "1 ", text)
     text = NOT_FIGURES.sub(" ; ", IN_WORDS.sub(in_digits, text))
     text = re.sub(
@@ -114,6 +118,17 @@ def read_figures(text: str) -> list[Figure]:
         Figure(float(number.replace(",", "")), unit)
         for number, unit in FIGURE.findall(text)
     ]
+
+
+def same(said: float, exact: float) -> bool:
+    """Return whether a figure is the exact one, or a fair rounding of it."""
+    if abs(said - exact) < 1:
+        return True
+    if said % 1000 == 0 and abs(said - exact) <= min(500, exact * FAIR_ROUNDING):
+        return True
+    size = floor(log10(abs(exact))) if exact else 0
+    steps = [10 ** (size - digits) for digits in (1, 2, 3)]
+    return any(said % step == 0 and abs(said - exact) <= step / 2 for step in steps)
 
 
 @dataclass

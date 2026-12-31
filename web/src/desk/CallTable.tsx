@@ -5,10 +5,21 @@ import { howItEnded, howLong } from "./outcomes";
 
 const COLUMNS = ["Time", "How it ended", "Card", "Reference", "Length"];
 
+function HowItEnded({ call }: Readonly<{ call: CallSummary }>) {
+  return (
+    <>
+      {howItEnded(call)}
+      {call.figures_to_check.length > 0 && (
+        <b className="mark">Check figures</b>
+      )}
+    </>
+  );
+}
+
 function cells(call: CallSummary) {
   return [
     shortTime(call.created_at),
-    howItEnded(call),
+    <HowItEnded call={call} />,
     call.card ?? "None",
     <Mono text={call.references.join("\n") || "None"} />,
     howLong(call),

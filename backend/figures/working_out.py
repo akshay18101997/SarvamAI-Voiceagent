@@ -4,8 +4,8 @@ import re
 from collections.abc import Iterator
 from itertools import combinations, permutations, product
 
-from agent.evaluate.miles import miles_earned, spending_to_cover_a_fee
-from agent.evaluate.read_figures import Figure, Known, read_figures
+from backend.figures.miles import miles_earned, spending_to_cover_a_fee
+from backend.figures.read_figures import Figure, Known, read_figures, same
 from backend.records import Bank, Card
 
 WORTH_REMEMBERING = 100
@@ -48,6 +48,7 @@ class Mentioned:
         self.heard = Known()  # What the customer has said.
         self.amounts: list[float] = []  # In rupees, from either of them.
         self.spending: list[float] = []  # In rupees, from the customer only.
+        self.halves: list[float] = []  # Of that, when they say half is abroad.
         self.miles: list[float] = []
 
     def hear(self, text: str) -> None:
@@ -60,6 +61,7 @@ class Mentioned:
                 self.spending.append(figure.value)
                 if HALF.search(text):  # "1 lakh a month, about half of it abroad"
                     self.amounts.append(figure.value / 2)
+                    self.halves.append(figure.value / 2)
 
     def remember(self, figure: Figure) -> None:
         """Keep an amount that a later figure could be worked out from."""
@@ -67,6 +69,20 @@ class Mentioned:
             self.miles.append(figure.value)
         elif figure.value >= WORTH_REMEMBERING and not figure.is_percent:
             self.amounts.append(figure.value)
+
+    def miles_earned(self, cards: list[Card]) -> Iterator[tuple[float, str]]:
+        """Work out the miles on what may be spent, which a fee or a limit isn't."""
+        gst = 1 + self.bank.company.gst_percent / 100
+        own = amounts_of(self.bank.cards)
+        never_spent = [each for amount in own for each in (amount, amount * gst)]
+        the_rest = {total - part for total, part in permutations(self.spending, 2)}
+        theirs = {*self.spending, *self.halves, *the_rest}
+        may_be_spent = [
+            amount
+            for amount in self.amounts
+            if amount in theirs or not any(same(amount, each) for each in never_spent)
+        ]
+        return miles_earned(cards, may_be_spent)
 
     def thousands(self) -> Iterator[tuple[float, str]]:
         """Work out how many times a thousand rupees goes into each amount."""
@@ -211,5 +227,5 @@ class Mentioned:
         said = [(miles, f"{miles:,g} miles") for miles in self.miles]
         if "year" in turn:
             said += [(miles * 12, f"{how} x 12 months") for miles, how in said]
-        for miles, how in [*said, *miles_earned(cards, self.amounts)]:
+        for miles, how in [*said, *self.miles_earned(cards)]:
             yield miles * terms.worth / terms.miles, f"the worth of {how}"

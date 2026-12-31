@@ -4,9 +4,7 @@ import re
 from pathlib import Path
 
 from agent.evaluate.customers import Caller
-from agent.evaluate.figure_check import FigureCheck
 from agent.evaluate.typed_call import TypedCall
-from backend.records import BANK
 from backend.routes.desk import CallRecord
 from backend.rules.private_numbers import MOBILE
 
@@ -29,19 +27,6 @@ def in_order(record: CallRecord, notes: list[tuple[int, str]]) -> str:
         if turn:
             lines.append(f"{place + 1:>3}   {NAMES[turn.speaker]}: {turn.text}")
     return "\n".join(lines)
-
-
-def check_figures(record: CallRecord, worked_out: list[str]) -> FigureCheck:
-    """Check every figure Lakshmi gave on a call, some worked out for her."""
-    figures = FigureCheck(BANK)
-    for text in worked_out:
-        figures.give(text)
-    for turn in record.turns:
-        if turn.speaker == "caller":
-            figures.hear(turn.text)
-        else:
-            figures.check(turn.text)
-    return figures
 
 
 def what_was_recorded(record: CallRecord) -> str:

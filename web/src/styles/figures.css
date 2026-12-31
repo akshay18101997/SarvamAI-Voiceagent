@@ -64,6 +64,10 @@ td {
   text-align: left;
 }
 
+.mark {
+  display: block;
+}
+
 /* Each reference is on a line of its own, and never split. */
 td .mono {
   white-space: pre;

@@ -133,6 +133,8 @@ export interface CallSummary {
   ended_at: string | null;
   card: string | null;
   references: string[];
+  /** Sentences of hers with a figure that nothing explains. */
+  figures_to_check: string[];
 }
 
 export interface Turn {
@@ -159,6 +161,8 @@ export interface EligibilityCheck {
 
 export interface CallRecord extends CallSummary {
   turns: Turn[];
+  /** Each turn without the customer's details, once the call has ended. */
+  words_to_copy: string[] | null;
   eligibility_checks: EligibilityCheck[];
   key_facts_read: { card_id: string; read_at: string }[];
   application: Application | null;

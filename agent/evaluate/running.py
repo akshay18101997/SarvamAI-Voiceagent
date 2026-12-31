@@ -23,7 +23,6 @@ from agent.evaluate.customers import (
 )
 from agent.evaluate.player import Player, talk
 from agent.evaluate.scoring import (
-    check_figures,
     differences,
     in_order,
     out_of_character,
@@ -33,7 +32,7 @@ from agent.evaluate.scoring import (
     what_was_recorded,
 )
 from agent.evaluate.spend import Spend
-from agent.evaluate.typed_call import answer, hang_up
+from agent.evaluate.typed_call import answer, figures_on, hang_up
 from agent.voice import DEFAULT_MODEL, claude
 
 TRANSCRIPTS = Path("agent") / "transcripts"
@@ -72,8 +71,8 @@ async def play(name: str, caller: Caller, folder: Path) -> Result:
         call, _ = await answer(model, caller.now.isoformat(), database)
         await talk(call, player)
         record = await hang_up(call)
+        figures = figures_on(call)
     save_for_judging(folder / "to_judge" / f"{name}.txt", caller, call, record)
-    figures = check_figures(record, call.worked_out)
     slips = [*out_of_character(caller, player.said), *unexpected_check(caller, record)]
     return Result(
         name=name,

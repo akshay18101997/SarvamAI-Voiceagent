@@ -2,14 +2,16 @@
 
 import pytest
 
-from agent.evaluate.figure_check import FigureCheck
-from agent.evaluate.read_figures import read_figures
+from backend.calls.models import ValueOfCards
+from backend.figures.figure_check import FigureCheck
+from backend.figures.read_figures import read_figures
 from backend.records import BANK
+from backend.rules.card_value import MonthlySpending, compare
 
 
 def check(said: str, *heard: str) -> FigureCheck:
     """Return what the check makes of one thing Lakshmi says."""
-    figures = FigureCheck(BANK)
+    figures = FigureCheck()
     for text in heard:
         figures.hear(text)
     figures.check(said)
@@ -158,6 +160,38 @@ def test_invented_figures_are_caught(said, heard):
     assert said in result.unknown[0]
 
 
+def test_a_fee_earns_no_miles():
+    figures = FigureCheck()
+    figures.check("Horizon's annual fee is 9,999 rupees, or about 11,800 with GST.")
+    figures.hear("I spend 1 lakh rupees a month, all of it abroad.")
+    figures.check("Horizon earns 36 lakh miles a year, worth about 54,000 rupees.")
+    assert not figures.unknown
+    figures.check("Horizon earns 3.6 lakh miles a year. That's worth about 5,400.")
+    assert [unknown.split()[0] for unknown in figures.unknown] == ["360,000", "5,400"]
+
+
+def test_the_rest_of_what_they_spend_earns_miles():
+    figures = FigureCheck()
+    figures.check("Horizon's annual fee is 9,999 rupees.")
+    figures.hear("I spend 60,000 a month, 50,000 of it in India and the rest abroad.")
+    figures.check("With 10,000 abroad, Horizon earns about 1 lakh 5 thousand miles.")
+    assert not figures.unknown
+
+
+@pytest.mark.parametrize(
+    ("said", "doubtful"),
+    [
+        ("Voyager's 24 lakh miles are worth about 36,000 rupees.", []),
+        ("Voyager's 2 lakh miles a month are worth 36,000 rupees a year.", []),
+        ("At 15 rupees per 1,000 miles, that's worth 36,000 rupees.", []),
+        ("Voyager's 24 lakh miles are worth about 24,000 rupees.", ["24,000"]),
+    ],
+)
+def test_what_miles_are_worth_has_to_fit_them(said, doubtful):
+    result = check(said, "1 lakh a month abroad")
+    assert [unknown.split()[0] for unknown in result.unknown] == doubtful
+
+
 @pytest.mark.parametrize(
     "said",
     [
@@ -177,7 +211,7 @@ def test_cards_that_start_lower_can_be_named_beside_one_that_needs_more():
 
 
 def test_a_fee_never_counts_as_spending():
-    figures = FigureCheck(BANK)
+    figures = FigureCheck()
     figures.hear("I spend 25,000 a month, and 10,000 of it is at the supermarket.")
     figures.check("Family's annual fee is 999 rupees.")
     figures.check("Family would earn you about 550 rupees back a month.")
@@ -195,7 +229,22 @@ def test_few_random_amounts_are_accepted():
 
 
 def test_figures_the_backend_worked_out_can_be_repeated():
-    figures = FigureCheck(BANK)
-    figures.give("India Bharat Horizon: 34 lakh miles, worth 51,300; 28,700 left.")
-    figures.check("Horizon leaves you about 28,700 rupees a year, and not 31,400.")
+    figures = FigureCheck()
+    month = MonthlySpending(
+        supermarkets=0, school_and_bills=0, other_in_india=40_000, abroad=72_000
+    )
+    figures.give(
+        ValueOfCards(
+            spent=month.total * 12,
+            spent_abroad=month.abroad * 12,
+            currency_abroad="USD",
+            rupees_to_one=93.56,
+            rate_from=None,
+            cards=compare(BANK.cards, month, BANK.company),
+        )
+    )
+    figures.check(
+        "At about 94 rupees to a dollar, Horizon earns 49,700 rupees and leaves you "
+        "about 34,400 a year, and not 31,400."
+    )
     assert [unknown.split()[0] for unknown in figures.unknown] == ["31,400"]

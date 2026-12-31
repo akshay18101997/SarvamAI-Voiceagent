@@ -1,13 +1,16 @@
 """What the cards team can read about calls."""
 
+import json
 import sqlite3
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from backend.calls import saved
+from backend.calls.comparison import values_on
 from backend.calls.ending import open_calls
-from backend.calls.models import Application, Callback, Outcome, Status
+from backend.calls.figures import check_figures
+from backend.calls.models import Application, Callback, Outcome, Status, ValueOfCards
 from backend.keys import desk_only
 from backend.records import BANK, CARDS
 from backend.rules.eligibility import CardCheck, Customer
@@ -24,6 +27,7 @@ class CallSummary(BaseModel):
     ended_at: str | None
     card: str | None
     references: list[str]
+    figures_to_check: list[str]
 
 
 class TurnRecord(BaseModel):
@@ -54,6 +58,7 @@ class CallRecord(CallSummary):
     """One call in full."""
 
     turns: list[TurnRecord]
+    words_to_copy: list[str] | None
     eligibility_checks: list[EligibilityRecord]
     key_facts_read: list[KeyFactsRecord]
     application: Application | None
@@ -82,8 +87,10 @@ ORDER BY calls.created_at DESC, calls.rowid DESC
 """
 
 
-def read_summary(row: sqlite3.Row) -> CallSummary:
-    """Return a call as the list shows it."""
+def read_summary(
+    row: sqlite3.Row, turns: list[sqlite3.Row], values: list[ValueOfCards]
+) -> CallSummary:
+    """Return a call as the list shows it, with what she said that has no source."""
     references = []
     if row["application_id"]:
         references.append(saved.application_reference(row["application_id"]))
@@ -91,7 +98,10 @@ def read_summary(row: sqlite3.Row) -> CallSummary:
         references.append(saved.callback_reference(row["callback_id"]))
     card = CARDS.get(row["about"])
     return CallSummary(
-        **dict(row), card=card.name if card else None, references=references
+        **dict(row),
+        card=card.name if card else None,
+        references=references,
+        figures_to_check=check_figures(turns, values).sentences,
     )
 
 
@@ -111,11 +121,23 @@ def checks_on(db: sqlite3.Connection, call_id: str) -> list[EligibilityRecord]:
     ]
 
 
+def words_to_copy(db: sqlite3.Connection, call_id: str) -> list[str] | None:
+    """Return each turn without the customer's details, once the call has ended."""
+    row = db.execute(
+        "SELECT words FROM words_to_copy WHERE call_id = ?", [call_id]
+    ).fetchone()
+    return json.loads(row["words"]) if row else None
+
+
 @router.get("/calls", operation_id="list_calls")
 def list_calls() -> list[CallSummary]:
     """List every call, newest first."""
     with open_calls() as (db, _):
-        return [read_summary(row) for row in db.execute(CALLS, [None])]
+        calls = [
+            (row, saved.turns_on(db, row["call_id"]), values_on(db, row["call_id"]))
+            for row in db.execute(CALLS, [None])
+        ]
+    return [read_summary(row, turns, values) for row, turns, values in calls]
 
 
 @router.get("/calls/{call_id}", operation_id="get_call_record")
@@ -124,9 +146,11 @@ def get_call_record(call_id: str) -> CallRecord:
     with open_calls() as (db, _):
         saved.find(db, call_id)
         call = db.execute(CALLS, [call_id]).fetchone()
+        turns = saved.turns_on(db, call_id)
         return CallRecord(
-            **read_summary(call).model_dump(),
-            turns=[TurnRecord(**dict(row)) for row in saved.turns_on(db, call_id)],
+            **read_summary(call, turns, values_on(db, call_id)).model_dump(),
+            turns=[TurnRecord(**dict(row)) for row in turns],
+            words_to_copy=words_to_copy(db, call_id),
             eligibility_checks=checks_on(db, call_id),
             key_facts_read=[
                 KeyFactsRecord(**dict(row))

@@ -1,16 +1,11 @@
-import { clock } from "../shared/format";
 import type { CallRecord, Turn } from "../types";
+import { conversationText, speakerOf, whenSaid } from "./conversationText";
+import { CopyButton } from "./CopyButton";
 
 function SaidLine({ turn }: Readonly<{ turn: Turn }>) {
-  const hers = turn.speaker === "lakshmi";
   return (
-    <li className={hers ? "hers" : "yours"}>
-      <b>{hers ? "Lakshmi" : "Customer"}</b>{" "}
-      <span className="note">
-        {clock(turn.said_at)}
-        {turn.wait_seconds !== null &&
-          `, replied in ${turn.wait_seconds.toFixed(1)} s`}
-      </span>
+    <li className={turn.speaker === "lakshmi" ? "hers" : "yours"}>
+      <b>{speakerOf(turn)}</b> <span className="note">{whenSaid(turn)}</span>
       <p>{turn.text}</p>
     </li>
   );
@@ -27,6 +22,17 @@ export function ConversationSection({ call }: Readonly<{ call: CallRecord }>) {
             ? "The call ended before Lakshmi or the customer said anything, so there are no words to show."
             : "Nothing has been said yet."}
         </p>
+      )}
+      {call.words_to_copy && call.turns.length > 0 && (
+        <>
+          <CopyButton text={conversationText(call, call.words_to_copy)}>
+            Copy conversation
+          </CopyButton>
+          <p className="note">
+            The copy hides the customer&rsquo;s name, mobile and email. It keeps
+            everything else they said, such as their income.
+          </p>
+        </>
       )}
       <ol className="said">
         {call.turns.map((turn, place) => (

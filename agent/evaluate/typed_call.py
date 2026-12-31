@@ -24,6 +24,11 @@ from agent.call import LiveCall
 from agent.lakshmi import Lakshmi
 from agent.voice import MAX_TOOL_STEPS
 from backend import exchange_rates
+from backend.calls.comparison import values_on
+from backend.calls.figures import check_figures
+from backend.calls.saved import turns_on
+from backend.database import transaction
+from backend.figures.figure_check import FigureCheck
 from backend.main import app
 from backend.routes import desk
 from backend.rules.private_numbers import mask
@@ -43,7 +48,6 @@ class TypedCall(LiveCall):
         super().__init__(session, backend, known)
         self.heard: list[str] = []
         self.notes: list[tuple[int, str]] = []
-        self.worked_out: list[str] = []
         self.turns = 0
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
@@ -65,15 +69,10 @@ class TypedCall(LiveCall):
         return answer
 
     def note_tools(self, event: FunctionToolsExecutedEvent) -> None:
-        """Note the figures she was given, and how she said the call went.
-
-        The backend may overrule the second.
-        """
-        for used, result in event.zipped():
+        """Note how she said the call went, because the backend may overrule it."""
+        for used in event.function_calls:
             if used.name == "end_call":
                 self.notes.append((self.turns, f"end {mask(used.arguments)}"))
-            if used.name == "work_out_value" and result:
-                self.worked_out.append(result.output)
 
     async def say(self, text: str) -> str:
         """Say something to Lakshmi, and return everything she answers."""
@@ -115,6 +114,13 @@ async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lak
     await session.start(lakshmi, record=False)
     await session.say(call.scripts["opening"])
     return call, lakshmi
+
+
+def figures_on(call: TypedCall) -> FigureCheck:
+    """Check every figure Lakshmi gave on a call, as the team's page does."""
+    call_id = call.backend.call_id
+    with transaction() as db:
+        return check_figures(turns_on(db, call_id), values_on(db, call_id))
 
 
 async def hang_up(call: TypedCall) -> desk.CallRecord:

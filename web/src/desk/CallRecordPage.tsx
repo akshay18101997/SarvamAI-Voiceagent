@@ -3,6 +3,7 @@ import { ApplicationSection } from "./ApplicationSection";
 import { CallbackSection } from "./CallbackSection";
 import { ChecksSection } from "./ChecksSection";
 import { ConversationSection } from "./ConversationSection";
+import { FiguresSection } from "./FiguresSection";
 import { SummarySection } from "./SummarySection";
 import { useDesk } from "./useDesk";
 
@@ -22,6 +23,9 @@ export function CallRecordPage({ callId, passcode }: Readonly<Props>) {
   return (
     <>
       <SummarySection call={call} />
+      {call.figures_to_check.length > 0 && (
+        <FiguresSection sentences={call.figures_to_check} />
+      )}
       {call.application && (
         <ApplicationSection
           application={call.application}

@@ -55,6 +55,37 @@ def test_the_team_sees_a_call_in_full():
     assert "visitor" not in record
 
 
+def test_the_team_is_shown_a_figure_that_nothing_explains():
+    line = Line()
+    line.said("I'd spend 1 lakh rupees a month, all of it abroad.")
+    line.said("Horizon's annual fee is 9,999 rupees plus GST.", speaker="lakshmi")
+    assert line.record()["figures_to_check"] == []
+    line.said("It earns about 36 lakh miles a year.", speaker="lakshmi")
+    wrong = "Voyager earns 24 lakh miles, worth about 24,000 rupees."
+    line.said(f"That helps. {wrong}", speaker="lakshmi")
+    assert line.record()["figures_to_check"] == [wrong]
+    [in_the_list] = TestClient(app).get("/api/desk/calls", headers=TEAM).json()
+    assert in_the_list["figures_to_check"] == [wrong]
+
+
+def test_a_copy_leaves_out_every_detail_the_customer_ever_gave():
+    line = Line()
+    line.ready_for("IB-VOYAGER")
+    misheard = {**APPLICATION, "full_name": "Usha Menen", "mobile": "98000 00102"}
+    line.show(misheard)
+    line.read_back(misheard)
+    line.save("application", **APPLICATION)
+    assert line.record()["words_to_copy"] is None
+    line.lakshmi("end", outcome=None)
+    record = line.record()
+    kept = " ".join(turn["text"] for turn in record["turns"])
+    copied = " ".join(record["words_to_copy"])
+    assert len(record["words_to_copy"]) == len(record["turns"])
+    for detail in ("Usha", "Menen", "Asha", "Menon", "00101", "00102", "example.com"):
+        assert detail in kept
+        assert detail not in copied
+
+
 def test_the_team_can_read_lakshmis_instructions():
     response = TestClient(app).get("/api/desk/instructions", headers=TEAM)
     instructions = Path("backend/instructions.md").read_text("utf-8")

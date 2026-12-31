@@ -21,7 +21,7 @@ Everything that calls the Claude API uses Haiku 5.5 and no other model. Phase 1 
 Tables are created by `backend/database.py` with Python's built-in `sqlite3` and no ORM.
 
 - The database is `backend/india_bharat.db`, which git ignores. `INDIA_BHARAT_DB` sets another path, so the tests, the end-to-end run and the evaluations each get their own.
-- It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `values_worked_out`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
+- It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `values_worked_out`, `words_to_copy`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
 - Every time is India time. The backend uses `ZoneInfo` with the time zone in `data/company.json`, `Asia/Kolkata`, whatever the computer's clock is set to, and saves times with `+05:30`.
 - Calls are deleted 7 days after they were made, with everything saved on them. The backend checks every hour, and whenever a call is made or read.
 - Each request does all of its work in one transaction, and requests that arrive together take turns. So two callers can't both take the last free line.
@@ -122,12 +122,12 @@ The starter already runs Playwright on ports 8001 and 5174, so `npm run e2e` wor
 
 First the script checks that what each test expects fits the bank's rules as they are now. If one doesn't, it makes no calls. For the held-out callers it says only how many fit. Each call is then scored two ways:
 
-- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`agent/evaluate/figure_check.py`), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list. A call where the customer took an eligibility check that the test doesn't expect fails until someone has looked at it, because the customer may have been played wrongly.
+- **The script checks the facts.** An outcome is right when the outcome, the card applied for and the callback's date and time are all as expected. It also checks that every figure Lakshmi gave is in the records, was said by the customer, or can be worked out from those (`backend/figures/`, which the team's page uses too), and it lists how. It can't tell a right figure used in the wrong place, so a person or the coding agent reads the list. A call where the customer took an eligibility check that the test doesn't expect fails until someone has looked at it, because the customer may have been played wrongly.
 - **A separate helper in Claude Code judges the rest.** It starts fresh and gets only the transcripts with their `must_happen` and `must_not_happen`, never Lakshmi's instructions or anyone's opinion. It quotes the line behind each decision. No model judges through the API.
 
 The consent replies start from a made-up call that has got as far as the question. Each reply is given to both consent questions, and is right only if a clear yes saves something and anything else saves nothing.
 
-Everything is saved in `agent/transcripts/`, which git ignores: the transcripts, what was recorded and the cost. The script stops making calls once they've cost $2.60 in all.
+Everything is saved in `agent/transcripts/`, which git ignores: the transcripts, what was recorded and the cost. The script stops making calls once they've cost the limit in `agent/evaluate/running.py`, which only the owner raises.
 
 Each caller has a fixed date and time in `now`, so "tomorrow at 11" always means the same thing. The backend takes its clock from `INDIA_BHARAT_NOW` when it's set, and the tests use it too.
 
@@ -179,8 +179,8 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
 | `POST /api/calls/{call_id}/callback` | `schedule_callback` | Lakshmi | Book a callback or change the one on this call, subject to the rules above |
 | `POST /api/calls/{call_id}/end` | `end_call` | Lakshmi | End the call with its outcome |
-| `GET /api/desk/calls` | `list_calls` | team | Every call, newest first, with its card and references |
-| `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full |
+| `GET /api/desk/calls` | `list_calls` | team | Every call, newest first, with its card, its references and any figure of hers to check |
+| `GET /api/desk/calls/{call_id}` | `get_call_record` | team | One call in full, with its words to copy once it has ended |
 | `GET /api/desk/instructions` | `get_instructions` | team | Lakshmi's instructions |
 
 Refusals are HTTP 409 when a rule isn't met yet, 422 when a detail isn't valid, 429 when there are too many calls, 503 when calls are switched off, 404 when there's no such call and 401 without the right key. After five wrong passcodes in a row, each one makes that visitor wait: 30 seconds, then twice as long each time, up to 15 minutes. Until then the right passcode gets 429 too.
@@ -563,8 +563,8 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 
 ### Phase 17: Help the team read calls
 
-- [ ] The team's list marks a call where she gave a figure that isn't in the records and can't be worked out from them. The call's page shows the sentence. The mistakes on the owner's call are all found, apart from any listed here
-- [ ] The team can copy a conversation, with the customer's name, mobile and email hidden even when they agreed to be contacted
+- [x] The team's list marks a call where she gave a figure that isn't in the records and can't be worked out from them. The call's page shows the sentence. On the owner's call it finds the 3.6 lakh miles, the 5,400 rupees and the 24,000 rupees. It doesn't mark the "8,000 short" that followed from the last one, and it can't tell when a right figure leads to a wrong conclusion. Of 812 saved test calls it marks 7
+- [x] The team can copy a conversation, with the customer's name, mobile and email hidden even when they agreed to be contacted. A call that ended before this was added has no copy button
 
 ### Phase 18: Small fixes, then release
 

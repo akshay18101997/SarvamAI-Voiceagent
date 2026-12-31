@@ -1,6 +1,7 @@
 """How calls end, and what's forgotten once they have."""
 
 import datetime as dt
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -23,18 +24,18 @@ SAVED_ON_A_CALL = [
     "turns",
     "eligibility_checks",
     "values_worked_out",
+    "words_to_copy",
     "key_facts_read",
     "applications",
     "callbacks",
 ]
 
 
-def forget_customer(db: sqlite3.Connection, call_id: str, shown: list[Details]) -> None:
-    """Hide who the customer is in what was said on a call.
+def words_without_customer(turns: list[sqlite3.Row], shown: list[Details]) -> list[str]:
+    """Return what was said on a call, with who the customer is hidden.
 
     The details they gave may have changed, and the earlier ones are theirs too.
     """
-    turns = turns_on(db, call_id)
     speakers = [turn["speaker"] for turn in turns]
     texts = hide_customer([(turn["speaker"], turn["text"]) for turn in turns])
     for details in shown:
@@ -42,7 +43,7 @@ def forget_customer(db: sqlite3.Connection, call_id: str, shown: list[Details]) 
         texts = hide_customer(
             said, details.full_name, details.mobile, details.email or ""
         )
-    reword_turns(db, turns, texts)
+    return texts
 
 
 def right_outcome(
@@ -66,11 +67,19 @@ def right_outcome(
 def finish(
     db: sqlite3.Connection, call_id: str, claimed: Outcome | None, at: dt.datetime
 ) -> None:
-    """End a call. A customer who agreed to nothing can't be found in it afterwards."""
-    shown = forget(call_id)
+    """End a call, and save its words without the customer, for the team to copy.
+
+    A customer who agreed to nothing can't be found in the call itself either.
+    """
+    turns = turns_on(db, call_id)
+    words = words_without_customer(turns, forget(call_id))
+    db.execute(
+        "INSERT INTO words_to_copy (call_id, words) VALUES (?, ?)",
+        [call_id, json.dumps(words, ensure_ascii=False)],
+    )
     outcome = right_outcome(db, call_id, claimed)
     if outcome not in ("application", "callback"):
-        forget_customer(db, call_id, shown)
+        reword_turns(db, turns, words)
     db.execute(
         "UPDATE calls SET status = 'ended', outcome = ?, ended_at = ? "
         "WHERE call_id = ?",

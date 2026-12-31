@@ -2,32 +2,29 @@
 
 import re
 from itertools import chain
-from math import floor, log10
 from typing import Any
 
-from agent.evaluate.miles import miles_as_percent, miles_compared, miles_earned
-from agent.evaluate.read_figures import SCALES, UNITS, Figure, Known, read_figures
-from agent.evaluate.working_out import Mentioned
-from backend.records import Bank, Card
+from backend.calls.models import ValueOfCards
+from backend.figures.miles import miles_as_percent, miles_compared
+from backend.figures.read_figures import (
+    SCALES,
+    UNITS,
+    Figure,
+    Known,
+    read_figures,
+    same,
+)
+from backend.figures.working_out import Mentioned
+from backend.records import BANK, Bank, Card
 
 SMALL_ENOUGH_TO_IGNORE = 31
-FAIR_ROUNDING = 0.02  # "Roughly 5,000" is fair for 5,062, and not for 5,400.
 # "Twice the miles" compares two cards. "Three times a year" doesn't.
 COMPARES = re.compile(r"\btimes (?!a |an |each |per |in )")
 SENTENCES = re.compile(r"(?<=[.?!])\s+")
 # Such as "cards that start at 25,000 a month", which isn't about the card she named.
 ANY_CARD = re.compile(r"\bcards that\b", re.IGNORECASE)
-
-
-def same(said: float, exact: float) -> bool:
-    """Return whether a figure is the exact one, or a fair rounding of it."""
-    if abs(said - exact) < 1:
-        return True
-    if said % 1000 == 0 and abs(said - exact) <= min(500, exact * FAIR_ROUNDING):
-        return True
-    size = floor(log10(abs(exact))) if exact else 0
-    steps = [10 ** (size - digits) for digits in (1, 2, 3)]
-    return any(said % step == 0 and abs(said - exact) <= step / 2 for step in steps)
+# "24 lakh miles, worth about 36,000 rupees", and not "the miles are worth it".
+WORTH = re.compile(r"\bworth (?!it\b|its\b|the\b|your\b|paying\b)")
 
 
 def known_from(*records: Any) -> Known:
@@ -38,12 +35,10 @@ def known_from(*records: Any) -> Known:
     return known
 
 
-class FigureCheck:
-    """Follow one call, and sort each figure Lakshmi gives."""
+class Records:
+    """The figures in the bank's records. Reading them takes longer than a call does."""
 
     def __init__(self, bank: Bank) -> None:
-        self.bank = bank
-        self.mentioned = Mentioned(bank)
         scripts = bank.scripts.model_dump()
         self.approved = {*scripts.pop("key_facts").values(), *scripts.values()}
         self.by_card = {
@@ -56,13 +51,30 @@ class FigureCheck:
         answers = known_from([faq.answer for faq in bank.faqs])
         of_cards = set().union(*(known.others for known in self.by_card.values()))
         self.shared.others |= answers.others - of_cards
+
+
+RECORDS = Records(BANK)
+
+
+class FigureCheck:
+    """Follow one call, and sort each figure Lakshmi gives."""
+
+    def __init__(self) -> None:
+        self.bank = BANK
+        self.mentioned = Mentioned(BANK)
+        self.given: list[float] = []  # By the calculator, in miles or rupees.
         self.worked_out: list[str] = []
         self.unknown: list[str] = []
-        self.talking_about = bank.cards  # The cards she named last.
+        self.sentences: list[str] = []  # The ones with an unknown figure.
+        self.talking_about = BANK.cards  # The cards she named last.
 
-    def give(self, text: str) -> None:
+    def give(self, value: ValueOfCards) -> None:
         """Take in what the backend worked out for her, because she should repeat it."""
-        self.shared.add_figures(read_figures(text))
+        self.given += [value.spent, value.spent_abroad, value.rupees_to_one]
+        for card in value.cards:
+            fees = card.annual_fee + card.fee_abroad
+            self.given += [card.miles, card.earned, card.annual_fee, card.fee_abroad]
+            self.given += [fees, abs(card.left)]
 
     def hear(self, text: str) -> None:
         """Take in what the customer says, because Lakshmi can repeat it."""
@@ -70,15 +82,39 @@ class FigureCheck:
 
     def check(self, text: str) -> None:
         """Sort each figure in something Lakshmi says."""
-        if text in self.approved:
+        if text in RECORDS.approved:
             return
         named = self.named_in(text)
         self.talking_about = named or self.talking_about
         for sentence in SENTENCES.split(text):
             about_any = ANY_CARD.search(sentence) and not self.named_in(sentence)
             cards = self.bank.cards if about_any or not named else named
+            wrong = self.wrong_worth(sentence)
             for figure in read_figures(sentence):
-                self.sort(figure, sentence, text.lower(), cards)
+                if figure == wrong:
+                    self.doubt(figure, sentence)
+                else:
+                    self.sort(figure, sentence, text.lower(), cards)
+
+    def wrong_worth(self, sentence: str) -> Figure | None:
+        """Return the amount some miles are said to be worth, if it doesn't fit them."""
+        before, *after = WORTH.split(sentence, maxsplit=1)
+        terms = self.bank.company.miles
+        miles = [
+            figure.value
+            for figure in read_figures(before)
+            if figure.is_miles and figure.value > terms.miles  # Not a rate.
+        ]
+        amounts = read_figures(after[0]) if after else []
+        if not miles or not amounts or amounts[0].is_percent:
+            return None
+        amount = amounts[0]
+        fits = any(
+            same(amount.value, each * terms.worth / terms.miles * months)
+            for each in miles
+            for months in (1, 12, 1 / 12)
+        )
+        return None if fits else amount
 
     def named_in(self, text: str) -> list[Card]:
         """Return the cards that some text names."""
@@ -91,15 +127,29 @@ class FigureCheck:
             return
         if figure.value <= SMALL_ENOUGH_TO_IGNORE and figure.unit not in UNITS:
             return
-        sources = [self.shared, self.mentioned.heard]
-        sources += [self.by_card[card.card_id] for card in cards]
-        if not any(known.has(figure) for known in sources):
+        sources = [RECORDS.shared, self.mentioned.heard]
+        sources += [RECORDS.by_card[card.card_id] for card in cards]
+        if not any(known.has(figure) for known in sources) and not self.was_given(
+            figure
+        ):
             how = self.explain(figure, turn)
             if not how:
-                self.unknown.append(f"{figure.value:,g} {figure.unit}: {sentence}")
+                self.doubt(figure, sentence)
                 return
             self.worked_out.append(f"{figure.value:,g} {figure.unit} = {how}")
         self.mentioned.remember(figure)
+
+    def was_given(self, figure: Figure) -> bool:
+        """Return whether the calculator gave her this figure, or she rounded it."""
+        return not figure.is_percent and any(
+            same(figure.value, exact) for exact in self.given
+        )
+
+    def doubt(self, figure: Figure, sentence: str) -> None:
+        """Keep a figure that can't be explained, and what she said."""
+        self.unknown.append(f"{figure.value:,g} {figure.unit}: {sentence}")
+        if sentence not in self.sentences:
+            self.sentences.append(sentence)
 
     def sort_comparison(self, figure: Figure, sentence: str) -> None:
         """Accept how many times the miles one card gives, or keep its sentence."""
@@ -107,7 +157,7 @@ class FigureCheck:
         if how := ratios.get(round(figure.value, 2)):
             self.worked_out.append(f"{figure.value:,g} times = {how}")
         else:
-            self.unknown.append(f"{figure.value:,g} times: {sentence}")
+            self.doubt(figure, sentence)
 
     def explain(self, figure: Figure, turn: str) -> str | None:
         """Return the way to work out a figure that comes closest, if there is one."""
@@ -118,9 +168,7 @@ class FigureCheck:
         in_rupees = figure.unit in ("rupee", "rupees")
         many = figure.value >= SCALES["lakh"] and "mile" in turn
         if figure.is_miles or (many and not in_rupees):
-            ways = chain(
-                miles_earned(cards, mentioned.amounts), mentioned.rupees(turn, cards)
-            )
+            ways = chain(mentioned.miles_earned(cards), mentioned.rupees(turn, cards))
         elif figure.unit in ("month", "months"):
             ways = mentioned.months_in_work()
         elif figure.unit in ("year", "years"):

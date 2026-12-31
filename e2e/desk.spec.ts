@@ -68,6 +68,27 @@ test("the list shows every call, newest first", async ({ page, request }) => {
   ).toContainText("APP-0001");
 });
 
+test("a conversation is copied without the customer's details", async ({
+  page,
+  request,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const line = await ring(request);
+  await line.lakshmi("start");
+  await line.apply("IB-VOYAGER");
+  await line.end();
+  await openDesk(page, `/#/desk/calls/${line.callId}`);
+  await expect(page.getByText(ASHA.email).last()).toBeVisible();
+  await page.getByRole("button", { name: "Copy conversation" }).click();
+  await expect(page.getByRole("status")).toHaveText("Copied.");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Yes, please go ahead.");
+  expect(copied).toContain("[hidden]");
+  for (const detail of ["Asha", "Menon", "98000", "00101", "example.com"])
+    expect(copied).not.toContain(detail);
+});
+
 test("a call shows everything that was said and saved", async ({
   page,
   request,

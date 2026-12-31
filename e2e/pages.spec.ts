@@ -3,6 +3,9 @@ import { expect, type Page } from "@playwright/test";
 import { DEMO, openDesk, pickUp, ring, startCall, test } from "./line";
 import { show, standIn, TALK } from "./livekit";
 
+/** Really worth 36,000 rupees. */
+const WRONG = "Voyager's 24 lakh miles are worth about 24,000 rupees.";
+
 /** A call in full swing, with a card on the screen. */
 async function talk(page: Page) {
   await pickUp(page);
@@ -99,18 +102,22 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await line.lakshmi("start");
     await line.apply("IB-FAMILY");
     await line.bookCallback();
+    await line.says("lakshmi", WRONG);
     await line.end();
     await ring(page.request);
     await openDesk(page);
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByText("Check figures")).toBeVisible();
   },
   "9-one-call": async (page) => {
     const line = await ring(page.request);
     await line.lakshmi("start");
     await line.apply("IB-VOYAGER");
+    await line.says("lakshmi", WRONG);
     await line.end();
     await openDesk(page, `/#/desk/calls/${line.callId}`);
-    await expect(page.getByText("Conversation")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Figures to check" }),
+    ).toContainText(WRONG);
   },
   "10-instructions": async (page) => {
     await openDesk(page, "/#/desk/instructions");

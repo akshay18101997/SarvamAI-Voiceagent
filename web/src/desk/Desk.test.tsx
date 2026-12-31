@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "../App";
 import type { CallRecord } from "../types";
@@ -21,12 +27,14 @@ const RECORD: CallRecord = {
   ended_at: at(5),
   card: "India Bharat Voyager",
   references: ["APP-0001", "CB-0001"],
+  figures_to_check: [],
   turns: [
     { speaker: "lakshmi", text: "Hello", wait_seconds: null, said_at: at(0) },
     { speaker: "caller", text: "Hi", wait_seconds: null, said_at: at(1) },
     { speaker: "lakshmi", text: "One", wait_seconds: 1.5, said_at: at(2) },
     { speaker: "lakshmi", text: "Two", wait_seconds: 2.5, said_at: at(3) },
   ],
+  words_to_copy: ["Hello", "Hi, I'm [hidden]", "One", "Two"],
   eligibility_checks: [
     {
       customer: {
@@ -68,6 +76,7 @@ const EMPTY = {
   card: null,
   references: [],
   turns: [],
+  words_to_copy: null,
   eligibility_checks: [],
   key_facts_read: [],
   application: null,
@@ -180,6 +189,60 @@ it("shows a call in full", async () => {
     "replied in 1.5 s",
   ])
     expect(page).toContain(shown);
+});
+
+it("marks a call where she gave a figure that nothing explains", async () => {
+  const wrong = "That's 3.6 lakh miles a year.";
+  const marked = { ...RECORD, figures_to_check: [wrong] };
+  stubDesk({ calls: [marked, RECORD], "calls/1": marked });
+  open("#/desk");
+  await screen.findByRole("table");
+  expect(screen.getAllByText("Check figures")).toHaveLength(1);
+  window.location.hash = "#/desk/calls/1";
+  const figures = await screen.findByRole("region", {
+    name: "Figures to check",
+  });
+  expect(figures.textContent).toContain(wrong);
+  expect(figures.textContent).toContain("It may still be right");
+});
+
+it("copies a conversation without the customer's details", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  stubDesk({ calls: [], "calls/1": RECORD });
+  open("#/desk/calls/1");
+  fireEvent.click(await screen.findByText("Copy conversation"));
+  expect(await screen.findByText("Copied.")).toBeTruthy();
+  expect(writeText).toHaveBeenCalledWith(
+    `Monday, 11 January 2027, 10:00 AM. Application received
+
+Lakshmi 10:00 AM
+Hello
+
+Customer 10:01 AM
+Hi, I'm [hidden]
+
+Lakshmi 10:02 AM, replied in 1.5 s
+One
+
+Lakshmi 10:03 AM, replied in 2.5 s
+Two`,
+  );
+  writeText.mockRejectedValue(new DOMException("not allowed"));
+  fireEvent.click(screen.getByText("Copy conversation"));
+  await waitFor(() => {
+    expect(screen.getByRole("status").textContent).toContain(
+      "nothing was copied",
+    );
+  });
+});
+
+it("offers no copy of a call whose details can't be hidden yet", async () => {
+  const going = { ...RECORD, words_to_copy: null, status: "in_progress" };
+  stubDesk({ calls: [], "calls/1": { ...going, ended_at: null } });
+  open("#/desk/calls/1");
+  await screen.findByText("Conversation");
+  expect(screen.queryByText("Copy conversation")).toBeNull();
 });
 
 it("shows a call where nothing happened", async () => {
