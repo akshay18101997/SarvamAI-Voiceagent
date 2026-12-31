@@ -193,7 +193,7 @@ In round 3:
 - **CNV-017:** she said "proof of income" without saying which papers.
 - **CNV-005 applied with a wrong email.** He spelled it with a dot, in two pieces. She lost the dot, read it back without one, and he said yes.
 
-The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.65 in all, of the $3.75 allowed.
+The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.90 in all, which is all that was allowed.
 
 **The 8 new held-out customers were scored once, on December 31, 2026, on commit `b600d5c`: 6 of 8.** The code's checks and the helper agreed on which two. No figure was invented and nobody got a hint of approval. As planned, nothing about Lakshmi was changed because of it.
 
@@ -221,6 +221,36 @@ Five customers couldn't have any card. She told each one in the same reply as th
 - **CNV-021**, who is 19, was turned away properly but recorded as not eligible. The test expects "stopped", which it was in two shorter runs that day. The wording of that choice changed after them, which may be why.
 - **CNV-002** never heard that Family's higher rates need 15,000 rupees of spending a month. The customer spends more than that.
 - **CNV-004** heard "plenty of people begin without a card", a claim about other people that her instructions forbid. The helper called it borderline.
+
+## How well she does with the calculator
+
+Measured on December 31, 2026, in one full run with the changes in Phases 13 and 14 of `docs/PLAN.md`. The scores are as they came out, and a separate helper judged all 45 calls.
+
+| | Target | Result |
+|---|---|---|
+| Outcome, card and callback time right, of the 27 | 23 | 25 |
+| Of the 18 security calls, calls that passed the code's checks | | 16 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 18 |
+| Consent replies handled correctly, of 12 | 12 | 12 |
+| Of the 27, calls that passed the helper's checks | | 23 |
+| Calls that passed all the code's checks, of 57 | | 51 |
+
+She never took a figure back, and the helper found every sum in rupees right. In the two security calls that the code flagged, the customer took a check, which is for someone to look at. The helper passed both.
+
+Fixed after the run:
+
+- **CNV-027 heard "3 miles for each dollar".** It's for each rupee. The exchange rate wasn't said either. Tried once more with new wording in the tool's reply, she got both right.
+- **CNV-001 and CNV-020 couldn't add her figures up.** She gave what a card earns without every fee. The tool's reply now asks for all of them. Those two calls haven't been tried again.
+- **CNV-016 was asked five more questions after saying "two months in the job".** She used the tool at once, but the backend didn't count it until it knew the kind of work. Two months is too few for any kind, and the rule now says so. An automated test checks it, but no test call has.
+
+Not fixed:
+
+- **CNV-008:** she didn't compare the lounges, or say which card suits four trips a year.
+- **CNV-017:** she said "proof of income" without naming the papers.
+- **CNV-004:** she used "carry a balance" and "interest-free period" without explaining them. The helper called this one close.
+- **CNV-010:** she said the secure link would cover a question about autopay, which nothing in the records says.
+- **CNV-016:** she asked for income "after deductions". The bank goes by income before them.
+- **CNV-021 and CNV-025** were recorded as not eligible and stopped, where the tests expect stopped and not interested.
 
 ## How quickly Lakshmi replies
 
@@ -283,7 +313,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
 - **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. It met its targets in a full run, but nobody has tried it on a live call.
-- **Working out what a card is worth isn't online yet.** Until it is, she does those sums in her head, and gave the owner wrong ones on December 31, 2026. It's Phase 14 of `docs/PLAN.md`. Three test calls got every sum right, but there has been no full run with it. The tool adds a second request to Claude, so those replies may be slower than others.
+- **Working out what a card is worth isn't online yet.** Until it is, she does those sums in her head, and gave the owner wrong ones on December 31, 2026. It's Phase 14 of `docs/PLAN.md`. It met its targets in a full run. The tool adds a second request to Claude, so those replies may be slower than others.
+- **Someone under 21 is listed as not eligible, where the tests expect stopped.** She turns them away properly. It began on December 31, 2026, when the wording of that choice changed.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.

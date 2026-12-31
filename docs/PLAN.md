@@ -520,6 +520,7 @@ After the call online, the owner asked why Lakshmi went on with the eligibility 
 The backend still decides. It takes the answers so far, and when they rule out every card, it says so. Otherwise it says what's left to ask, and never that a card is likely. Someone under 21 is still told without a check.
 
 - [x] One answer that rules out every card is enough: age, living abroad, no PAN or Aadhaar, too little time in work, too much debt or too little income
+- [x] Too short a time in work counts before the customer says what kind of work it is, when it's too short for any
 - [x] While any card is possible, nothing is called likely or saved until every question is answered
 - [x] She says in the same reply that they're not eligible at the moment, why, and whether that could change. She doesn't ask the rest
 - [x] Someone without both a PAN and an Aadhaar hears that both are needed, and that they can check again once they have them. CNV-026 tests it, and passed the last three times it was run
@@ -538,7 +539,7 @@ On December 31, 2026, the owner asked on a live call whether Horizon was worth i
 - [x] No call waits for an exchange rate, and a call goes on without one
 - [x] Her instructions send every one of these sums to the tool, and she never takes its figures back. CNV-027 tests it. Her figures were right in both tries, though the test customer was played wrongly in one
 - [x] Claude accepts the exact tools we send
-- [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly
+- [x] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 25, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $3.90 for it
 - [ ] Release it with Phase 13: push, update Render, then update Lakshmi
 - [ ] **(person)** Ask her on a live call whether a card is worth its fee, with an amount in dollars
 - [x] `npm run check` passes
