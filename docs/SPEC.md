@@ -57,7 +57,7 @@ The team's pages hold customers' details, so they need a passcode.
 13. Amounts are in Indian rupees, in lakh and crore and never million: `₹1,25,000` on screen, "1 lakh 25 thousand rupees" when spoken. Fees and interest don't include GST, so Lakshmi says "plus 18 percent GST".
 14. This is a demo, and the bank is fictitious. Every page shows this notice: "Demo only. India Bharat Bank is a fictitious bank, not connected to any real bank. Please don't give real personal details." Before a call starts, the visitor ticks "I understand this is a demo and not a real bank". The approved opening says that it's a demo too. Wherever a page says that someone will call or send a link, it adds: "This is a demo, so nobody will contact you."
 15. Every date, time and saved record is in India time, `Asia/Kolkata`, which is UTC+5:30. Pages write them the Indian way: Tuesday, 12 January 2027, 11:00 AM.
-16. Customers must live in India and have both a PAN and an Aadhaar. Mobile numbers are +91 and ten digits starting with 6 to 9.
+16. Customers must live in India and have both a PAN and an Aadhaar. When an answer in the eligibility check rules out every card, Lakshmi says so straight away, with the reason, and asks nothing more for the check. Mobile numbers are +91 and ten digits starting with 6 to 9.
 17. Documents are the PAN, the Aadhaar, and salary slips, or income tax returns for someone self employed. They go through the secure link, never the call.
 
 ## The Reserve Bank of India's rules

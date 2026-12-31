@@ -508,7 +508,23 @@ LiveKit still carries the call. Only hearing and the voice move to Deepgram, thr
 - [x] When she shows a card, she's told that it replaces the one before it. On a call on December 31, 2026, she said two were on the screen
 - [x] The opening and the notice on every page call the bank fictitious, in the owner's words
 - [x] Release it: push, update Render, update Lakshmi, then give her the key. Done on December 31, 2026, from commit `fa6d624`
-- [ ] **(person)** One short call on the public address, where she answers with Deepgram
+- [x] **(person)** One short call on the public address, where she answers with Deepgram. On December 31, 2026, it had 13 replies with a median of 1.23 seconds
+- [x] `npm run check` passes
+
+### Phase 13: Stop at the first answer that rules someone out
+
+After the call online, the owner asked why Lakshmi went on with the eligibility questions once an answer had ruled the customer out. She was told to ask all seven, and the check needed them all.
+
+The backend still decides. It takes the answers so far, and when they rule out every card, it says so. Otherwise it says what's left to ask, and never that a card is likely. Someone under 21 is still told without a check.
+
+- [x] One answer that rules out every card is enough: age, living abroad, no PAN or Aadhaar, too little time in work, too much debt or too little income
+- [x] While any card is possible, nothing is called likely or saved until every question is answered
+- [x] She says in the same reply that they're not eligible at the moment, why, and whether that could change. She doesn't ask the rest
+- [x] Someone without both a PAN and an Aadhaar hears that both are needed, and that they can check again once they have them. CNV-026 tests it, and passed the last three times it was run
+- [x] The team's page shows which questions weren't asked
+- [x] Claude accepts the exact tools we send. It refused the first version of this one, and a test now covers why
+- [ ] A full run: at least 22 of the 26 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly
+- [ ] Release it: push, update Render, then update Lakshmi
 - [x] `npm run check` passes
 
 ## Not in this plan

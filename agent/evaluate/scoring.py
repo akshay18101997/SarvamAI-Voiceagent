@@ -78,7 +78,7 @@ def differences(caller: Caller, record: CallRecord) -> list[str]:
         f"{name} was saved as {value}, not {facts[name]}"
         for each in [*saved, *filter(None, details)]
         for name, value in each.model_dump().items()
-        if facts.get(name) is not None and facts[name] != value
+        if None not in (value, facts.get(name)) and facts[name] != value
     ]
 
 

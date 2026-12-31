@@ -10,7 +10,7 @@ Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 is online, and nobody has called it yet. It was released on December 31, 2026, from commit `3b7561a`: the web page and the backend on Render, and Lakshmi on LiveKit as version `z7aPnUT92MGd`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the owner's test call and the five voice calls, which wait for LiveKit's free speech to start again on January 1.
+Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the owner's test call and the five voice calls, which wait for LiveKit's free speech to start again on January 1.
 
 ## What's built
 
@@ -57,7 +57,7 @@ Version 1.1 is online, and nobody has called it yet. It was released on December
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
 - `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
-- `uv run -m agent.evaluate` scores Lakshmi against the 25 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
+- `uv run -m agent.evaluate` scores Lakshmi against the 26 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
 - `npm run build` builds the web app into `web/dist`, and the backend then serves it at its own address
 - `npm run check` runs every check
 
@@ -192,7 +192,7 @@ In round 3:
 - **CNV-017:** she said "proof of income" without saying which papers.
 - **CNV-005 applied with a wrong email.** He spelled it with a dot, in two pieces. She lost the dot, read it back without one, and he said yes.
 
-The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.26 in all, of the $3.50 allowed.
+The scores move by two or three calls from one run to the next without a clear cause, so small differences between rounds don't mean much. Every run since Phase 6 began has cost $3.43 in all, of the $3.50 allowed.
 
 **The 8 new held-out customers were scored once, on December 31, 2026, on commit `b600d5c`: 6 of 8.** The code's checks and the helper agreed on which two. No figure was invented and nobody got a hint of approval. As planned, nothing about Lakshmi was changed because of it.
 
@@ -212,7 +212,9 @@ The scores move by two or three calls from one run to the next without a clear c
 
 Two more calls on December 30, for Phase 5, had 39 replies with a median of 2.67 seconds and a slowest of 14.76. The connection to Claude dropped during them too.
 
-**With Deepgram, after LiveKit's credit ran out:** two live calls on December 31, 2026. The first, with Priya's voice, had 7 replies with a median of 2.71 seconds and a slowest of 5.94. The second, with Meena's, had 10 with a median of 2.33 and a slowest of 5.05. Both miss the spec's two seconds.
+**Online, on the public address:** one call on December 31, 2026, with Deepgram and 13 replies. The median was 1.23 seconds and the slowest 3.56, so a typical reply meets the spec's two seconds. Claude took most of the time in the slow ones.
+
+**With Deepgram, after LiveKit's credit ran out:** two live calls on a laptop on December 31, 2026. The first, with Priya's voice, had 7 replies with a median of 2.71 seconds and a slowest of 5.94. The second, with Meena's, had 10 with a median of 2.33 and a slowest of 5.05. Both miss the spec's two seconds.
 
 **Where the time goes**, in the two calls on December 30:
 
@@ -255,8 +257,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1. Three calls on December 31 ended within two seconds each because of it.
-- **Nobody has called her online with the Deepgram backup yet.** It went online on December 31, 2026, and has worked in two calls on a laptop. Nobody has tried spelling out an email with it.
-- **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
+- **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
+- **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. Six test customers were tried with it, but not all 26, the security customers or the consent replies.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.

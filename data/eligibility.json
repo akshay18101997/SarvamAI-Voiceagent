@@ -13,7 +13,7 @@
   "reasons": {
     "age": "Our cards are for people aged 21 to 65.",
     "residence": "Our cards are for people who live in India.",
-    "documents": "You need both a PAN and an Aadhaar for our cards.",
+    "documents": "You need both a PAN and an Aadhaar for our cards. You're welcome to check again once you have both.",
     "time_in_work_salaried": "We ask for at least 3 months in your current job.",
     "time_in_work_self_employed": "We ask for at least 24 months of running your business.",
     "debt": "Your monthly loan and card payments need to be half of your income or less.",

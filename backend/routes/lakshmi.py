@@ -29,7 +29,7 @@ from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
 from backend.rules.callback_times import callback_refusal
 from backend.rules.consent import consent_refusal
-from backend.rules.eligibility import CardCheck, Customer
+from backend.rules.eligibility import CardCheck, Customer, still_to_ask
 from backend.rules.eligibility import check_eligibility as check_every_card
 
 router = APIRouter(prefix="/api", dependencies=[Depends(agent_only)])
@@ -115,10 +115,16 @@ def show_details(call_id: str, details: Details) -> None:
 
 @router.post("/calls/{call_id}/eligibility", operation_id="check_eligibility")
 def check_eligibility(call_id: str, customer: Customer) -> list[CardCheck]:
-    """Say which cards the customer is likely to get, and why not the others."""
+    """Say which cards the customer is likely to get, and why not the others.
+
+    One answer can rule out every card. Nothing is likely until all of them are in.
+    """
     checks = check_every_card(customer, BANK.cards, BANK.eligibility)
     with open_calls() as (db, now):
         saved.check_in_progress(db, call_id)
+        if questions := still_to_ask(customer, checks):
+            wanted = ", ".join(questions).replace("_", " ")
+            raise HTTPException(422, f"I still need these answers: {wanted}.")
         saved.save_check(db, call_id, customer, checks, now)
     return checks
 

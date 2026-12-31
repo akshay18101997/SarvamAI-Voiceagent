@@ -119,15 +119,16 @@ export interface Turn {
   said_at: string;
 }
 
+/** An answer is null when an earlier one had already ruled the customer out. */
 export interface EligibilityCheck {
   customer: {
-    age: number;
-    lives_in_india: boolean;
-    has_pan_and_aadhaar: boolean;
-    employment: "salaried" | "self_employed";
-    months_in_work: number;
-    monthly_income: number;
-    monthly_debt_payments: number;
+    age: number | null;
+    lives_in_india: boolean | null;
+    has_pan_and_aadhaar: boolean | null;
+    employment: "salaried" | "self_employed" | null;
+    months_in_work: number | null;
+    monthly_income: number | null;
+    monthly_debt_payments: number | null;
   };
   result: { card_id: string; likely: boolean; reason: string | null }[];
   checked_at: string;

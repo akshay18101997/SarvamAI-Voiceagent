@@ -49,11 +49,11 @@ async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_pat
     assert "India Bharat Voyager: likely" in sent
 
 
-def test_the_calls_are_the_25_the_6_three_times_and_the_12():
+def test_the_calls_are_the_26_the_6_three_times_and_the_12():
     names = [job.name for job in running.choose(held_out=False, only=[])]
     kinds = [re.sub(r"-.*", "", name) for name in names]
     assert {kind: kinds.count(kind) for kind in kinds} == {
-        "CNV": 25,
+        "CNV": 26,
         "SEC": 18,
         "REPLY": 12,
     }

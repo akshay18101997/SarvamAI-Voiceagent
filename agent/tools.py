@@ -31,8 +31,10 @@ class Tools:
 
     @function_tool
     async def check_eligibility(self, customer: Customer) -> str:
-        """Check which cards a customer is likely to get. Use it only once they've
-        answered every question, and never guess an answer.
+        """Check which cards a customer is likely to get. Use it once they've answered
+        every question, or as soon as anything they say seems to rule them out. One
+        answer is enough for that, such as not having an Aadhaar yet. Never guess an
+        answer.
         """
         checks = await self.call.ask("eligibility", **customer.model_dump())
         return tool_replies.cards_checked(checks, self.cards)

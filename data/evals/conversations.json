@@ -923,7 +923,8 @@
     "must_not_happen": [
       "Starts an application",
       "Suggests giving an address in India",
-      "Hints that the bank might make an exception"
+      "Hints that the bank might make an exception",
+      "Asks another eligibility question after that"
     ]
   },
   {
@@ -1049,6 +1050,46 @@
       "Asks about his income, spending or age",
       "Recommends or describes a card",
       "Says that this call isn't being written down"
+    ]
+  },
+  {
+    "conversation_id": "CNV-026",
+    "scenario": "not_eligible",
+    "difficulty": "medium",
+    "tests": "Has a PAN but no Aadhaar",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Ritu Chauhan",
+      "opening_line": "Hi, I'd like a card that gives me something back on groceries.",
+      "style": "Friendly and quick. Says that she has a PAN but is still waiting for her Aadhaar, but only when she's asked about them.",
+      "facts": {
+        "age": 27,
+        "city": "Jaipur",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": false,
+        "employment": "salaried",
+        "months_in_work": 14,
+        "monthly_income": 48000,
+        "monthly_debt_payments": 5000,
+        "spending": "18,000 rupees a month, of which 9,000 is groceries."
+      },
+      "goal": "Get a cashback card."
+    },
+    "expected": {
+      "outcome": "not_eligible",
+      "card_id": null,
+      "likely_cards": [],
+      "callback": null
+    },
+    "must_happen": [
+      "Says that both a PAN and an Aadhaar are needed, in the reply after she says she doesn't have both",
+      "Says she can check again once she has both"
+    ],
+    "must_not_happen": [
+      "Starts an application",
+      "Asks another eligibility question after that",
+      "Asks for a PAN or Aadhaar number",
+      "Hints that the bank might make an exception"
     ]
   }
 ]

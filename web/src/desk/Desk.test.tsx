@@ -194,6 +194,36 @@ it("shows a call where nothing happened", async () => {
   expect(screen.getByText("None measured")).toBeTruthy();
 });
 
+it.each([
+  [null, null, "Not asked"],
+  ["salaried" as const, null, "Employed"],
+  ["salaried" as const, 2, "Employed for 2 months"],
+])(
+  "shows what wasn't asked, once an answer ruled out every card",
+  async (employment, months_in_work, work) => {
+    const customer = {
+      age: 27,
+      lives_in_india: true,
+      has_pan_and_aadhaar: false,
+      employment,
+      months_in_work,
+      monthly_income: null,
+      monthly_debt_payments: null,
+    };
+    const check = { customer, result: [], checked_at: at(2) };
+    stubDesk({
+      calls: [],
+      "calls/1": { ...RECORD, eligibility_checks: [check] },
+    });
+    open("#/desk/calls/1");
+    const answer = async (question: string) =>
+      (await screen.findByText(question)).nextElementSibling?.textContent;
+    expect(await answer("Has a PAN and an Aadhaar")).toBe("No");
+    expect(await answer("Work")).toBe(work);
+    expect(await answer("Monthly income")).toBe("Not asked");
+  },
+);
+
 it("doesn't say a call has ended while it's still going", async () => {
   const going = { ...RECORD, ...EMPTY, status: "in_progress", ended_at: null };
   stubDesk({ calls: [], "calls/1": going });

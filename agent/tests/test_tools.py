@@ -201,6 +201,26 @@ async def test_each_card_that_is_not_likely_comes_with_its_reason():
     assert "income" in result[1]
 
 
+async def test_she_stops_asking_once_no_card_is_possible():
+    so_far = {**dict.fromkeys(ASHA), "age": 27, "has_pan_and_aadhaar": False}
+    async with Line(
+        calls("check_eligibility", customer=so_far), says("You need both.")
+    ) as line:
+        await line.say("I don't have an Aadhaar.")
+        result = line.tool_result()
+    assert "You need both a PAN and an Aadhaar for our cards." in result
+    assert "Don't ask them anything else for this check" in result
+
+
+async def test_she_carries_on_asking_while_a_card_is_possible():
+    so_far = {**dict.fromkeys(ASHA), "age": 27, "monthly_income": 30000}
+    async with Line(
+        calls("check_eligibility", customer=so_far), says("Do you live in India?")
+    ) as line:
+        await line.say("I earn 30,000.")
+        assert "I still need these answers: lives in india" in line.tool_result()
+
+
 async def test_she_has_exactly_the_seven_tools_in_the_plan():
     async with Line(says("Hello.")) as line:
         await line.say("Hi")

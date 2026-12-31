@@ -1,5 +1,8 @@
 """Check what Claude is sent."""
 
+from collections.abc import Iterator
+from typing import Any
+
 import pytest
 
 from agent.tests.line import Line
@@ -45,6 +48,24 @@ async def test_a_holiday_isnt_offered_for_a_callback(monkeypatch):
         await line.say("Hi")
     days = line.claude.requests[0]["messages"][0]["content"][0]["text"]
     assert "Monday 25 January 2027 (2027-01-25), Wednesday 27 January 2027" in days
+
+
+def parts_of(schema: Any) -> Iterator[dict[str, Any]]:
+    """Return a schema and every schema inside it."""
+    if isinstance(schema, dict):
+        yield schema
+    for part in schema.values() if isinstance(schema, dict) else schema:
+        if isinstance(part, dict | list):
+            yield from parts_of(part)
+
+
+async def test_a_list_of_choices_has_one_type_because_claude_refuses_two():
+    async with Line(says("Hello.")) as line:
+        await line.say("Hi")
+    tools = line.claude.requests[0]["tools"]
+    choices = [part for part in parts_of(tools) if "enum" in part]
+    assert choices
+    assert all(isinstance(part["type"], str) for part in choices)
 
 
 async def test_claude_gets_every_record_but_not_the_key_facts_to_reword():

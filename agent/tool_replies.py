@@ -17,6 +17,11 @@ EXPLAIN_MOVING = (
     "If they owe money on another bank's card, explain moving it to this one as you "
     "recommend it: the fee, the months without interest and the rate after that."
 )
+NOT_ELIGIBLE = (
+    "No card is possible, so the check is over. Don't ask them anything else for this "
+    "check. Tell them now that they're not eligible at the moment, why, and whether "
+    "that could change with time."
+)
 GOODBYE_CUT_SHORT = (
     "The customer spoke before the goodbye finished. Carry on with the call."
 )
@@ -90,11 +95,14 @@ def cards_checked(
     checks: list[dict[str, Any]], cards: dict[str, dict[str, Any]]
 ) -> str:
     """Give each card a line of its own, with the reason if it isn't likely."""
-    return "\n".join(
+    lines = [
         f"{cards[check['card_id']]['name']}: "
         + ("likely" if check["likely"] else f"not at the moment. {check['reason']}")
         for check in checks
-    )
+    ]
+    if not any(check["likely"] for check in checks):
+        lines.append(NOT_ELIGIBLE)
+    return "\n".join(lines)
 
 
 def key_facts_read(script: str) -> str:

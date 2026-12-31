@@ -53,12 +53,13 @@ What Opus 5.6 needs from our code, in case we switch. The first five return an e
 5. **30-day data retention**, unless Anthropic has made your organization exempt.
 6. **Thinking counts toward `max_tokens`.** We allow 2,048, so a short reply isn't cut off.
 7. **Prompt caching.** `caching="ephemeral"` keeps the bank's records cached between turns, which cuts their cost by 95% from the second turn.
+8. **A list of choices in a tool can't also be null**, unless the choices are a type of their own. Claude refuses the whole request, so every reply fails. That's why `Employment` in `agent/tool_inputs.py` is a class.
 
 **One connection to Claude lasts the whole call.** LiveKit starts a reply as soon as it thinks the customer has finished, and drops it if they go on. Over HTTP/1.1 that closes the connection, and the real reply waits for a new one. So `agent/voice.py` uses HTTP/2, which needs the small `h2` package that `httpx2[http2]` brings in. It also gives up on a new connection after 1 second, not 5, and tries 3 more times. HTTP/2's debug log shows every header, including the Claude key, so `agent/logs.py` turns it off.
 
-Haiku 5.5 refuses 1 and 4 too, and 6 also applies to it. Caching works the same way and cuts the cost by 90%.
+Haiku 5.5 refuses 1, 4 and 8 too, and 6 also applies to it. Caching works the same way and cuts the cost by 90%.
 
-`agent/tests/test_prompt.py` checks 1 to 4 on the exact request we send, for both models.
+`agent/tests/test_prompt.py` checks 1 to 4 and 8 on the exact request we send, for both models.
 
 ## What it costs
 

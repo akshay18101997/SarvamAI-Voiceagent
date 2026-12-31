@@ -1,5 +1,6 @@
 """What Claude fills in when Lakshmi uses a tool. Claude sees every word of it."""
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
@@ -15,23 +16,32 @@ CardId = Annotated[str, Field(description="The card's id in the records.")]
 Mobile = Annotated[str, Field(description="Their Indian mobile number.")]
 
 
-class Customer(BaseModel):
-    """What the customer said about themselves."""
+# Claude refuses a list of choices that can also be null, unless it's its own type.
+class Employment(StrEnum):
+    """Whether they work for someone else or for themselves."""
 
-    age: Annotated[int, Field(description="Their age in years.")]
-    lives_in_india: bool
+    SALARIED = "salaried"
+    SELF_EMPLOYED = "self_employed"
+
+
+class Customer(BaseModel):
+    """What the customer has said about themselves so far. Use null for the rest."""
+
+    age: Annotated[int | None, Field(description="Their age in years.")]
+    lives_in_india: bool | None
     has_pan_and_aadhaar: Annotated[
-        bool, Field(description="Whether they have both a PAN and an Aadhaar.")
+        bool | None, Field(description="Whether they have both a PAN and an Aadhaar.")
     ]
-    employment: Literal["salaried", "self_employed"]
+    employment: Employment | None
     months_in_work: Annotated[
-        int, Field(description="Months in this job, or running this business.")
+        int | None, Field(description="Months in this job, or running this business.")
     ]
     monthly_income: Annotated[
-        float, Field(description="Their fixed monthly income in rupees.")
+        float | None, Field(description="Their fixed monthly income in rupees.")
     ]
     monthly_debt_payments: Annotated[
-        float, Field(description="Rupees they pay each month on loans and cards.")
+        float | None,
+        Field(description="Rupees they pay each month on loans and cards."),
     ]
 
 
@@ -122,7 +132,7 @@ class Ending(BaseModel):
         Field(
             description="Where they ended up on a card. "
             "no_card_available: the check found none for them, or a rule about who "
-            "can have a card leaves them out. "
+            "can have a card leaves them out, even if they'll try again later. "
             "said_no: they turned a card or an offer down, or what they have suits "
             "them better. "
             "undecided: they'll think about it, or no card was discussed."

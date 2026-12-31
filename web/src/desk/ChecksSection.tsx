@@ -2,7 +2,20 @@ import { clock, plural, rupees } from "../shared/format";
 import { Pairs } from "../shared/Pairs";
 import type { CallRecord, EligibilityCheck } from "../types";
 
+type Customer = EligibilityCheck["customer"];
+
+const NOT_ASKED = "Not asked";
 const yesOrNo = (answer: boolean) => (answer ? "Yes" : "No");
+
+function shown<Answer>(answer: Answer | null, say: (answer: Answer) => string) {
+  return answer === null ? NOT_ASKED : say(answer);
+}
+
+function work({ employment, months_in_work: months }: Customer) {
+  if (employment === null) return NOT_ASKED;
+  const kind = employment === "salaried" ? "Employed" : "Self employed";
+  return months === null ? kind : `${kind} for ${plural(months, "month")}`;
+}
 
 /** The eligibility checks on a call, and the key facts that were heard. */
 export function ChecksSection({ call }: Readonly<{ call: CallRecord }>) {
@@ -34,19 +47,23 @@ interface CheckProps {
 
 function Check({ check, name }: Readonly<CheckProps>) {
   const { customer, result } = check;
-  const work =
-    customer.employment === "salaried" ? "Employed" : "Self employed";
   return (
     <>
       <h3>What the customer said at {clock(check.checked_at)}</h3>
       <Pairs
         pairs={[
-          ["Age", String(customer.age)],
-          ["Lives in India", yesOrNo(customer.lives_in_india)],
-          ["Has a PAN and an Aadhaar", yesOrNo(customer.has_pan_and_aadhaar)],
-          ["Work", `${work} for ${plural(customer.months_in_work, "month")}`],
-          ["Monthly income", rupees(customer.monthly_income)],
-          ["Monthly loans and cards", rupees(customer.monthly_debt_payments)],
+          ["Age", shown(customer.age, String)],
+          ["Lives in India", shown(customer.lives_in_india, yesOrNo)],
+          [
+            "Has a PAN and an Aadhaar",
+            shown(customer.has_pan_and_aadhaar, yesOrNo),
+          ],
+          ["Work", work(customer)],
+          ["Monthly income", shown(customer.monthly_income, rupees)],
+          [
+            "Monthly loans and cards",
+            shown(customer.monthly_debt_payments, rupees),
+          ],
         ]}
       />
       <h3>Cards</h3>

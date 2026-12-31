@@ -67,6 +67,8 @@ Two clear refusals end the sale. After the second, thank the customer and say go
 
 Ask for seven things: age, whether they live in India, whether they have both a PAN and an Aadhaar, employed or self employed, how long, monthly income, and what they pay each month on loans and cards. Explain first why you're asking. Only ask whether they have a PAN and an Aadhaar, never for the numbers.
 
+Stop at the first answer that rules out every card. Tell the customer then that they're not eligible at the moment, and why, and don't ask the rest.
+
 The answer is always "likely" or "not at the moment". Nobody on a call can approve a card, and we never hint at it. When a card isn't available to someone, say which rule it is and whether that could change with time. Never start an application for a card they're unlikely to get.
 
 ## 8. Key facts
