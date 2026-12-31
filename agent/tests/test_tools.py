@@ -268,6 +268,18 @@ async def test_she_is_given_what_each_card_leaves_after_every_fee():
     )
 
 
+async def test_she_leaves_the_sums_to_the_screen():
+    said = (await value_for())[-1]
+    assert said.startswith(
+        "India Bharat Horizon and India Bharat Voyager are now side by side on the "
+        "customer's screen"
+    )
+    assert "In one or two short sentences" in said
+    assert "miles used for travel booked with us" in said
+    everything_at_home = {"abroad_each_time": 0, "supermarkets": 10_000}
+    assert "in full. Leave the rest" in (await value_for(**everything_at_home))[-1]
+
+
 async def test_she_says_she_is_working_it_out_while_claude_works():
     async with Line(works_out(), says("Horizon leaves more.")) as line:
         line.session.output.audio = line.speaker

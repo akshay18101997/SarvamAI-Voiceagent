@@ -87,12 +87,35 @@ export interface Callback extends Consent {
   topic: string;
 }
 
+/** What a card earns and costs in a year, in rupees. The fees include GST. */
+export interface CardValue {
+  card_id: string;
+  name: string;
+  miles: number;
+  earned: number;
+  annual_fee: number;
+  fee_waived: boolean;
+  fee_abroad: number;
+  left: number;
+}
+
+export interface Comparison {
+  spent: number;
+  spent_abroad: number;
+  currency_abroad: string;
+  rupees_to_one: number;
+  /** Null when everything is in rupees. */
+  rate_from: string | null;
+  cards: CardValue[];
+}
+
 type Status = "waiting" | "in_progress" | "ended";
 
 export interface CallView {
   status: Status;
   broke_down: boolean;
   card: Card | null;
+  comparison: Comparison | null;
   details: Details | null;
   can_type_details: boolean;
   application: Application | null;

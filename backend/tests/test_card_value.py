@@ -7,8 +7,14 @@ import pytest
 from backend import exchange_rates
 from backend.exchange_rates import ExchangeRate
 from backend.records import BANK, CARDS
-from backend.rules.card_value import MonthlySpending, Spending, compare, value_of
-from backend.tests.line import Line
+from backend.rules.card_value import (
+    MonthlySpending,
+    Spending,
+    compare,
+    side_by_side,
+    value_of,
+)
+from backend.tests.line import ASHA, Line
 
 
 def spending(**amounts: float) -> MonthlySpending:
@@ -34,7 +40,7 @@ def value(card_id: str, **amounts: float):
 )
 def test_a_lakh_a_month_abroad(card_id, figures):
     names = ("miles", "earned", "annual_fee", "fee_abroad", "left")
-    worked_out = value(card_id, abroad=100_000).model_dump(exclude={"card_id"})
+    worked_out = value(card_id, abroad=100_000).model_dump(include=set(names))
     assert worked_out == pytest.approx(dict(zip(names, figures, strict=True)))
 
 
@@ -44,6 +50,7 @@ def test_a_lakh_a_month_abroad(card_id, figures):
 def test_the_annual_fee_is_waived_from_the_spending_in_the_records(in_india, fee):
     worked_out = value("IB-HORIZON", abroad=100_000, other_in_india=in_india)
     assert worked_out.annual_fee == pytest.approx(fee)
+    assert worked_out.fee_waived == (fee == 0)
 
 
 @pytest.mark.parametrize(
@@ -67,6 +74,23 @@ def test_the_card_that_leaves_the_most_comes_first():
     assert [each.left for each in values] == sorted(
         (each.left for each in values), reverse=True
     )
+
+
+@pytest.mark.parametrize(
+    ("on_screen", "ruled_out", "two"),
+    [
+        (None, set(), ["IB-HORIZON", "IB-VOYAGER"]),
+        ("IB-HORIZON", set(), ["IB-HORIZON", "IB-VOYAGER"]),
+        ("IB-VOYAGER", set(), ["IB-HORIZON", "IB-VOYAGER"]),
+        ("IB-EVERYDAY", set(), ["IB-HORIZON", "IB-EVERYDAY"]),
+        ("IB-VOYAGER", {"IB-HORIZON"}, ["IB-VOYAGER", "IB-EVERYDAY"]),
+        ("IB-HORIZON", {"IB-HORIZON"}, ["IB-HORIZON", "IB-VOYAGER"]),
+    ],
+)
+def test_the_card_on_the_screen_goes_beside_the_best_other(on_screen, ruled_out, two):
+    values = compare(BANK.cards, spending(abroad=100_000), BANK.company)
+    chosen = side_by_side(values, on_screen, ruled_out)
+    assert [each.card_id for each in chosen] == two
 
 
 def test_every_kind_of_spending_in_the_records_is_counted():
@@ -109,13 +133,36 @@ def test_an_amount_in_dollars_is_turned_into_rupees(monkeypatch):
     assert worked_out["cards"][0] == pytest.approx(
         {
             "card_id": "IB-HORIZON",
+            "name": "India Bharat Horizon",
             "miles": 3_312_000,
             "earned": 49_680,
             "annual_fee": 0,
+            "fee_waived": True,
             "fee_abroad": 15_292.8,
             "left": 34_387.2,
         }
     )
+
+
+def test_the_callers_page_compares_two_cards_as_the_call_goes_on():
+    line = Line()
+
+    def compared() -> list[str] | None:
+        comparison = line.page()["comparison"]
+        return comparison and [card["card_id"] for card in comparison["cards"]]
+
+    assert compared() is None
+    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "abroad_each_time": 72_000}
+    worked_out = line.lakshmi("value", **in_rupees).json()
+    assert worked_out["on_screen"] == ["India Bharat Horizon", "India Bharat Voyager"]
+    assert compared() == ["IB-HORIZON", "IB-VOYAGER"]
+    assert line.page()["comparison"]["spent"] == 1_344_000
+    line.lakshmi("card", card_id="IB-EVERYDAY")
+    assert compared() == ["IB-HORIZON", "IB-EVERYDAY"]
+    line.lakshmi("eligibility", **ASHA)  # Not enough income for Horizon.
+    assert compared() == ["IB-VOYAGER", "IB-EVERYDAY"]
+    line.lakshmi("value", **{**in_rupees, "abroad_each_time": 0})
+    assert line.page()["comparison"]["spent"] == 480_000
 
 
 def test_a_currency_without_a_rate_is_asked_for_in_rupees():

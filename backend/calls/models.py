@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, StrictBool, StringConstraints
 
 from backend.records import CARDS
+from backend.rules.card_value import CardValue
 from backend.rules.consent import Agreement
 from backend.rules.contact_details import email_address, full_name, indian_mobile
 from backend.rules.private_numbers import mask
@@ -69,6 +70,17 @@ class CardChoice(BaseModel):
     """The card Lakshmi is talking about."""
 
     card_id: CardId
+
+
+class ValueOfCards(BaseModel):
+    """A year with some cards, the best first, and the exchange rate that was used."""
+
+    spent: float
+    spent_abroad: float
+    currency_abroad: str
+    rupees_to_one: float
+    rate_from: dt.date | None
+    cards: list[CardValue]
 
 
 class Details(BaseModel):

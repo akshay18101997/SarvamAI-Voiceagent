@@ -76,12 +76,42 @@ const blank: CallView = {
   status: "in_progress",
   broke_down: false,
   card: null,
+  comparison: null,
   details: null,
   can_type_details: false,
   application: null,
   application_card: null,
   callback: null,
   bank,
+};
+export const comparison = {
+  spent: 1_344_000,
+  spent_abroad: 864_000,
+  currency_abroad: "USD",
+  rupees_to_one: 90,
+  rate_from: "2027-01-11",
+  cards: [
+    {
+      card_id: "IB-HORIZON",
+      name: "India Bharat Horizon",
+      miles: 3_312_000,
+      earned: 49_680,
+      annual_fee: 0,
+      fee_waived: true,
+      fee_abroad: 15_292.8,
+      left: 34_387.2,
+    },
+    {
+      card_id: "IB-VOYAGER",
+      name: "India Bharat Voyager",
+      miles: 2_208_000,
+      earned: 33_120,
+      annual_fee: 3_538.82,
+      fee_waived: false,
+      fee_abroad: 20_390.4,
+      left: 9_190.78,
+    },
+  ],
 };
 export const saved = {
   card: horizon,

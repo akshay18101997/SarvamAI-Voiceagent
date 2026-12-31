@@ -48,13 +48,17 @@ export function shortTime(at: string) {
   return `${SHORT_DAY.format(new Date(at))}, ${clock(at)}`;
 }
 
+export function onlyDay(at: string) {
+  return DAY.format(new Date(at));
+}
+
 export function clock(at: string) {
   return CLOCK.format(new Date(at));
 }
 
 export function fullTime(at: string) {
   const day = new Date(at);
-  return `${WEEKDAY.format(day)}, ${DAY.format(day)}, ${clock(at)}`;
+  return `${WEEKDAY.format(day)}, ${onlyDay(at)}, ${clock(at)}`;
 }
 
 export function length(from: string, to: string) {

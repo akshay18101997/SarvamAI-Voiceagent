@@ -25,13 +25,11 @@ NOT_ELIGIBLE = (
     "check. Tell them now that they're not eligible at the moment, why, and whether "
     "that could change with time."
 )
-HOW_TO_GIVE_THE_VALUE = (
-    "Give these figures as they are, for the card or two you're talking about. When "
-    "you say what a card earns, give each of its fees and what it leaves as well, so "
-    "that it adds up. Say that they're estimates for someone who pays in full, and "
-    "that miles are only worth this on travel booked with us. Welcome offers aren't "
-    "counted. The figures are right, so never work one out again or take one back, "
-    "and don't mention a tool."
+LEAVE_THE_REST = (
+    "Leave the rest to the screen. If they ask how it adds up, or can't see it, give "
+    "what a card earns along with each of its fees and what it leaves. Welcome offers "
+    "aren't counted. The figures are right, so never work one out again or take one "
+    "back, and don't mention a tool."
 )
 GOODBYE_CUT_SHORT = (
     "The customer spoke before the goodbye finished. Carry on with the call."
@@ -137,6 +135,19 @@ def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
     return f"{card['name']} {result} {in_words(abs(left))}: {', '.join(parts)}."
 
 
+def how_to_give(value: dict[str, Any]) -> str:
+    """Say which cards are on the screen, and how little to say about them."""
+    names = value["on_screen"]
+    miles = any(card["miles"] for card in value["cards"] if card["name"] in names)
+    travel = ", with the miles used for travel booked with us" if miles else ""
+    return (
+        f"{' and '.join(names)} are now side by side on the customer's screen, with "
+        "what they earn and each fee. In one or two short sentences, say what each of "
+        "those leaves in a year after its fees and which comes out ahead, and that "
+        f"it's an estimate if they pay in full{travel}. {LEAVE_THE_REST}"
+    )
+
+
 def value_worked_out(
     value: dict[str, Any], spending: Spending, cards: dict[str, dict[str, Any]]
 ) -> str:
@@ -151,11 +162,10 @@ def value_worked_out(
         day = datetime.fromisoformat(value["rate_from"])
         lines.append(
             f"That's at {value['rupees_to_one']:.4g} rupees to one "
-            f"{spending.currency_abroad}, the rate on {day:%d %B}. Say so, and that "
-            "the rate on the day will differ."
+            f"{spending.currency_abroad}, the rate on {day:%d %B}. Say that rate."
         )
     lines += [year_with(cards[each["card_id"]], each) for each in value["cards"]]
-    return "\n".join([*lines, HOW_TO_GIVE_THE_VALUE])
+    return "\n".join([*lines, how_to_give(value)])
 
 
 def cards_checked(

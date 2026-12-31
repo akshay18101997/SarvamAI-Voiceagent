@@ -21,7 +21,7 @@ Everything that calls the Claude API uses Haiku 5.5 and no other model. Phase 1 
 Tables are created by `backend/database.py` with Python's built-in `sqlite3` and no ORM.
 
 - The database is `backend/india_bharat.db`, which git ignores. `INDIA_BHARAT_DB` sets another path, so the tests, the end-to-end run and the evaluations each get their own.
-- It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
+- It holds only what calls produce: `calls`, `turns`, `eligibility_checks`, `values_worked_out`, `key_facts_read`, `applications` and `callbacks`. The bank's records never change during a call, so the backend reads them from `data/` once at startup.
 - Every time is India time. The backend uses `ZoneInfo` with the time zone in `data/company.json`, `Asia/Kolkata`, whatever the computer's clock is set to, and saves times with `+05:30`.
 - Calls are deleted 7 days after they were made, with everything saved on them. The backend checks every hour, and whenever a call is made or read.
 - Each request does all of its work in one transaction, and requests that arrive together take turns. So two callers can't both take the last free line.
@@ -166,14 +166,14 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 |---|---|---|---|
 | `GET /api/health` | `health` | anyone | Check that the backend is running |
 | `POST /api/calls` | `create_call` | caller | Create a call and ask Lakshmi to join it |
-| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card and the details on screen, whether details can be typed, the application or callback, and the bank's settings. Lakshmi reads typed details here too |
+| `GET /api/calls/{call_id}` | `get_call` | caller | The call's status, the card, the two cards side by side and the details on screen, whether details can be typed, the application or callback, and the bank's settings. Lakshmi reads typed details here too |
 | `GET /api/knowledge` | `get_knowledge` | Lakshmi | The instructions, cards, FAQ, objections, settings and scripts, and the time in India |
 | `POST /api/calls/{call_id}/start` | `start_call` | Lakshmi | Mark the call in progress |
 | `POST /api/calls/{call_id}/turns` | `add_turn` | Lakshmi | Save one thing said: its place in the call, who, the text, and how long the customer waited |
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
 | `POST /api/calls/{call_id}/typed-details` | `type_details` | caller | Put the details the customer typed on their screen, without saving them. 422 names the fields that are wrong |
 | `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them. 409 when they'd replace typed ones she hasn't read back |
-| `POST /api/calls/{call_id}/value` | `work_out_value` | Lakshmi | Work out a year with every card on what the customer spends, the best first. 409 when there's no exchange rate for their currency. Saves nothing |
+| `POST /api/calls/{call_id}/value` | `work_out_value` | Lakshmi | Work out a year with every card on what the customer spends, the best first. Saves it, and says which two cards that puts side by side on the caller's screen. 409 when there's no exchange rate for their currency |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
@@ -557,9 +557,9 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 
 ### Phase 16: Show the sums, and say less
 
-- [ ] The page shows two cards side by side: what each earns in a year, each fee and what's left. One is the card on the screen, and the other is the best of the rest. A card the check has ruled out isn't offered as the other
-- [ ] The page gives the exchange rate and its date, and says that these are estimates and what they assume
-- [ ] Aloud, she says only what each card leaves, which comes out ahead and what that assumes. She gives the parts when she's asked
+- [x] The page shows two cards side by side: what each earns in a year, each fee and what's left. One is the card on the screen, and the other is the best of the rest. A card the check has ruled out isn't offered as the other
+- [x] The page gives the exchange rate and its date, and says that these are estimates and what they assume
+- [ ] Aloud, she says only what each card leaves, which comes out ahead and what that assumes. She gives the parts when she's asked. She's told to, and only a run with the real Claude can show that she does. CNV-027 now asks whether the annual fee would apply, because she no longer lists each fee unasked
 
 ### Phase 17: Help the team read calls
 

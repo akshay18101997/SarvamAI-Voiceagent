@@ -74,37 +74,59 @@ td:last-child {
   padding-right: 0;
 }
 
-/* A phone is too narrow for the table, so each call gets a block with labels. */
+.sums :is(th, td) {
+  vertical-align: top;
+}
+
+.sums :is(td, thead th) {
+  text-align: right;
+}
+
+.sums tbody td {
+  font-family: var(--mono-font);
+}
+
+.sums tbody th {
+  font-weight: 400;
+}
+
+.sums tbody tr:last-child :is(th, td) {
+  font-weight: 600;
+}
+
+/* A phone is too narrow for the list of calls, so each one gets a block with labels. */
 @media (width < 48rem) {
-  thead {
-    display: none;
-  }
+  .calls {
+    thead {
+      display: none;
+    }
 
-  tbody,
-  tr {
-    display: grid;
-    gap: 0.75rem;
-  }
+    tbody,
+    tr {
+      display: grid;
+      gap: 0.75rem;
+    }
 
-  tr {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 1rem;
-    border-radius: 1rem;
-    background: var(--page);
-  }
+    tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 1rem;
+      border-radius: 1rem;
+      background: var(--page);
+    }
 
-  td {
-    padding: 0;
-  }
+    td {
+      padding: 0;
+    }
 
-  td[data-label]::before {
-    display: block;
-    color: var(--quiet-ink);
-    content: attr(data-label);
-    font-size: 0.875rem;
-  }
+    td[data-label]::before {
+      display: block;
+      color: var(--quiet-ink);
+      content: attr(data-label);
+      font-size: 0.875rem;
+    }
 
-  td:last-child {
-    align-self: end;
+    td:last-child {
+      align-self: end;
+    }
   }
 }

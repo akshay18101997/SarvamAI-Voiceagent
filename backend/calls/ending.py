@@ -22,6 +22,7 @@ from backend.rules.customer_names import hide_customer
 SAVED_ON_A_CALL = [
     "turns",
     "eligibility_checks",
+    "values_worked_out",
     "key_facts_read",
     "applications",
     "callbacks",

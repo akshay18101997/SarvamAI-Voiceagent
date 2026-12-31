@@ -41,6 +41,13 @@ CREATE TABLE IF NOT EXISTS eligibility_checks (
     checked_at TEXT NOT NULL
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS values_worked_out (
+    value_id INTEGER PRIMARY KEY,
+    call_id TEXT NOT NULL REFERENCES calls,
+    value TEXT NOT NULL,
+    worked_out_at TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS key_facts_read (
     call_id TEXT NOT NULL REFERENCES calls,
     card_id TEXT NOT NULL,

@@ -18,6 +18,7 @@ def test_it_holds_only_what_calls_produce():
             "calls",
             "turns",
             "eligibility_checks",
+            "values_worked_out",
             "key_facts_read",
             "applications",
             "callbacks",

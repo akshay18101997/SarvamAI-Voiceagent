@@ -67,9 +67,11 @@ class CardValue(BaseModel):
     """What a card earns and costs in a year, in rupees. The fees include GST."""
 
     card_id: str
+    name: str
     miles: float
     earned: float
     annual_fee: float
+    fee_waived: bool
     fee_abroad: float
     left: float
 
@@ -105,9 +107,11 @@ def value_of(card: Card, spent: MonthlySpending, company: Company) -> CardValue:
     fee_abroad = spent.abroad * MONTHS * percent_abroad / 100 * with_gst
     return CardValue(
         card_id=card.card_id,
+        name=card.name,
         miles=miles,
         earned=earned,
         annual_fee=annual_fee,
+        fee_waived=waived,
         fee_abroad=fee_abroad,
         left=earned - annual_fee - fee_abroad,
     )
@@ -119,3 +123,17 @@ def compare(
     """Work out every card, with the one that leaves the most first."""
     values = [value_of(card, spent, company) for card in cards]
     return sorted(values, key=lambda value: value.left, reverse=True)
+
+
+def side_by_side(
+    values: list[CardValue], on_screen: str | None, ruled_out: set[str]
+) -> list[CardValue]:
+    """Return the card on the customer's screen and the best of the rest, in order.
+
+    A card they can't have isn't offered as the other one.
+    """
+    shown = [value for value in values if value.card_id == on_screen]
+    possible = [value for value in values if value.card_id not in ruled_out]
+    others = [value for value in possible if value.card_id != on_screen]
+    two = [*shown, *others][:2]
+    return [value for value in values if value in two]

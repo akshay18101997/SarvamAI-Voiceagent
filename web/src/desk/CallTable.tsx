@@ -38,7 +38,7 @@ function CallRow({ call }: Readonly<{ call: CallSummary }>) {
 
 export function CallTable({ calls }: Readonly<{ calls: CallSummary[] }>) {
   return (
-    <table>
+    <table className="calls">
       <thead>
         <tr>
           {[...COLUMNS, "File"].map((name) => (

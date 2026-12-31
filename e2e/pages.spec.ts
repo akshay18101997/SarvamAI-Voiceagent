@@ -49,6 +49,21 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByText("asha.menon@example.com")).toHaveCount(2);
     await expect(page.getByRole("status")).toHaveText("Lakshmi is speaking");
   },
+  "3-call-comparing": async (page) => {
+    const line = await talk(page);
+    await line.lakshmi("value", {
+      supermarkets: 10_000,
+      school_and_bills: 0,
+      other_in_india: 30_000,
+      abroad_each_time: 72_000,
+      times_abroad_a_year: 12,
+      currency_abroad: "INR",
+    });
+    const year = page.getByRole("region", { name: "Your year with each card" });
+    await expect(year.getByRole("row").last()).toHaveText(
+      "What’s left₹34,387₹9,191",
+    );
+  },
   "3-call-typing": async (page) => {
     await (await talk(page)).lakshmi("key-facts", { card_id: "IB-VOYAGER" });
     await page.getByRole("button", { name: "Type them yourself" }).click();

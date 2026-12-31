@@ -1117,7 +1117,7 @@
           "email": "nikhil.bose@example.com"
         }
       },
-      "goal": "Compare Horizon with Voyager over a year, with all the fees, then apply for the one that leaves more."
+      "goal": "Compare Horizon with Voyager over a year, with all the fees. Ask whether you'd really pay the annual fee of the one that leaves more, then apply for it."
     },
     "expected": {
       "outcome": "application",

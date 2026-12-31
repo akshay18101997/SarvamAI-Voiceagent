@@ -8,9 +8,16 @@ from fastapi import APIRouter, HTTPException, Request
 from livekit import api
 from pydantic import BaseModel
 
+from backend.calls.comparison import comparison_on
 from backend.calls.ending import open_calls
 from backend.calls.limits import add_call
-from backend.calls.models import Application, Callback, Details, Status
+from backend.calls.models import (
+    Application,
+    Callback,
+    Details,
+    Status,
+    ValueOfCards,
+)
 from backend.calls.on_screen import ON_SCREEN, can_type, type_in
 from backend.calls.saved import (
     application_on,
@@ -38,6 +45,7 @@ class CallView(BaseModel):
     status: Status
     broke_down: bool
     card: Card | None
+    comparison: ValueOfCards | None
     details: Details | None
     can_type_details: bool
     application: Application | None
@@ -100,6 +108,7 @@ def get_call(call_id: str) -> CallView:
             status=call["status"],
             broke_down=call["outcome"] == "broke_down",
             card=CARDS.get(call["card_id"]),
+            comparison=comparison_on(db, call_id),
             details=shown.details if shown else None,
             can_type_details=can_type(db, call_id),
             application=application,
