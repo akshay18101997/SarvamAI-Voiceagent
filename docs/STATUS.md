@@ -6,11 +6,11 @@ The caller sees the card, their details and the reference number on the page as 
 
 A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is done except for two things. All 18 security calls should pass, and between 15 and 17 do: the owner accepted 17 on December 30, 2026. The three voice calls are on hold, as the owner decided the same day. The first 8 held-out callers were run once, and 3 of them passed every check.
 
-Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. She has joined one short call there, but nobody has confirmed that she answered a question on it. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
+Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. The owner's test call there on December 31 went well. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
 
 The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
 
-Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the owner's test call and the five voice calls, which wait for LiveKit's free speech to start again on January 1.
+Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
 
 ## What's built
 
@@ -256,7 +256,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
-- **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1. Three calls on December 31 ended within two seconds each because of it.
+- **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
 - **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. Six test customers were tried with it, but not all 26, the security customers or the consent replies.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
