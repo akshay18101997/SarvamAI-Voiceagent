@@ -507,7 +507,8 @@ LiveKit still carries the call. Only hearing and the voice move to Deepgram, thr
 - [ ] **(person)** Talk to her with Deepgram: she sounds right, spells out an email clearly, and hears Indian names and mobile numbers. `docs/STATUS.md` has the reply times. On December 31, 2026, the owner tried Priya's voice, then chose Meena's. She took down a name and a mobile correctly. An email hasn't been tried
 - [x] When she shows a card, she's told that it replaces the one before it. On a call on December 31, 2026, she said two were on the screen
 - [x] The opening and the notice on every page call the bank fictitious, in the owner's words
-- [ ] Release it: push, update Render, update Lakshmi, then give her the key
+- [x] Release it: push, update Render, update Lakshmi, then give her the key. Done on December 31, 2026, from commit `fa6d624`
+- [ ] **(person)** One short call on the public address, where she answers with Deepgram
 - [x] `npm run check` passes
 
 ## Not in this plan
