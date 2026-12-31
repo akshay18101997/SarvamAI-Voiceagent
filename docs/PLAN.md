@@ -531,7 +531,7 @@ The backend still decides. It takes the answers so far, and when they rule out e
 
 ### Phase 14: Work out what a card is worth
 
-On December 31, 2026, the owner asked on a live call whether Horizon was worth its fee. Lakshmi did the sums in her head and changed her answer three times. She was ten times too low at first, then right, then wrong again about Voyager. She also couldn't take an amount in dollars. The owner asked for a calculator and for exchange rates.
+On December 31, 2026, the owner asked on a live call whether Horizon was worth its fee. Lakshmi did the sums in her head and changed her answer twice. She was ten times too low at first, then right, then wrong again about Voyager. She also couldn't take an amount in dollars. The owner asked for a calculator and for exchange rates.
 
 - [x] The backend works out a year with every card: the rewards with their conditions and limits, the annual fee or its waiver, the foreign currency fee, GST, and what's left
 - [x] Amounts abroad can be for a month, a trip or a year, in any currency Frankfurter has. Lakshmi says the rate she used
