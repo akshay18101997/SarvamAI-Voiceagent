@@ -39,7 +39,7 @@ export function DetailsForm({ callId, details, onClose }: Readonly<Props>) {
 
   return (
     <form ref={form} noValidate onSubmit={(event) => void submit(event)}>
-      <p className="note">This is a demo. Please use made-up details.</p>
+      <p className="note">This is a demo. Please use fictitious details.</p>
       {FIELDS.map(([name, label, type]) => (
         <DetailField
           key={name}

@@ -24,7 +24,7 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
 | Speech to text | AssemblyAI, through LiveKit Inference | `assemblyai/assemblyai-stt-3-7-realtime-agent`, set to Indian English (`en-IN`) |
 | The brain | Claude Haiku 5.5, low effort | `claude-haiku-5-5`, or the model in `CLAUDE_MODEL` |
 | Text to speech | Inworld's Anjali voice, through LiveKit Inference | `inworld/inworld-tts-2`, at 1.1 times normal speed |
-| Backup for both speech services | Deepgram, straight from its servers in India | `nova-3` for hearing, set to `en-IN`, and `flux-priya-en` for the voice. Only with `DEEPGRAM_API_KEY` |
+| Backup for both speech services | Deepgram, straight from its servers in India | `nova-3` for hearing, set to `en-IN`, and `flux-meena-en` for the voice. Only with `DEEPGRAM_API_KEY` |
 | Test callers | Claude Haiku 5.5 plays the caller | `claude-haiku-5-5` |
 | Judging the test calls | The script checks the facts, and a separate helper reads the transcripts in Claude Code | no API calls |
 

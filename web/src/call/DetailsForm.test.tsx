@@ -56,7 +56,7 @@ it("starts with what Lakshmi took down, a reminder and no autofill", async () =>
   expect(box(/Full name/).value).toBe("Asha Menon");
   expect(document.activeElement).toBe(box(/Full name/));
   expect((await region("Your details")).textContent).toContain(
-    "This is a demo. Please use made-up details.",
+    "This is a demo. Please use fictitious details.",
   );
   for (const each of screen.getAllByRole("textbox"))
     expect(each.getAttribute("autocomplete")).toBe("off");

@@ -10,7 +10,7 @@ import {
 const { AGENT_API_KEY, DESK_PASSCODE, INDIA_BHARAT_DB } = process.env;
 
 export const DEMO =
-  "Demo only. India Bharat Bank is a made-up bank, not connected to Bharat Bank or any other real bank. Please don't give real personal details.";
+  "Demo only. India Bharat Bank is a fictitious bank, not connected to any real bank. Please don't give real personal details.";
 export const UNDERSTOOD = "I understand this is a demo and not a real bank";
 export const PASSCODE = DESK_PASSCODE ?? "";
 export const ASHA = {

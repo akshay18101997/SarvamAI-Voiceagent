@@ -212,7 +212,9 @@ The scores move by two or three calls from one run to the next without a clear c
 
 Two more calls on December 30, for Phase 5, had 39 replies with a median of 2.67 seconds and a slowest of 14.76. The connection to Claude dropped during them too.
 
-**Where the time goes**, in those two calls:
+**With Deepgram, after LiveKit's credit ran out:** two live calls on December 31, 2026. The first, with Priya's voice, had 7 replies with a median of 2.71 seconds and a slowest of 5.94. The second, with Meena's, had 10 with a median of 2.33 and a slowest of 5.05. Both miss the spec's two seconds.
+
+**Where the time goes**, in the two calls on December 30:
 
 | Part | A good reply | The 14.76 second reply |
 |---|---|---|
@@ -250,10 +252,11 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 ## Known gaps
 
-- **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says the two aren't connected.
+- **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1. Three calls on December 31 ended within two seconds each because of it.
-- **Nobody has talked to her through Deepgram yet.** On December 31, 2026, LiveKit refused with `429 MaxGatewayCredits`, and Deepgram spoke and heard in its place. That was without a call, and with a stand-in for Claude. How the voice sounds, and how well it hears Indian names and emails, isn't known. It isn't online either.
+- **The Deepgram backup isn't online yet.** It has worked in two calls on a laptop. Nobody has tried spelling out an email with it.
+- **She said two cards were on the screen when only one was.** The page shows one card at a time. On December 31, 2026, she said that Voyager and Horizon were both there, and the caller could see only Horizon.
 - **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.

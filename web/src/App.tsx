@@ -3,7 +3,7 @@ import { Caller } from "./call/Caller";
 import { Desk } from "./desk/Desk";
 
 const DEMO =
-  "Demo only. India Bharat Bank is a made-up bank, not connected to Bharat Bank or any other real bank. Please don't give real personal details.";
+  "Demo only. India Bharat Bank is a fictitious bank, not connected to any real bank. Please don't give real personal details.";
 
 function onHashChange(changed: () => void) {
   window.addEventListener("hashchange", changed);

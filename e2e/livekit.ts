@@ -6,7 +6,7 @@ type Said = [speaker: "Lakshmi" | "You", text: string];
 export const TALK: Said[] = [
   [
     "Lakshmi",
-    "Hello, I'm Lakshmi, the AI assistant for India Bharat Bank. This is a demo, and the bank is made up. Is now a good time?",
+    "Hello, I'm Lakshmi, the AI assistant for India Bharat Bank. This is a demo, and the bank is fictitious. Is now a good time?",
   ],
   ["You", "Yes. I'd like a card for travel."],
   ["Lakshmi", "How often do you travel in a year?"],

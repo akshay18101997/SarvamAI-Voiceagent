@@ -11,7 +11,7 @@ from livekit.plugins import deepgram
 SERVERS = "https://api.in.deepgram.com"
 STT_MODEL = "nova-3"
 STT_LANGUAGE = "en-IN"
-TTS_MODEL = "flux-priya-en"
+TTS_MODEL = "flux-meena-en"
 TTS_SPEED = 1.1
 # Each service is tried again before the next one, so trying them all again would only
 # leave the caller in silence.

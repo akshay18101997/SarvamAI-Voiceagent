@@ -91,7 +91,7 @@ async def test_deepgram_hears_indian_english_in_india_and_never_trains_on_it():
     assert hearing._opts.language == "en-IN"
     assert not hearing._opts.filler_words
     assert hearing._opts.numerals  # Numbers are hidden only when they're digits.
-    assert speaking._opts.model == "flux-priya-en"
+    assert speaking._opts.model == "flux-meena-en"
     assert speaking._opts.speed == voice.TTS_SPEED  # As fast as her usual voice.
     for service, address in [
         (hearing, hearing._opts.endpoint_url),
