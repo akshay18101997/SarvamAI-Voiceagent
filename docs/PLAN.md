@@ -501,7 +501,9 @@ LiveKit still carries the call. Only hearing and the voice move to Deepgram, thr
 - [x] When both services refuse, the call ends within seconds. With LiveKit's usual settings, it took 18 seconds of silence
 - [x] Without a Deepgram key, she works as before
 - [x] Deepgram's servers in India refuse a made-up key for hearing and for the voice, so the addresses are right
-- [ ] **(person)** Create a Deepgram account and key. `npm run check:keys` then shows a sentence that Deepgram said and heard, with the number in digits
+- [x] **(person)** Create a Deepgram account and key. `npm run check:keys` then shows a sentence that Deepgram said and heard, with the number in digits
+- [x] With LiveKit's credit really used up, her own speech settings move to Deepgram for hearing and for the voice. Tried on December 31, 2026, without a call and with a stand-in for Claude
+- [x] A mobile number is accepted as Deepgram writes it, with a space after every digit
 - [ ] **(person)** Talk to her with Deepgram: she sounds right, spells out an email clearly, and hears Indian names and mobile numbers. `docs/STATUS.md` has the reply times
 - [ ] Release it: push, update Render, update Lakshmi, then give her the key
 - [x] `npm run check` passes

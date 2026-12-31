@@ -24,6 +24,7 @@ def deepgrams_hearing() -> stt.STT:
     return deepgram.STT(
         model=STT_MODEL,
         language=STT_LANGUAGE,
+        filler_words=False,  # A yes is checked word for word, so "um" gets in the way.
         numerals=True,  # Numbers are only hidden from what's saved when they're digits.
         base_url=f"{SERVERS}/v1/listen",
         mip_opt_out=True,  # Deepgram doesn't train on the calls.

@@ -12,7 +12,7 @@ DIGITS = {
 GAP = r"[\s-]*"
 # Without the plus, 91 and a mobile could be an Aadhaar, so that stays hidden.
 PLUS = r"(?:\+|\b[Pp]lus\s?)"
-MOBILE = rf"(?:{PLUS}91{GAP})?[6-9]\d(?:{GAP}\d){{8}}"
+MOBILE = rf"(?:{PLUS}9{GAP}1{GAP})?[6-9](?:{GAP}\d){{9}}"
 MOBILES = rf"(?<!\d)(?P<mobiles>{MOBILE}(?:[\s-]+{MOBILE})*)(?!{GAP}\d)"
 AADHAAR_OR_CARD = rf"\+?\d(?:{GAP}\d){{11,}}"
 IN_FOURS = r"(?<!\d)\d{4}(?:[,.]\s?\d{4}){2,}(?!\d)"  # 2345, 6789, 0123

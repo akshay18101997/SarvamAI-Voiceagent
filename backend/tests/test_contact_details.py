@@ -8,7 +8,8 @@ from backend.tests.line import APPLICATION, CALLBACK, Line
 @pytest.mark.parametrize(
     "mobile",
     ["98000 00101", "9800000101", "+91 98000 00101", "+919800000101"]
-    + ["+91-98000-00101", " 98000-00101 "],
+    + ["+91-98000-00101", " 98000-00101 "]
+    + ["9 8 0 0 0 0 0 1 0 1", "+9 1 9 8 0 0 0 0 0 1 0 1"],
 )
 def test_every_mobile_is_saved_the_same_way(mobile):
     line = Line()

@@ -59,6 +59,7 @@ def test_only_the_private_part_is_hidden(said, saved):
         "9800000101",
         "Try 98000 00101 or 70000 00102.",
         "98000 00101 98000 00102",
+        "It's plus 91 9 8 0 0 0 0 0 1 0 1",
         "1,25,000",
         "125000",
         "I earn \u20b912,50,000 a year",
