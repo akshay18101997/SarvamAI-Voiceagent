@@ -2,7 +2,7 @@
 
 This plan builds the pilot from `docs/SPEC.md`, starting from the working starter described in `docs/STATUS.md`. The backend holds the bank's records, enforces the rules and saves what each call produces. Lakshmi talks to the customer. The web app is where anyone can call her, and where the team reads what happened.
 
-Phases 1 to 7 are the pilot, version 1.0. Phases 8 to 11 are version 1.1, near the end of this file.
+Phases 1 to 7 are the pilot, version 1.0. Phases 8 to 11 are version 1.1, 12 to 14 are version 1.2 and 15 to 18 are version 1.3, all near the end of this file.
 
 Criteria marked **(person)** need someone to speak, listen or sign in. Everything else the coding agent checks itself.
 
@@ -147,7 +147,7 @@ A caller can also leave before Lakshmi joins, or lose their connection. LiveKit 
 
 When a speech service or Claude refuses for good, such as when LiveKit's speech credit runs out, LiveKit closes the call with an error. Lakshmi then ends it as `broke_down`, unless an application or a callback was saved. The caller's page says that the problem is on our side, and to try again later.
 
-`agent/call.py` looks after the call while Claude does the talking:
+`agent/call.py` looks after the call while Claude does the talking. `agent/time_limits.py` keeps its time, and `agent/ending.py` saves what's left at the end:
 
 - **Turns.** Each thing said is saved in order, with how long the customer waited to hear a reply. Anything said is saved before a tool runs, so the backend can check the customer's words.
 - **Silence.** After 15 seconds she asks once whether the customer is there. After 15 more she says the goodbye and ends the call. If the customer speaks, she can ask again later.
@@ -572,6 +572,7 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 - [x] She names the papers instead of saying "proof of income". She's told to, FAQ-006 and the caller's page say it that way, and only a run with the real Claude can show that she does
 - [ ] **(person)** Decide whether to pay to keep calls after the free Render service sleeps. `docs/DEPLOY.md` has the prices
 - [x] Claude accepts the exact tools we send. They're the ones it accepted in the last full run, unchanged
+- [x] The code is tidied again on January 1, 2027, without changing what it does. Lakshmi's prompt and tools, the API, the database and the built page are identical before and after, and so is every figure checked on 812 saved test calls
 - [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes to a higher limit on test calls
 - [ ] Release it with Phases 13 and 14: push, update Render, then update Lakshmi
 - [ ] `npm run check` passes

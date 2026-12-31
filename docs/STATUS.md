@@ -8,7 +8,7 @@ A person has completed two applications and one callback by voice, opened a call
 
 Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. The owner's test call there on December 31 went well. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
 
-The code was reorganized on December 30, 2026, without changing what it does. The README says where to find things. The public page and Lakshmi both run that code.
+The code was reorganized on December 30, 2026, and tidied again on January 1, 2027, without changing what it does. The README says where to find things. The public page and Lakshmi don't have the second tidy yet.
 
 Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
 
@@ -21,7 +21,7 @@ Phases 13 to 18 are built and aren't online yet. They stop at the first answer t
 - `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/PLAN.md` lists every operation.
 - `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. `card_value.py` works out what each card earns, costs and leaves in a year. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
 - `figures/` checks every figure Lakshmi gave against the records, the customer's words and the calculator. The team's pages and the test customers both use it.
-- `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`), the details nobody has agreed to save yet (`on_screen.py`) how one ends (`ending.py`), what the calculator worked out and which two cards go side by side (`comparison.py`), and the figures to check (`figures.py`).
+- `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`), the details nobody has agreed to save yet (`on_screen.py`), how one ends (`ending.py`), what the calculator worked out and which two cards go side by side (`comparison.py`), and the figures to check (`figures.py`).
   - At most 5 calls at once, 20 an hour for each visitor and 30 a day in total. `CALLS=off` refuses new ones.
   - One application and one callback on a call, each with the customer's own words of consent. The callback can be changed on the same call.
   - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
@@ -37,7 +37,8 @@ Phases 13 to 18 are built and aren't online yet. They stop at the first answer t
 - `main.py` answers a call. `lakshmi.py` is Lakshmi herself, and `voice.py` has her speech and Claude settings. `backup.py` has Deepgram, which hears and speaks for her when LiveKit's speech refuses.
 - `prompt.py` puts together what she knows: her instructions in `backend/instructions.md`, the bank's records and the time in India.
 - `tools.py` has the eight things she can do. `tool_inputs.py` is what Claude fills in, and `tool_replies.py` is what it hears back. `amounts.py` puts amounts in lakh and crore for it.
-- `call.py` looks after the call. It handles silence, warns at 7 minutes and ends at 8, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. When her speech or Claude fails for good, it ends the call as `broke_down`. Once nobody has been on the call for 15 seconds, she ends it.
+- `call.py` looks after the call. It handles silence, apologizes when a reply from Claude is lost, and apologizes and ends the call if the backend stops answering. When her speech or Claude fails for good, it ends the call as `broke_down`. Once nobody has been on the call for 15 seconds, she ends it.
+- `time_limits.py` warns at 7 minutes and ends the call at 8. `ending.py` saves what's left once it's over, and how it ended.
 - `typed_details.py` hears from the page when a customer types their details, and has Lakshmi read them back. The message itself carries no details.
 - `saving.py` saves everything said, in order. What the backend misses is kept and sent again, for up to 45 seconds after the call ends.
 - `waits.py` times each reply. The log splits it into speech to text (`words`), judging that the customer has finished (`turn_end`), Claude (`claude`), tools (`tools`) and the voice (`voice`).
