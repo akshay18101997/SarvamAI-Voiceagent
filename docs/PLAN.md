@@ -523,7 +523,7 @@ The backend still decides. It takes the answers so far, and when they rule out e
 - [x] Someone without both a PAN and an Aadhaar hears that both are needed, and that they can check again once they have them. CNV-026 tests it, and passed the last three times it was run
 - [x] The team's page shows which questions weren't asked
 - [x] Claude accepts the exact tools we send. It refused the first version of this one, and a test now covers why
-- [ ] A full run: at least 22 of the 26 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly
+- [x] A full run: at least 22 of the 26 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 23, 18 of 18 and 12. The owner raised the limit on test calls from $3.50 to $3.75 for it
 - [ ] Release it: push, update Render, then update Lakshmi
 - [x] `npm run check` passes
 
