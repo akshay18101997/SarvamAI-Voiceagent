@@ -505,6 +505,7 @@ LiveKit still carries the call. Only hearing and the voice move to Deepgram, thr
 - [x] With LiveKit's credit really used up, her own speech settings move to Deepgram for hearing and for the voice. Tried on December 31, 2026, without a call and with a stand-in for Claude
 - [x] A mobile number is accepted as Deepgram writes it, with a space after every digit
 - [ ] **(person)** Talk to her with Deepgram: she sounds right, spells out an email clearly, and hears Indian names and mobile numbers. `docs/STATUS.md` has the reply times. On December 31, 2026, the owner tried Priya's voice, then chose Meena's. She took down a name and a mobile correctly. An email hasn't been tried
+- [x] When she shows a card, she's told that it replaces the one before it. On a call on December 31, 2026, she said two were on the screen
 - [x] The opening and the notice on every page call the bank fictitious, in the owner's words
 - [ ] Release it: push, update Render, update Lakshmi, then give her the key
 - [x] `npm run check` passes

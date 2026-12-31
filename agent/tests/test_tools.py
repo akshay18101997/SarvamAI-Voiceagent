@@ -142,6 +142,20 @@ async def test_showing_a_card_puts_it_on_the_page():
     assert page.json()["card"]["name"] == "India Bharat Family"
 
 
+async def test_a_card_replaces_the_one_on_the_page_and_she_knows_it():
+    async with Line(
+        calls("show_card", card_id="IB-VOYAGER"),
+        says("Here."),
+        calls("show_card", card_id="IB-HORIZON"),
+        says("Here."),
+    ) as line:
+        await line.say("Tell me about Voyager.")
+        await line.say("And Horizon?")
+        page = await line.backend.client.get(f"/api/calls/{line.backend.call_id}")
+        assert "Only one card shows at a time" in line.tool_result()
+    assert page.json()["card"]["name"] == "India Bharat Horizon"
+
+
 @pytest.mark.parametrize(
     ("card_id", "reminders"),
     [

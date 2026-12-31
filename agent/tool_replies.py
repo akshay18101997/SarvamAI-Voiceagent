@@ -74,7 +74,8 @@ def card_shown(card: dict[str, Any]) -> str:
     """Say which card is on the screen, and what to explain along with it."""
     return " ".join(
         [
-            f"The {card['name']} card is on the customer's screen.",
+            f"The {card['name']} card is on the customer's screen. Only one card shows "
+            "at a time, so any other card has gone from it.",
             "When you mention its annual fee, or that it has none, give its yearly "
             f"interest rate of {card['yearly_interest_percent']:g} percent in the same "
             "turn.",

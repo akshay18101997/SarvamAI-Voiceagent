@@ -256,7 +256,6 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Calls can't work until it starts again on January 1. Three calls on December 31 ended within two seconds each because of it.
 - **The Deepgram backup isn't online yet.** It has worked in two calls on a laptop. Nobody has tried spelling out an email with it.
-- **She said two cards were on the screen when only one was.** The page shows one card at a time. On December 31, 2026, she said that Voyager and Horizon were both there, and the caller could see only Horizon.
 - **Nobody has confirmed that Lakshmi answers a question online.** She joined the only call made there within about a second, but it lasted 24 seconds and her log has no reply time for it.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
