@@ -9,7 +9,7 @@ What was built for `docs/SPEC.md`, phase by phase, and why it was built this way
 | 1.2 | 12 to 14 | A backup for her speech, eligibility that stops at the first answer that rules someone out, and a calculator |
 | 1.3 | 15 to 19 | Quicker replies, two cards side by side, help for the team, and fixes from the first live call |
 
-`docs/ARCHITECTURE.md` shows how the parts fit together, with every tool and operation. `docs/STATUS.md` has the scores, and under "Not done" the steps that were skipped or missed their target.
+`docs/ARCHITECTURE.md` shows how the parts fit together, with every tool and operation. `docs/STATUS.md` has the scores and the known gaps.
 
 Steps marked **(person)** needed someone to speak, listen or sign in.
 

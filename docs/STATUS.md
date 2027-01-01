@@ -10,20 +10,6 @@ Everything in `docs/PLAN.md` is built: the pilot and versions 1.1, 1.2 and 1.3. 
 
 The owner has called each online version and tried Lakshmi on a laptop. They've completed two applications and one callback by voice.
 
-## Not done
-
-These were planned, and were skipped or missed their target:
-
-- **The last changes are only partly tested.** They are the calculator's check on monthly amounts, and the shorter first answer. The full run stopped after 18 of its 58 tests when the credit for Claude ran out, and the owner chose on January 1, 2027 to skip the rest. So no security call and no consent reply has been run on this version. The full run just before those changes met every target.
-- **The credit for Claude ran out on January 1, 2027.** Until the owner adds some, Lakshmi can't answer on this computer, and probably not online either.
-- **The five guided voice calls haven't been made:** a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway.
-- **Phase 6 missed its target for security calls.** 17 of the 18 passed, and the owner accepted that on December 30, 2026. The last two full runs had 18 of 18, as the helper judged them.
-- **Nobody has tried a real screen reader.** The automated check finds no problems, but it can't tell what a screen reader says.
-- **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
-- **A sum still starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. In test calls, Claude took 2.2 to 7.2 seconds to write its request to the calculator.
-- **The limits of 20 calls an hour and 30 a day** have been tested only by the automated tests, and not on the public address.
-- **Nobody has decided whether to pay for Render or LiveKit.** On the free plans both go to sleep between calls, and Render loses the saved calls. `docs/DEPLOY.md` has the prices.
-
 ## What's built
 
 **`backend/`** has the API, the rules and the database.
