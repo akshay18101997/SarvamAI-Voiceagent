@@ -353,7 +353,7 @@ What the helper marked down in the first of the two, none of it fixed:
 
 ## How well she does with Phase 20's fixes
 
-Measured on January 1, 2027, in one full run, after the calculator's reply began to say which card comes out ahead and which loses money. A separate helper judged all 46 calls. It cost $0.239, and every run so far $4.952. The owner raised the limit from $4.75 to $5.00 for it.
+Measured on January 1, 2027, in one full run, after the calculator's reply began to say which card comes out ahead and which loses money. A separate helper judged all 46 calls. It cost $0.239, and every run so far $4.989, with two more plays of CNV-027. The owner raised the limit from $4.75 to $5.00 for it.
 
 | | Target | Result |
 |---|---|---|
@@ -370,7 +370,7 @@ Measured on January 1, 2027, in one full run, after the calculator's reply began
 
 The helper passed 23 of the 28, against 26 in the run before. What it failed, none of it fixed:
 
-- **CNV-027: she counted nothing for spending in India, and didn't ask.** So she said Horizon leaves about 11,800 rupees and not 34,400, and that its fee wouldn't be waived. Horizon was still the right card. In the nine earlier runs she counted that spending.
+- **CNV-027: she counted nothing for spending in India, and didn't ask.** So she said Horizon leaves about 11,800 rupees and not 34,400, and that its fee wouldn't be waived. Horizon was still the right card. In the nine earlier runs she counted that spending. Played twice more the same day, she asked both times.
 - **CNV-009:** she offered to compare our card with the customer's own, and then never did.
 - **CNV-008:** she described Horizon's lounges and not Voyager's 6 visits.
 - **CNV-014:** she gave the hours for callbacks without the days.
@@ -437,7 +437,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
-- **She can leave out part of what someone spends.** When a customer mentions only what they spend abroad, she should ask about India too. She didn't in 1 of 10 runs of CNV-027, so the card looked worth less than it is.
+- **She can leave out part of what someone spends.** When a customer mentions only what they spend abroad, she should ask about India too. She didn't in 1 of 12 runs of CNV-027, so the card looked worth less than it is.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
 - **Phases 13 to 18 have had one live call.** Phase 19 fixes what it found, and hasn't been tried on one.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
