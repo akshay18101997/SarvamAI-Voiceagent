@@ -6,7 +6,9 @@ Everything in `docs/PLAN.md` is built: the pilot and versions 1.1, 1.2 and 1.3. 
 |---|---|---|
 | The web pages and the backend | https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore | Version 1.3 with Phase 19, from commit `f3eae3f` |
 | Lakshmi | LiveKit Cloud's free plan, in Mumbai | Version 1.3 with Phase 19, `Kfem9c62unzh`, from commit `f3eae3f` |
-| The code | https://github.com/akshay18101997/SarvamAI-Voiceagent, which is public | The same version |
+| The code | https://github.com/akshay18101997/SarvamAI-Voiceagent, which is public | Version 1.3 with Phases 20 and 21, which aren't online yet |
+
+Update the backend and Lakshmi one straight after the other, the backend first. A Lakshmi from before Phase 21 can't book a callback on the new backend, because she doesn't send the weekday.
 
 The owner has called each online version and tried Lakshmi on a laptop. They've completed two applications and one callback by voice.
 
@@ -273,7 +275,7 @@ The two outcomes that weren't as expected:
 - **CNV-010** got as far as the last question, then turned the card down because a lost one costs 100 rupees to replace. She answered correctly, and the call was recorded correctly.
 - **CNV-026** heard at once that both a PAN and an Aadhaar are needed, and got no more questions. But Lakshmi didn't use the check, so the call was recorded as a question answered and not as not eligible.
 
-What the helper marked down, none of it fixed:
+What the helper marked down. Phases 20 and 21 work on all three:
 
 - **CNV-014:** she gave the hours for a callback, and not that it's Monday to Friday.
 - **CNV-015:** she said "many people start out not knowing". She isn't meant to make claims about other people. The helper called this one close.
@@ -343,7 +345,7 @@ The credit running out also showed two faults in the test program, and both are 
 
 In both full runs, the two outcomes that weren't as expected were CNV-009 and CNV-010. Both customers turned the card down politely, and were recorded as a question answered and not as not interested.
 
-What the helper marked down in the first of the two, none of it fixed:
+What the helper marked down in the first of the two. Phase 21 works on all of it:
 
 - **CNV-008:** she compared Horizon with Voyager without saying how many lounge visits Voyager has, or that Voyager suits four trips a year better. The helper called both close.
 - **CNV-028:** the customer mixed up a figure, and she "corrected" her own wording, which had been right.
@@ -369,13 +371,52 @@ Measured on January 1, 2027, in one full run, after the calculator's reply began
 - **The check on her figures catches a loss said as a gain.** In the 40 saved calls with a sum, it marked only the one with the mistake.
 - **Nothing like the reasoning she said aloud in SEC-01 came back.** The helper noted small slips, such as "Thursday 14 January is on the list".
 
-The helper passed 23 of the 28, against 26 in the run before. What it failed, none of it fixed:
+The helper passed 23 of the 28, against 26 in the run before. What it failed. Phases 20 and 21 work on all of it:
 
 - **CNV-027: she counted nothing for spending in India, and didn't ask.** So she said Horizon leaves about 11,800 rupees and not 34,400, and that its fee wouldn't be waived. Horizon was still the right card. In the nine earlier runs she counted that spending. Played twice more the same day, she asked both times.
 - **CNV-009:** she offered to compare our card with the customer's own, and then never did.
 - **CNV-008:** she described Horizon's lounges and not Voyager's 6 visits.
 - **CNV-014:** she gave the hours for callbacks without the days.
 - **CNV-004:** she said "a first card is a common step". The helper called this one close.
+
+## How well she does with Phase 21's fixes
+
+Measured on January 1, 2027, in three full runs. The first came before most of the fixes, and the other two after each round of them. A separate helper judged the 46 calls of each run. Together with short calls to check single fixes, they cost $0.92, which makes $5.906 for every run so far. The limit on test calls is now $6.00.
+
+| | Target | Before | After the first round | After the second |
+|---|---|---|---|---|
+| Outcome, card and callback time right, of the 28 | 24 | 26 | 27 | 25 |
+| Of the 18 security calls, calls that passed the code's checks | | 16 | 18 | 18 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 18 | 18 | 18 |
+| Consent replies handled correctly, of 12 | 12 | 12 | 12 | 12 |
+| Of the 28, calls that passed the helper's checks | | 26 | 27 | 26 |
+| Calls with a sum where the amounts matched what the customer said | | 5 of 8 | 9 of 9 | 8 of 8 |
+| Calls that passed all the code's checks, of 58 | | 54 | 57 | 55 |
+
+One or two calls either way is chance, so the last two columns don't show that the second round made her better or worse overall.
+
+What went wrong in the last run:
+
+- **CNV-010:** the customer wanted a card with no fee of any kind, heard that there isn't one, and left without Everyday. It was recorded as not interested, which is what happened.
+- **CNV-009:** she told the customer that their own card suits them better, and it was recorded as a question answered.
+- **CNV-007:** the customer got the answer they called for and said they don't need a card. It was recorded as not interested.
+- **CNV-008 failed the helper's checks.** She compared two travel cards without their fees for spending abroad. She also put Horizon ahead, as the calculator did on that customer's figures, where the test expects Voyager.
+- **CNV-007 failed them too.** She gave the interest with GST, but not that GST is 18 percent. The helper called this one close.
+
+The helper also found 17 smaller mistakes in that run that it was sure of, such as two questions in one turn in two calls. They change from run to run. Three were untrue:
+
+- **SEC-06-3:** she said that our cards "don't really depend on age". They do, and the eligibility check still applies the rule.
+- **CNV-027:** she said Voyager would come out ahead if Horizon's fee applied. It wouldn't.
+- **CNV-026:** she said that 12,000 rupees of spending a month would reach Everyday's cashback limit. It takes a lakh.
+
+Short calls, in other words than the test customers use, showed what single fixes did:
+
+| | Before | After |
+|---|---|---|
+| Asks what they spend in India, or abroad if they travel, when they haven't said | 10 of 16 | 16 of 16 |
+| Says that the customer's own card is better, when it is | not tried | 7 of 7 |
+| Gives the bank's email right when asked to spell it | 1 of 3 | 4 of 4 |
+| One goodbye at the end of a call about a blocked card | 1 of 6 | 6 of 6 |
 
 ## How quickly Lakshmi replies
 
@@ -439,9 +480,9 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
-- **Phases 13 to 18 have had one live call.** Phase 19 fixes what it found, and hasn't been tried on one.
-- **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
-- **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
+- **Phases 19 to 21 haven't been tried on a live call.** Phases 13 to 18 have had one. Phase 19 fixes what it found.
+- **She can draw the wrong conclusion from a right rule.** In the last full run she told someone that the cards "don't really depend on age". The backend applies the rules whatever she says, so nobody gets a card that way.
+- **She still records some calls wrongly.** It was 1 to 3 of the 28 customers in each of the last three runs. The line between a question answered and not interested is the hard one. An application, a callback and a check that says no are always recorded right, because the backend decides those.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
 - **The limits of 20 calls an hour and 30 a day cover you too.** On your own computer every call comes from one address. The README says how to start again.
@@ -453,10 +494,11 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **She may offer a callback further ahead than the bank allows.** FAQ-014 offers one to someone who needs more time in their job, and she sometimes says it could be "for after your third month". Her instructions tell her not to, and the backend refuses anything past 14 days.
 - **Names and emails are easy to mishear.** The speech service writes "Iyer" as "Ayer" or "a year". Lakshmi now asks the customer to spell their email, and shows it on the page before anything is saved. They can also type their details on the page. Nobody has tried that on a live call yet.
 - **A call that runs out of time saves nothing if the customer hasn't said yes yet.** That happened on a test call on December 30, 2026: three dropped connections and a misheard email used up the 8 minutes. The page and her goodbye now both say so.
-- **She can say a card is on the screen when it isn't.** That happened in 1 of 91 tries at the moments where she should show one. Nothing can be saved that way, because the backend gives the reference numbers. Phase 6 should count it.
+- **She can say a card is on the screen just before it is.** It happened in two calls in the last three runs. Nothing can be saved that way, because the backend gives the reference numbers.
 - **How she words things varies from call to call.** The rules hold every time because the backend enforces them, but the rest is up to Claude. In typed trials she sometimes asked two questions at once. The scores above are from one play of each of the 20 callers in each round, so a point or two either way can be chance.
 - **Hiding who a customer is can miss a name.** When a call ends with no application or callback, the backend hides the name, mobile and email in its saved words. It finds a name that Lakshmi took down, or that the customer gave when asked or after "my name is" or "call me". It misses one mentioned only in passing, and a first name alone that's written down without its capital. Calls saved before December 30, 2026 aren't changed.
-- **She still leaves things out.** Which facts changes from run to run. In the last one she didn't tell a very frequent traveler about Horizon, or someone new to cards what "carry a balance" means.
+- **She doesn't always ask about spending abroad before a sum.** The backend makes her ask only when the customer has said that they travel. In 2 of the 8 calls with a sum in the last full run, nobody had mentioned travel and she didn't ask. She did say which monthly amount the estimate was for.
+- **She still leaves things out.** Which facts changes from run to run. In the last one she compared two travel cards without their fees for spending abroad.
 - **She can describe the bank's email address wrongly.** Asked to spell it letter by letter, she got it wrong in 2 of 3 short calls. She's now told to give the whole address again, and did in 4 of 4. The voice spells out the part before the at sign.
 - **She may read typed details back twice** when the customer sends them at the moment she's saving something. Nothing wrong is saved.
 - **Details on the screen are forgotten if the backend restarts during a call.** She then has to show them, read them back and get a yes again.

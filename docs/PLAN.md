@@ -507,3 +507,19 @@ In the last run of Phase 19, she read a loss as a gain. The calculator had said 
 - [x] Her instructions say to speak only to the customer, never to think aloud or say which rule she's following, and to reassure someone without mentioning other people
 - [x] `npm run check` passes
 - [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $5.00 for it
+
+### Phase 21: Fix what the test runs found, big and small
+
+After Phase 20 the owner asked for everything on record to be fixed. That was the helpers' findings from the last runs, and the known gaps in `docs/STATUS.md` that code or her instructions could close.
+
+- [x] The backend refuses a sum when the customer hasn't said what they'd spend in India, or travels abroad and hasn't said what they'd spend there. She then asks. She asked in 16 of 16 short calls, against 10 of 16 before
+- [x] The calculator can set our cards beside the cashback card a customer already has, and she says plainly when theirs is better
+- [x] The key facts wait until the customer has heard the result of the check and answered. After an application she names only the papers for their kind of work
+- [x] A callback is refused when the weekday she gives doesn't fit the date
+- [x] `agent/repeats.py` leaves out a sentence she repeats after using a tool, and a goodbye of her own before the approved one
+- [x] A customer who turns a card down after only asking about it is recorded as not interested. A customer who didn't want the call isn't recorded as `stopped`
+- [x] The masking also hides a password with digits in it, and private numbers said in words. It no longer hides the bank's own email address, or a fee such as "a 3.5 percent fee"
+- [x] Her instructions are clearer on asking for one thing at a time, doing what she offered, giving the bank's email whole, what applying takes, and who asks for an additional card
+- [x] The live page opens in Firefox and in Safari's engine, and 42 of the 45 browser tests that ran in Firefox pass
+- [x] `npm run check` passes
+- [x] Three full runs: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. The last one had 25, 18 of 18 and 12. The limit on test calls is now $6.00
