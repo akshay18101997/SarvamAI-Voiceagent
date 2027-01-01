@@ -154,11 +154,12 @@ def how_to_give(value: dict[str, Any]) -> str:
     refusal = f"They can't have {either} at the moment, so say so. " if either else ""
     return (
         f"{' and '.join(names)} are now side by side on the customer's screen, with "
-        f"what they earn and each fee. In two or three short sentences, {rate}say what "
-        "each of those leaves in a year after its fees and which comes out ahead, and "
-        f"that it's an estimate if they pay in full{travel}. Leave the rest, such as "
-        "each fee, to the screen. Tell them that both are on their screen. "
-        f"{refusal}If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
+        f"what they earn and each fee. In about 40 words, {rate}say what each of those "
+        "leaves in a year after its fees and which comes out ahead, and that it's an "
+        f"estimate if they pay in full{travel}. {refusal}Then tell them that both are "
+        "on their screen, and ask whether they'd like to go through the fees. Don't "
+        "give a fee or an interest rate yet, or describe a card. "
+        f"If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
     )
 
 

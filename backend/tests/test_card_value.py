@@ -12,6 +12,7 @@ from backend.rules.card_value import (
     Spending,
     compare,
     side_by_side,
+    spending_refusal,
     value_of,
 )
 from backend.tests.line import ASHA, Line
@@ -192,6 +193,36 @@ def test_only_the_card_they_cannot_have_is_marked():
     line.lakshmi("card", card_id="IB-HORIZON")
     line.lakshmi("eligibility", **ASHA)  # Not enough income for Horizon.
     assert line.page()["comparison"]["not_available"] == ["India Bharat Horizon"]
+
+
+@pytest.mark.parametrize(
+    ("unclear", "changes"),
+    [
+        (True, {"trips_abroad_a_year": 5}),
+        (True, {"trips_abroad_a_year": 11}),
+        (False, {"trips_abroad_a_year": 5, "every_month_confirmed": True}),
+        (False, {"trips_abroad_a_year": 5, "times_abroad_a_year": 5}),
+        (False, {"trips_abroad_a_year": 5, "times_abroad_a_year": 1}),
+        (False, {"trips_abroad_a_year": 5, "abroad_each_time": 0}),
+        (False, {"trips_abroad_a_year": 12}),
+        (False, {"trips_abroad_a_year": None}),
+        (False, {}),
+    ],
+)
+def test_a_monthly_amount_has_to_fit_how_often_they_travel(unclear, changes):
+    refusal = spending_refusal(Spending.model_validate({**WORK_TRIPS, **changes}))
+    assert bool(refusal) == unclear
+
+
+def test_an_unclear_amount_is_not_worked_out():
+    line = Line()
+    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "trips_abroad_a_year": 5}
+    refused = line.lakshmi("value", **in_rupees)
+    assert refused.status_code == 409
+    assert "an average month across the whole year, or for each of" in refused.text
+    assert line.page()["comparison"] is None
+    sure = {**in_rupees, "every_month_confirmed": True}
+    assert line.lakshmi("value", **sure).status_code == 200
 
 
 def test_a_currency_without_a_rate_is_asked_for_in_rupees():

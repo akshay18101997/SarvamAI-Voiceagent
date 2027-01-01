@@ -30,7 +30,7 @@ from backend.keys import agent_only
 from backend.records import BANK, CARDS, Card, Company, Faq, Objection, Scripts
 from backend.rules.applications import CallSoFar, application_refusal
 from backend.rules.callback_times import callback_refusal
-from backend.rules.card_value import Spending
+from backend.rules.card_value import Spending, spending_refusal
 from backend.rules.consent import consent_refusal
 from backend.rules.eligibility import CardCheck, Customer, still_to_ask
 from backend.rules.eligibility import check_eligibility as check_every_card
@@ -128,6 +128,8 @@ def work_out_value(call_id: str, spending: Spending) -> WorkedOut:
     """Work out a year with each card, and put two of them on the caller's screen."""
     with open_calls() as (db, now):
         saved.check_in_progress(db, call_id)
+        if refusal := spending_refusal(spending):
+            raise HTTPException(409, refusal)
         rate = exchange_rates.find(spending.currency_abroad)
         if rate is None:
             raise HTTPException(

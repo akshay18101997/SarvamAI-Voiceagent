@@ -68,8 +68,22 @@ class Spending(BaseModel):
         int,
         Field(
             description="How often they spend that amount in a year: 12 if it's for "
-            "every month, 1 if it's for a year, or how many trips they take. If they "
-            "gave an amount for a month but don't travel every month, ask which it is."
+            "every month, 1 if it's for a year, or how many trips they take."
+        ),
+    ]
+    trips_abroad_a_year: Annotated[
+        int | None,
+        Field(
+            description="How many times a year they travel abroad, if they've said so "
+            "at any point, even roughly. Null if they haven't."
+        ),
+    ]
+    every_month_confirmed: Annotated[
+        bool,
+        Field(
+            description="True once they've told you that the amount is for every "
+            "month, or for an average month across the whole year. False if it could "
+            "be what they spend on a trip, so ask."
         ),
     ]
     currency_abroad: Annotated[

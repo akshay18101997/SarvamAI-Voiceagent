@@ -19,6 +19,8 @@ class Spending(BaseModel):
     other_in_india: Amount
     abroad_each_time: Amount
     times_abroad_a_year: NonNegativeInt
+    trips_abroad_a_year: NonNegativeInt | None = None
+    every_month_confirmed: bool = False
     currency_abroad: Annotated[str, Field(pattern="^[A-Z]{3}$")]
 
     def in_a_month(self, rupees_to_one: float) -> "MonthlySpending":
@@ -30,6 +32,23 @@ class Spending(BaseModel):
             other_in_india=self.other_in_india,
             abroad=abroad / MONTHS,
         )
+
+
+def spending_refusal(spending: Spending) -> str | None:
+    """Say what to ask when a monthly amount doesn't fit how often they travel.
+
+    Counting every month for someone who takes a few trips can put the wrong card ahead.
+    """
+    trips = spending.trips_abroad_a_year
+    counts_every_month = spending.times_abroad_a_year == MONTHS
+    if not spending.abroad_each_time or not counts_every_month:
+        return None
+    if spending.every_month_confirmed or trips is None or trips >= MONTHS:
+        return None
+    return (
+        "I can't tell yet how much they spend abroad in a year. Ask whether that's for "
+        f"an average month across the whole year, or for each of their {trips} trips."
+    )
 
 
 @dataclass(frozen=True)

@@ -581,17 +581,19 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 
 The owner called version 1.3 online on January 1, 2027, and asked what a travel card was worth. They travel 4 to 5 times a year and gave a monthly amount in dollars. Lakshmi counted all 12 months without asking, so she said Horizon would leave about 42,200 rupees a year. On five trips it would leave about 8,900. The owner didn't see the two cards side by side.
 
-- [ ] If someone gives an amount for a month but doesn't travel every month, she asks which it is before she works anything out. CNV-028 is a new test customer for this: counting every month would put the wrong card ahead. In the full run she asked there, but not in CNV-001, so the instruction isn't enough
+- [ ] If someone gives an amount for a month but doesn't travel every month, she asks which it is before she works anything out. CNV-028 is a new test customer for this: counting every month would put the wrong card ahead. In the full run she asked there, but not in CNV-001, so the instruction wasn't enough. Now she has to tell the calculator how many trips they take, and it refuses a monthly amount that doesn't fit until the customer has made it clear
 - [ ] She gives the exchange rate, and says that both cards are on the screen. In the full run she gave the rate in the one call that needed it, and pointed out both cards in 6 of the 8 calls with sums
-- [ ] Her first answer with a sum is short enough not to be interrupted. It got longer: a median of 84 words in the full run, against 63 before
+- [ ] Her first answer with a sum is short enough not to be interrupted. It got longer: a median of 84 words in the full run, against 63 before. Now she's told to give no fee or interest rate until her next turn
 - [x] The two cards stay on the page after an eligibility check, and after the call ends. If the check ruled one out, the page says so. Until now they disappeared when a check left fewer than two cards
 - [x] The approved key facts can't be read until a check has made the card likely. Before that, the tool tells her to show the card and explain it instead
 - [x] She gives the result of a check, and asks, before she reads the key facts. She did in all 7 calls where she read them
 - [x] When the exchange rates can't be fetched, the backend tries again after a minute, not an hour
 - [x] Her log shows how long each request to Claude took and how much it wrote, and where the time went before approved words. It never has anything the customer said. Test runs show how long a caller would wait for the calculator to start
-- [ ] "Let me work that out for you" comes sooner. It took 5.6 seconds on the owner's call. The tool can't start until Claude has written its whole request, and this phase only measures that. In the full run it took 2.2 to 7.2 seconds
+- [ ] "Let me work that out for you" comes sooner. It took 5.6 seconds on the owner's call. The tool can't start until Claude has written its whole request, and this phase only measures that. In the full run it took 2.2 to 7.2 seconds. Turning Claude's thinking off was tried and not kept: `docs/STATUS.md` has the numbers
 - [x] `npm run check` passes
 - [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.40 for it
+- [ ] **(person)** Add credit to the Anthropic account. It ran out on January 1, 2027
+- [ ] A second full run, with the calculator's check and the shorter answers. It stopped after 18 of the 58 tests when the credit ran out
 - [ ] **(person)** Release it: push, update Render, then update Lakshmi. She needs the new backend, so Render comes first
 
 ## Not in this plan

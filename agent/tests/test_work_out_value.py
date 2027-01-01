@@ -17,6 +17,8 @@ SPENDING = {
     "other_in_india": 0,
     "abroad_each_time": 100_000,
     "times_abroad_a_year": 12,
+    "trips_abroad_a_year": None,
+    "every_month_confirmed": False,
     "currency_abroad": "INR",
 }
 
@@ -60,11 +62,20 @@ async def test_she_leaves_the_sums_to_the_screen():
         "India Bharat Horizon and India Bharat Voyager are now side by side on the "
         "customer's screen"
     )
-    assert "In two or three short sentences, say what each" in said
-    assert "Tell them that both are on their screen" in said
+    assert "In about 40 words, say what each" in said
+    assert "Then tell them that both are on their screen" in said
+    assert "Don't give a fee or an interest rate yet" in said
     assert "miles used for travel booked with us" in said
     everything_at_home = {"abroad_each_time": 0, "supermarkets": 10_000}
-    assert "in full. Leave the rest" in (await value_for(**everything_at_home))[-1]
+    assert "in full. Then tell them" in (await value_for(**everything_at_home))[-1]
+    assert "can't see it, give what it earns" in said
+    assert "{" not in said
+
+
+async def test_she_asks_how_often_when_a_monthly_amount_does_not_fit_their_trips():
+    said = (await value_for(trips_abroad_a_year=5))[-1]
+    assert said.startswith("Refused, and nothing was saved.")
+    assert "Ask whether that's for an average month across the whole year" in said
 
 
 async def test_she_says_which_card_they_cannot_have():
@@ -122,7 +133,7 @@ async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
         abroad_each_time=1000, currency_abroad="USD", other_in_india=20_000
     )
     assert "93.56 rupees to one USD, the rate on 31 December" in lines[1]
-    assert "sentences, give the exchange rate, say what each" in lines[-1]
+    assert "40 words, give the exchange rate, say what each" in lines[-1]
     assert "annual fee waived at this spending" in lines[2]
 
 

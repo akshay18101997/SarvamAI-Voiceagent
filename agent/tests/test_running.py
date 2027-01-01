@@ -58,6 +58,8 @@ async def test_the_wait_for_the_calculator_is_kept_and_printed(
         "other_in_india": 30_000,
         "abroad_each_time": 0,
         "times_abroad_a_year": 1,
+        "trips_abroad_a_year": None,
+        "every_month_confirmed": False,
         "currency_abroad": "INR",
     }
     works_it_out = [calls("work_out_value", spending=spending), says("Everyday.")]
