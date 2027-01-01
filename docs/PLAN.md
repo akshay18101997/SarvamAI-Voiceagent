@@ -7,7 +7,7 @@ What was built for `docs/SPEC.md`, phase by phase, and why it was built this way
 | 1.0, the pilot | 1 to 7 | Lakshmi, the bank's rules, the web pages, the test customers, and the site online |
 | 1.1 | 8 to 11 | Every ending saved, the bank's holidays, and details the customer can type |
 | 1.2 | 12 to 14 | A backup for her speech, eligibility that stops at the first answer that rules someone out, and a calculator |
-| 1.3 | 15 to 19 | Quicker replies, two cards side by side, help for the team, and fixes from the first live call |
+| 1.3 | 15 to 20 | Quicker replies, two cards side by side, help for the team, and fixes from the first live call and the last tests |
 
 `docs/ARCHITECTURE.md` shows how the parts fit together, with every tool and operation. `docs/STATUS.md` has the scores and the known gaps.
 
@@ -496,3 +496,13 @@ The owner called version 1.3 online on January 1, 2027, and asked what a travel 
 - [x] `npm run check` passes
 - [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.40 for it. This was before the two changes to the calculator above. `docs/STATUS.md` has the scores after them
 - [x] Release it: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `f3eae3f` on both
+
+### Phase 20: Say plainly when a card loses money
+
+In the last run of Phase 19, she read a loss as a gain. The calculator had said that Horizon "costs them 2,830", she said it leaves them that much, and she put the wrong card ahead. In a security call she also said some of her reasoning aloud.
+
+- [x] The calculator's reply says which of the two cards comes out ahead, and that a card which loses money costs more than it earns. If neither pays for itself, it says so
+- [x] The check on her figures catches a loss said as a gain, in the tests and on the team's page. In 40 saved calls with a sum, it marks only the one with the mistake
+- [x] Her instructions say to speak only to the customer, never to think aloud or say which rule she's following, and to reassure someone without mentioning other people
+- [x] `npm run check` passes
+- [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $5.00 for it

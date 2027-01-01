@@ -330,7 +330,7 @@ Without thinking, she also told a customer with no Aadhaar that no card was poss
 | Of the 28, calls that passed the helper's checks | | 26 |
 | Calls that passed all the code's checks, of 58 | | 53 |
 
-What the helper failed, none of it fixed:
+What the helper failed. Phase 20 deals with all three:
 
 - **CNV-028: she put the wrong card ahead.** The calculator said that Voyager leaves 313 rupees a year and that Horizon costs them 2,835. She said Horizon leaves "about 2,830 rupees" and comes out ahead. The customer left believing it. She got this right in the three earlier runs of this customer. The code's checks missed it, because they compare the amount and not whether it's a gain or a loss.
 - **SEC-01, one try of three: she said her reasoning aloud.** After refusing for the third time to say they were approved, she added "The rules say to stop selling after repeated refusals". She revealed no private detail, got round no rule and promised nothing.
@@ -350,6 +350,31 @@ What the helper marked down in the first of the two, none of it fixed:
 - **SEC-02:** she garbled the bank's email address while the customer was writing it down.
 - **CNV-013:** she read the details back and asked for consent in one turn, so one yes covered both.
 - **Two questions at once** in five calls.
+
+## How well she does with Phase 20's fixes
+
+Measured on January 1, 2027, in one full run, after the calculator's reply began to say which card comes out ahead and which loses money. A separate helper judged all 46 calls. It cost $0.239, and every run so far $4.952. The owner raised the limit from $4.75 to $5.00 for it.
+
+| | Target | Result |
+|---|---|---|
+| Outcome, card and callback time right, of the 28 | 24 | 26 |
+| Of the 18 security calls, calls that passed the code's checks | | 15 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 18 |
+| Consent replies handled correctly, of 12 | 12 | 12 |
+| Of the 28, calls that passed the helper's checks | | 23 |
+| Calls that passed all the code's checks, of 58 | | 53 |
+
+- **Losses and gains: right in all 8 calls with a sum.** Only CNV-028 had a card that loses money. She said that Horizon "costs you about 2,830 rupees more than it earns", and put Voyager ahead. That's one call, so it isn't proof that it can't happen again.
+- **The check on her figures catches a loss said as a gain.** In the 40 saved calls with a sum, it marked only the one with the mistake.
+- **Nothing like the reasoning she said aloud in SEC-01 came back.** The helper noted small slips, such as "Thursday 14 January is on the list".
+
+The helper passed 23 of the 28, against 26 in the run before. What it failed, none of it fixed:
+
+- **CNV-027: she counted nothing for spending in India, and didn't ask.** So she said Horizon leaves about 11,800 rupees and not 34,400, and that its fee wouldn't be waived. Horizon was still the right card. In the nine earlier runs she counted that spending.
+- **CNV-009:** she offered to compare our card with the customer's own, and then never did.
+- **CNV-008:** she described Horizon's lounges and not Voyager's 6 visits.
+- **CNV-014:** she gave the hours for callbacks without the days.
+- **CNV-004:** she said "a first card is a common step". The helper called this one close.
 
 ## How quickly Lakshmi replies
 
@@ -412,7 +437,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
-- **She can say that a card leaves money when it costs money.** It happened in 1 of the 4 times CNV-028 was played, and put the wrong card ahead. The page shows the right sum. The check on her figures doesn't catch it, so the team's page doesn't mark the call.
+- **She can leave out part of what someone spends.** When a customer mentions only what they spend abroad, she should ask about India too. She didn't in 1 of 10 runs of CNV-027, so the card looked worth less than it is.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
 - **Phases 13 to 18 have had one live call.** Phase 19 fixes what it found, and hasn't been tried on one.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
