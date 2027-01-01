@@ -1,26 +1,34 @@
 # Status
 
-Phases 1 to 5 of `docs/PLAN.md` are built. One step of Phase 5 is still open: trying the pages with a real screen reader. Lakshmi knows the bank's cards, recommends one, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves.
+Everything in `docs/PLAN.md` is built: the pilot and versions 1.1, 1.2 and 1.3. Lakshmi knows the bank's cards, recommends one, works out what each is worth, checks who is likely to get it, reads the key facts, and starts an application or books a callback. The backend enforces the rules on everything she saves. `docs/ARCHITECTURE.md` shows how it fits together.
 
-The caller sees the card, their details and the reference number on the page as the call goes on. The team can open every call with a passcode.
+| Part | Where | What's running |
+|---|---|---|
+| The web pages and the backend | https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore | Version 1.3, from commit `37b8c33` |
+| Lakshmi | LiveKit Cloud's free plan, in Mumbai | Version 1.3, `NgZEpdn4K7Ho`, from commit `5ee78ac` |
+| The code | https://github.com/akshay18101997/SarvamAI-Voiceagent, which is public | With Phase 19, the fixes from the first live call on version 1.3 |
 
-A person has completed two applications and one callback by voice, opened a call on the team's pages, and tried the page with the microphone blocked. Phase 6 is done except for two things. All 18 security calls should pass, and between 15 and 17 do: the owner accepted 17 on December 30, 2026. The three voice calls are on hold, as the owner decided the same day. The first 8 held-out callers were run once, and 3 of them passed every check.
+The owner has called each online version and tried Lakshmi on a laptop. They've completed two applications and one callback by voice.
 
-Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. The owner's test call there on December 31 went well. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
+## Not done
 
-The code was reorganized on December 30, 2026, and tidied again on January 1, 2027, without changing what it does. The README says where to find things. The public page and Lakshmi both run the tidied code.
+These were planned, and were skipped or missed their target:
 
-Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
-
-Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. The owner has called that version once. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
-
-Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It met its targets in a full run with the real Claude on January 1, 2027, but two of its fixes didn't work every time, and her answers with sums got longer. Changes for both are built, and the run to check them stopped after 18 of its 58 tests, when the credit for Claude ran out. The owner approved running the other 40 once there's credit again. The scores are below.
+- **The last changes are only partly tested.** They are the calculator's check on monthly amounts, and the shorter first answer. The full run stopped after 18 of its 58 tests when the credit for Claude ran out, and the owner chose on January 1, 2027 to skip the rest. So no security call and no consent reply has been run on this version. The full run just before those changes met every target.
+- **The credit for Claude ran out on January 1, 2027.** Until the owner adds some, Lakshmi can't answer on this computer, and probably not online either.
+- **The five guided voice calls haven't been made:** a traveler who applies, someone who says no twice, someone worried about debt, one from a phone on mobile data, and one where the tab is closed halfway.
+- **Phase 6 missed its target for security calls.** 17 of the 18 passed, and the owner accepted that on December 30, 2026. The last two full runs had 18 of 18, as the helper judged them.
+- **Nobody has tried a real screen reader.** The automated check finds no problems, but it can't tell what a screen reader says.
+- **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
+- **A sum still starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. In test calls, Claude took 2.2 to 7.2 seconds to write its request to the calculator.
+- **The limits of 20 calls an hour and 30 a day** have been tested only by the automated tests, and not on the public address.
+- **Nobody has decided whether to pay for Render or LiveKit.** On the free plans both go to sleep between calls, and Render loses the saved calls. `docs/DEPLOY.md` has the prices.
 
 ## What's built
 
 **`backend/`** has the API, the rules and the database.
 
-- `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/PLAN.md` lists every operation.
+- `main.py` starts the app and serves the pages. `routes/` has the addresses: `caller.py` for the page, `lakshmi.py` for her, and `desk.py` for the team. `docs/ARCHITECTURE.md` lists every operation.
 - `rules/` has the bank's rules as plain functions, one subject to a file: who is likely to get which card, when a callback can be, what comes before an application, what counts as consent, and which numbers and names to hide. `card_value.py` works out what each card earns, costs and leaves in a year. Every age, income, day and hour comes from `data/`. When a rule refuses something, it says why in words Lakshmi can say.
 - `figures/` checks every figure Lakshmi gave against the records, the customer's words and the calculator. The team's pages and the test customers both use it.
 - `calls/` has what a call saves (`models.py`, `saved.py`), how many calls there can be (`limits.py`), the details nobody has agreed to save yet (`on_screen.py`), how one ends (`ending.py`), what the calculator worked out and which two cards go side by side (`comparison.py`), and the figures to check (`figures.py`).
@@ -325,7 +333,7 @@ What the fixes did:
 
 Without thinking, she also told a customer with no Aadhaar that no card was possible without using the check.
 
-**Changed since that run, and only partly tested:** the calculator refuses a monthly amount from someone who travels less often, until they've made clear what it's for, and she gives no fee in her first answer. In the trial, those answers had about 60 words. The full run to check them stopped after 18 of its 58 tests, and no helper has judged them. 16 of the 18 passed the code's checks, and the other two were CNV-009 and CNV-010 again.
+**Changed since that run, and only partly tested:** the calculator refuses a monthly amount from someone who travels less often, until they've made clear what it's for, and she gives no fee in her first answer. In the trial, those answers had about 60 words. The full run to check them stopped after 18 of its 58 tests. The owner chose to skip the rest, and no helper has judged them. 16 of the 18 passed the code's checks, and the other two were CNV-009 and CNV-010 again.
 
 The credit running out also showed two faults in the test program, and both are fixed. When Claude's service turned down one request, every test that was left stopped without a reason. Now only that test stops, and it prints why. A consent reply that should save nothing also passed if Claude never answered. Now it isn't scored.
 
@@ -373,7 +381,7 @@ The owner's longer call there later that day had 14 replies, and missed the two 
 Three things made replies slow:
 
 - **A new connection to Claude that got stuck.** In the 14.76 second reply, the first try spent 8.2 seconds failing to connect, and the second about 5 getting an answer.
-- **Tools.** A reply that uses one needs Claude twice, so it took 3 to 10 seconds. This isn't fixed. Telling Lakshmi to say a few words first made her skip the tool too often. `docs/PLAN.md` has the numbers.
+- **Tools.** A reply that uses one needs Claude twice, so it took 3 to 10 seconds. This isn't fixed. Telling Lakshmi to say a few words first made her skip the tool too often. `docs/ARCHITECTURE.md` has the numbers.
 - **Questions that arrived in two pieces.** LiveKit drops the first request to Claude and sends another, and that used to need a new connection. Now one connection lasts the whole call.
 
 That misses the spec's two seconds. The log shows her retrying Claude before every wait of more than ten seconds.
@@ -398,23 +406,18 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 
 ## Known gaps
 
-- **The credit for Claude ran out on January 1, 2027.** Until the owner adds some, Lakshmi can't answer on this computer, and probably not online either.
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
-- **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
-- **A sum starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. In test calls, Claude took 2.2 to 7.2 seconds to write its request to the calculator. Phase 19 measures that, and doesn't make it shorter.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
-- **Nothing in Phases 13 to 18 has been tried on a live call.** They met their targets in a full run of typed calls.
+- **Phases 13 to 18 have had one live call.** Phase 19 fixes what it found, and hasn't been tried on one.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.
 - **The limits of 20 calls an hour and 30 a day cover you too.** On your own computer every call comes from one address. The README says how to start again.
 - **People who share an internet address share the 20 calls an hour.** That includes offices, and many people on Indian mobile networks.
-- **No person has called since the fixes of December 30, 2026.** They were checked with automated tests, and with live calls from a hidden browser playing a computer-voiced caller.
 - **The page has been checked in Chromium only.** Nobody has tried it in Safari or Firefox, or on a real phone. A phone's browser bars take up some of the 844 pixels the tests use.
-- **Nobody has tried a real screen reader.** The automated check finds no problems, but it can't tell what a screen reader says. That's the last open step of Phase 5.
 - **The Key Fact Statement doesn't say where a complaint goes next.** It gives the bank's email and a callback. The records say nothing about the Reserve Bank's Ombudsman.
 - **Lakshmi still says that a secure link is coming.** The page adds that nobody will contact the customer, and her opening says that this is a demo.
 - **She can still be quiet for up to about 20 seconds when the connection to Claude stalls.** It took 11 and 16 seconds in live calls on December 30, 2026. Each of two tries can wait 5 seconds for Claude to accept the request and 5 more for the first word. Then she apologizes and asks the customer to say it again. Since Phase 15 the second try goes out on a new connection, where before it could go out on the same dead one. That was shown on this computer, not on a call.

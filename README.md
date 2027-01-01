@@ -2,7 +2,7 @@
 
 Lakshmi is an AI assistant that helps people choose a credit card by talking to them. India Bharat Bank is a fictitious bank in India, for customers in India, and everything in `data/` is invented too.
 
-The pilot is built. `docs/STATUS.md` says what works, how well, and what's still open.
+The pilot is built and online. `docs/ARCHITECTURE.md` shows how it works, with diagrams, the models and every tool. `docs/STATUS.md` says how well it does, and what's still open.
 
 ## Where to find things
 

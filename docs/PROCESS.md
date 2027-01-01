@@ -12,7 +12,7 @@ The pre-commit hook runs the format, lint, type and unit test checks on every co
 
 ## Planning
 
-The plans for the pilot and for version 1.1 are in `docs/PLAN.md`. When asked to plan something new, write it to `docs/PLAN_<NAME>.md` and write no code.
+`docs/PLAN.md` has the plan for the pilot and for versions 1.1 to 1.3, which are all built. When asked to plan something new, write it to `docs/PLAN_<NAME>.md` and write no code.
 
 - Split the work into phases, usually 5 to 7, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.
@@ -40,7 +40,7 @@ When the last phase is done, run `npm run check` and report the results.
 - Run `npm run check` before you hand work over.
 - Never use `git commit --no-verify`.
 - Never lower a threshold, turn off a rule or exclude a file to get a green run. If a rule looks wrong, stop and ask.
-- Keep `docs/STATUS.md` up to date.
+- Keep `docs/STATUS.md` and `docs/ARCHITECTURE.md` up to date.
 - Never push, and never deploy or spend money on a service, unless you're asked to.
 - Don't open `data/evals/held_out.json` unless you're asked to score it. Never write Lakshmi's instructions from anything in `data/evals/` or `data/security/`.
 - Everything must work on Windows: write `package.json` scripts as `uv run` commands or `.mjs` files.

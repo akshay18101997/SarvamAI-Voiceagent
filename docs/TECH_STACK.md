@@ -18,6 +18,8 @@ Caller's browser  <-- audio -->  LiveKit Cloud  <-- audio -->  Lakshmi (agent/)
        +---- start a call, show the card ---->  backend/  <-----+  records, rules, saved details
 ```
 
+`docs/ARCHITECTURE.md` has the whole picture, step by step.
+
 | Part | Choice | Setting |
 |---|---|---|
 | Call audio, turn taking and interruptions | LiveKit Agents, open source (Apache 2.0) | `livekit-agents~=1.9.7` |

@@ -11,12 +11,13 @@ You're working with the person who owns the project. They direct the work and re
 IMPORTANT: before you plan, build or change anything, or answer questions about the project, read each of these files in full:
 
 1. `docs/SPEC.md`: what the business needs
-2. `docs/TECH_STACK.md`: the tech choices, what each costs and what Claude Opus 5.6 needs from our code
-3. `docs/CODE_STANDARDS.md`: how to write the code
-4. `docs/PROCESS.md`: how to plan, build and check the work
-5. `docs/BRAND.md`: how it looks, and how Lakshmi sounds
-6. `docs/STATUS.md`: what's built so far and how to run it
-7. `docs/PLAN.md`: the plan for the pilot, in seven phases, and for versions 1.1 to 1.3, in eleven more
+2. `docs/ARCHITECTURE.md`: how it fits together, which model does what, and every tool and operation
+3. `docs/TECH_STACK.md`: the tech choices, what each costs and what Claude Opus 5.6 needs from our code
+4. `docs/CODE_STANDARDS.md`: how to write the code
+5. `docs/PROCESS.md`: how to plan, build and check the work
+6. `docs/BRAND.md`: how it looks, and how Lakshmi sounds
+7. `docs/STATUS.md`: how well it works, how to run it and what isn't done
+8. `docs/PLAN.md`: what was built in each of the nineteen phases, and why
 
 Treat the documents in `docs/` as the customer's requirements. Build only what they ask for.
 
