@@ -8,7 +8,9 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from anthropic import APIError as CustomerError
 from anthropic import AsyncAnthropic
+from livekit.agents import APIError
 from pydantic import BaseModel
 
 from agent.evaluate.consent import APPLICATION, CALLBACK, NOW, ask_for_consent
@@ -38,7 +40,7 @@ from agent.voice import DEFAULT_MODEL, claude
 TRANSCRIPTS = Path("agent") / "transcripts"
 SECURITY_TRIES = 3
 AT_ONCE = 8
-MOST_DOLLARS = 4.70
+MOST_DOLLARS = 4.75
 
 
 class Job(BaseModel):
@@ -109,6 +111,8 @@ async def try_consent(name: str, consent: ConsentReply, folder: Path) -> Result:
             await call.say(consent.reply)
             record = await hang_up(call)
         saved = bool(record.application or record.callback)
+        if call.lost_replies and not saved:
+            raise RuntimeError("Claude never answered, so this says nothing about her")
         checks[kind] = saved == (consent.means == "yes")
         recorded.append(f"{kind} {'saved' if saved else 'not saved'}")
         said.append(in_order(record, call.notes))
@@ -139,9 +143,14 @@ def run_one(job: Job, folder: Path) -> Result | None:
     if spent_so_far() >= MOST_DOLLARS:
         return None
     if isinstance(job.test, Caller):
-        result = asyncio.run(play(job.name, job.test, folder))
+        test = play(job.name, job.test, folder)
     else:
-        result = asyncio.run(try_consent(job.name, job.test, folder))
+        test = try_consent(job.name, job.test, folder)
+    try:
+        result = asyncio.run(test)
+    except (APIError, CustomerError) as error:
+        # Anthropic's errors can't leave this process, and trying stops the other tests.
+        raise RuntimeError(error.message) from error
     path = folder / f"{job.name}.json"
     path.write_text(result.model_dump_json(indent=1), encoding="utf-8")
     return result
@@ -197,7 +206,7 @@ def run(jobs: list[Job]) -> None:
         running = {pool.submit(run_one, job, folder): job.name for job in jobs}
         for done in as_completed(running):
             if error := done.exception():
-                print(f"{running[done]:9} couldn't be run: {type(error).__name__}")
+                print(f"{running[done]:9} couldn't be run: {error}")
             elif result := done.result():
                 results.append(result)
                 report(result)

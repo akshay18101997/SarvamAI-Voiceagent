@@ -13,11 +13,14 @@ from livekit.agents import (
     AgentSession,
     APIConnectOptions,
     APIError,
+    APIStatusError,
+    ErrorEvent,
     FunctionToolsExecutedEvent,
     SessionConnectOptions,
     ToolError,
     llm,
 )
+from livekit.agents.llm import LLMError
 from livekit.agents.metrics import LLMMetrics
 
 from agent.api import Backend
@@ -37,6 +40,8 @@ from backend.rules.private_numbers import mask
 
 # Nobody is waiting on the line, so a slow connection shouldn't count against her.
 PATIENT = APIConnectOptions(timeout=30, max_retry=3)
+# What Claude's service answers when there's no credit, or a key or request is wrong.
+REFUSALS = (400, 401, 402, 403)
 # Made up, so that a test expects the same figures whenever it's run.
 RUPEES_TO_A_DOLLAR = 90
 
@@ -53,6 +58,7 @@ class TypedCall(LiveCall):
         self.turns = 0
         self.last_request = ""
         self.calculator: list[str] = []
+        self.refusal: APIStatusError | None = None
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
         """Save something said, and keep Lakshmi's words for the customer."""
@@ -88,6 +94,13 @@ class TypedCall(LiveCall):
             if used.name == "end_call":
                 self.notes.append((self.turns, f"end {mask(used.arguments)}"))
 
+    def on_error(self, event: ErrorEvent) -> None:
+        """Keep a refusal from Claude's service, so that it can end the test."""
+        cause = event.error.error if isinstance(event.error, LLMError) else None
+        if isinstance(cause, APIStatusError) and cause.status_code in REFUSALS:
+            self.refusal = cause
+        super().on_error(event)
+
     async def say(self, text: str) -> str:
         """Say something to Lakshmi, and return everything she answers."""
         self.heard.clear()
@@ -95,6 +108,8 @@ class TypedCall(LiveCall):
             await self.session.run(user_input=text)
         while self.tasks:
             await asyncio.wait(self.tasks)
+        if self.refusal:
+            raise self.refusal
         return " ".join(self.heard)
 
 

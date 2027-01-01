@@ -66,6 +66,12 @@ def loses(text: str) -> list[dict]:
     return [*says(text)[:-3], LOST]
 
 
+def refuses(reason: str) -> list[dict]:
+    """Return what Claude's service sends when it turns a request down."""
+    error = {"type": "invalid_request_error", "message": reason}
+    return [{"type": "error", "error": error}]
+
+
 def calls(tool: str, first: str = "", **arguments: Any) -> list[dict]:
     """Return a reply that calls a tool, perhaps after a few words."""
     tool_id = f"toolu_{next(TOOL_CALLS)}"
@@ -120,5 +126,7 @@ class StubClaude(anthropic.LLM):
             return httpx2.Response(200, json={"data": [], "has_more": False})
         self.requests.append(json.loads(request.content))
         events = self.replies.pop(0)
+        if events[0]["type"] == "error":
+            return httpx2.Response(400, json=events[0])
         headers = {"content-type": "text/event-stream"}
         return httpx2.Response(200, headers=headers, content=stream(events))

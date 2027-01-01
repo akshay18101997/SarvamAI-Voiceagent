@@ -14,7 +14,7 @@ Version 1.1 and the Deepgram backup are online, and one call there went well. Th
 
 Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. The owner has called that version once. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
 
-Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It met its targets in a full run with the real Claude on January 1, 2027, but two of its fixes didn't work every time, and her answers with sums got longer. Changes for both are built, and the run to check them stopped after 18 of its 58 tests, when the credit for Claude ran out. The scores are below.
+Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It met its targets in a full run with the real Claude on January 1, 2027, but two of its fixes didn't work every time, and her answers with sums got longer. Changes for both are built, and the run to check them stopped after 18 of its 58 tests, when the credit for Claude ran out. The owner approved running the other 40 once there's credit again. The scores are below.
 
 ## What's built
 
@@ -327,6 +327,8 @@ Without thinking, she also told a customer with no Aadhaar that no card was poss
 
 **Changed since that run, and only partly tested:** the calculator refuses a monthly amount from someone who travels less often, until they've made clear what it's for, and she gives no fee in her first answer. In the trial, those answers had about 60 words. The full run to check them stopped after 18 of its 58 tests, and no helper has judged them. 16 of the 18 passed the code's checks, and the other two were CNV-009 and CNV-010 again.
 
+The credit running out also showed two faults in the test program, and both are fixed. When Claude's service turned down one request, every test that was left stopped without a reason. Now only that test stops, and it prints why. A consent reply that should save nothing also passed if Claude never answered. Now it isn't scored.
+
 In that full run, the two outcomes that weren't as expected were CNV-009 and CNV-010. Both customers turned the card down politely, and were recorded as a question answered and not as not interested.
 
 What the helper marked down, none of it fixed:
@@ -397,7 +399,6 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 ## Known gaps
 
 - **The credit for Claude ran out on January 1, 2027.** Until the owner adds some, Lakshmi can't answer on this computer, and probably not online either.
-- **A test run falls over when Claude refuses a request.** Every test that's left is then reported as "couldn't be run", without the reason. A consent reply that should save nothing also passes when Claude never answered.
 - **A real bank has a similar name.** Bharat Co-operative Bank in Mumbai is known as Bharat Bank. The owner knows, and chose on December 30, 2026 to keep the name India Bharat Bank. Every page says that ours is fictitious and not connected to any real bank.
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.

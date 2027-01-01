@@ -2,19 +2,35 @@
 
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
+from copy import copy
 
+import httpx2
 import pytest
+from anthropic import AsyncAnthropic
+from livekit.agents import APIConnectOptions
 
-from agent.evaluate import running
+from agent.evaluate import running, typed_call
 from agent.evaluate.customers import ConsentReply
 from agent.evaluate.player import HANG_UP
 from agent.evaluate.running import Job
 from agent.evaluate.spend import Spend
 from agent.tests.line import APPLICATION, CALLBACK
 from agent.tests.script import BOOKED, Script
-from agent.tests.stub_claude import calls, says
+from agent.tests.stub_claude import calls, loses, refuses, says
 
 APPLIES = calls("start_application", application=APPLICATION)
+NO_CREDIT = refuses("Your credit balance is too low")
+NO = ConsentReply(reply="No, thanks.", means="no")
+
+
+def refuse_the_customer(monkeypatch) -> None:
+    """Have Claude's service turn down whoever plays the customer."""
+    transport = httpx2.MockTransport(lambda _: httpx2.Response(400, json=NO_CREDIT[0]))
+    client = AsyncAnthropic(
+        api_key="stub", http_client=httpx2.AsyncClient(transport=transport)
+    )
+    monkeypatch.setattr(running, "AsyncAnthropic", lambda **_: client)
 
 
 @pytest.mark.parametrize(
@@ -95,6 +111,45 @@ def test_no_call_is_made_once_the_money_is_spent(monkeypatch, tmp_path):
     spent = json.dumps({"dollars": running.MOST_DOLLARS})
     (tmp_path / "earlier" / "CNV-001.json").write_text(spent)
     assert running.run_one(Job(name="TST-1", test=BOOKED), tmp_path) is None
+
+
+@pytest.mark.parametrize("refused", ["lakshmi", "customer", "consent"])
+def test_a_refusal_stops_one_test_and_says_why(monkeypatch, tmp_path, refused):
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
+    hers = [says("Hello.")] if refused == "customer" else [NO_CREDIT]
+    Script(monkeypatch, [hers], [HANG_UP])
+    if refused == "customer":
+        refuse_the_customer(monkeypatch)
+    test = NO if refused == "consent" else BOOKED
+    with pytest.raises(RuntimeError) as caught:
+        running.run_one(Job(name="TST-1", test=test), tmp_path)
+    # A worker's error is rebuilt like this in the main process.
+    assert "Your credit balance is too low" in str(copy(caught.value))
+    assert not list(tmp_path.glob("*.json"))
+
+
+async def test_a_consent_reply_nobody_answered_is_not_scored(monkeypatch, tmp_path):
+    once = APIConnectOptions(max_retry=0)
+    monkeypatch.setattr(typed_call, "PATIENT", once)
+    Script(monkeypatch, [[loses("")]], [])
+    with pytest.raises(RuntimeError, match="never answered"):
+        await running.try_consent("REPLY-07", NO, tmp_path)
+
+
+def test_a_test_that_could_not_be_run_is_printed_with_its_reason(
+    monkeypatch, tmp_path, capsys
+):
+    def refuse(job: Job, folder: object) -> None:
+        raise RuntimeError("Your credit balance is too low")
+
+    monkeypatch.setattr(running, "TRANSCRIPTS", tmp_path)
+    monkeypatch.setattr(running, "run_one", refuse)
+    monkeypatch.setattr(
+        running, "ProcessPoolExecutor", lambda most, **_: ThreadPoolExecutor(most)
+    )
+    running.run([Job(name="TST-1", test=BOOKED)])
+    said = capsys.readouterr().out
+    assert "TST-1     couldn't be run: Your credit balance is too low" in said
 
 
 def test_a_result_is_saved_with_its_cost(monkeypatch, tmp_path):
