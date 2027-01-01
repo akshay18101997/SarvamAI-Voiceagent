@@ -6,7 +6,7 @@ Claude sees each tool's name and description, and what it returns.
 from livekit.agents import function_tool
 from livekit.agents.llm import StopResponse
 
-from agent import tool_replies
+from agent import tool_replies, value_replies
 from agent.call import LiveCall
 from agent.tool_inputs import (
     Application,
@@ -45,7 +45,7 @@ class Tools:
         """
         self.call.break_the_silence()
         value = await self.call.ask("value", **spending.model_dump())
-        return tool_replies.value_worked_out(value, spending, self.cards)
+        return value_replies.value_worked_out(value, spending, self.cards)
 
     @function_tool
     async def check_eligibility(self, customer: Customer) -> str:
@@ -57,6 +57,8 @@ class Tools:
         checks = await self.call.ask("eligibility", **customer.model_dump())
         likely = {check["card_id"] for check in checks if check["likely"]}
         self.call.likely_cards = likely
+        self.call.employment = customer.employment
+        self.call.answered_since_check = False
         return tool_replies.cards_checked(checks, self.cards)
 
     @function_tool
@@ -71,6 +73,8 @@ class Tools:
         """
         if card_id not in self.call.likely_cards:
             return tool_replies.KEY_FACTS_TOO_SOON
+        if not self.call.answered_since_check:
+            return tool_replies.RESULT_NOT_HEARD
         await self.call.ask("card", card_id=card_id)
         script = self.call.scripts["key_facts"][card_id]
         if not await self.call.read_out(script):
@@ -94,7 +98,7 @@ class Tools:
         application consent question.
         """
         saved = await self.call.ask("application", **application.model_dump())
-        return tool_replies.application_saved(saved)
+        return tool_replies.application_saved(saved, self.call.employment)
 
     @function_tool
     async def schedule_callback(self, callback: Callback) -> str:

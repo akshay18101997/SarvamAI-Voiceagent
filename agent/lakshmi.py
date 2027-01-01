@@ -7,7 +7,7 @@ from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
 
 from agent import prompt
 from agent.call import LiveCall
-from agent.repeats import NotAgain, just_said
+from agent.repeats import NothingTwice, just_said
 from agent.tools import Tools
 from agent.wording import CarefulWords
 
@@ -41,15 +41,21 @@ class Lakshmi(Agent):
     ) -> AsyncIterator[llm.ChatChunk | str | FlushSentinel]:
         """Pass on Claude's reply, without any claim that someone will get a card.
 
-        After a tool, leave out what she said just before it.
+        Leave out what she said just before a tool, and a goodbye of her own before
+        the approved one.
         """
         if chat_ctx.items[-1].type == "message":
             self.call.quiet = True  # This isn't the rest of a reply, after a tool.
-        words, new = CarefulWords(), NotAgain(just_said(chat_ctx))
+        words, new = CarefulWords(), NothingTwice(just_said(chat_ctx))
+        goodbye_next = False
         reply = Agent.default.llm_node(self, chat_ctx, tools, model_settings)
         async for chunk in reply:
+            if isinstance(chunk, llm.ChatChunk) and chunk.delta:
+                goodbye_next |= any(
+                    tool.name == "end_call" for tool in chunk.delta.tool_calls
+                )
             if isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
                 chunk.delta.content = new.take(words.take(chunk.delta.content))
                 self.call.quiet = False
             yield chunk
-        yield new.take(words.rest()) + new.rest()
+        yield new.take(words.rest()) + new.rest(goodbye_next=goodbye_next)

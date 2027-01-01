@@ -110,7 +110,7 @@ sequenceDiagram
         L->>H: what happened
     end
     H-->>L: her reply, as it's written
-    Note over L: wording.py softens any promise,<br/>speech.py spells out numbers
+    Note over L: wording.py softens any promise,<br/>repeats.py drops what would be heard twice,<br/>speech.py spells out numbers
     L->>V: the words
     V-->>L: the sound
     L-->>C: speaks, through LiveKit
@@ -203,17 +203,17 @@ They're in `agent/tools.py`. Each one asks the backend for one operation. When t
 | Tool | What Claude fills in | What it does | Refused when |
 |---|---|---|---|
 | `show_card` | The card | Puts a card on the caller's page | |
-| `work_out_value` | Rupees a month at supermarkets, on school fees and bills, and on everything else in India. An amount abroad, how often in a year, and its currency. How many trips they take, and whether they've made clear that the amount is for every month | Works out a year with every card, and puts two cards side by side on the page | There's no exchange rate, or a monthly amount doesn't fit how often they travel |
+| `work_out_value` | Rupees a month at supermarkets, on school fees and bills, and on everything else in India. An amount abroad, how often in a year, and its currency. How many trips they take, and whether they've made clear that the amount is for every month. The cashback on a card they already have | Works out a year with every card, and puts two cards side by side on the page | There's no exchange rate, a monthly amount doesn't fit how often they travel, or they haven't mentioned what they spend in India or abroad |
 | `check_eligibility` | Age, living in India, PAN and Aadhaar, kind of work, months in work, income, and loan and card payments | Says which cards are likely, and why not the others. One answer is enough when it rules out every card | A question is left to ask and a card is still possible |
 | `read_key_facts` | The card | Reads the approved key facts aloud, and records it if they were heard right through | A check hasn't made the card likely |
 | `show_details` | Name, mobile, and email or nothing | Puts the details on the page. Saves nothing | They'd replace details the caller typed, which she hasn't read back |
 | `start_application` | The card, name, mobile, email, whether they said yes, and their exact words | Saves an application | Any step in the chart above is missing, or the call already has one |
-| `schedule_callback` | Name, mobile, day, time, topic, whether they said yes, and their exact words | Books a callback, or changes the one on this call | The time isn't one the bank offers, or the details weren't read back and agreed to |
+| `schedule_callback` | Name, mobile, weekday, date, time, topic, whether they said yes, and their exact words | Books a callback, or changes the one on this call | The time isn't one the bank offers, the weekday doesn't fit the date, or the details weren't read back and agreed to |
 | `end_call` | What they called for, what sort of request it was, whether she stopped selling, and what they decided | Says the approved goodbye and ends the call | |
 
 ## The API
 
-The backend has 18 operations. Each has an `operation_id` and no optional inputs, apart from the two in `work_out_value` that let an older Lakshmi keep working.
+The backend has 18 operations. Each has an `operation_id` and no optional inputs, apart from three in `work_out_value` that let an older Lakshmi keep working.
 
 | Method and path | operation_id | Who | What it does |
 |---|---|---|---|
@@ -324,7 +324,7 @@ In `agent.evaluate`, Claude plays the customer and the real Lakshmi answers in t
 
 ## Every function
 
-All 391 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
+All 393 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
 
 <details>
 <summary><b>backend/</b> The app, its records and its keys: 20 functions</summary>
@@ -690,7 +690,7 @@ All 391 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>agent/</b> Lakshmi: 109 functions</summary>
+<summary><b>agent/</b> Lakshmi: 111 functions</summary>
 
 **`agent/amounts.py`**: Say an amount the way people in India do, so that Claude doesn't have to.
 
@@ -793,14 +793,16 @@ All 391 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `by_week()` | Return days under the week they're in, so "Tuesday next week" is clear. |
 | `clock()` | Return the time in India, and the days a callback can be on. |
 
-**`agent/repeats.py`**: Leave out what Lakshmi has just said, which Claude can say again after a tool.
+**`agent/repeats.py`**: Leave out what a customer would hear twice.
 
 | Function | What it does |
 |---|---|
 | `just_said()` | Return the sentences she has said since the customer last spoke. |
-| `NotAgain.take()` | Return what can be said so far, holding back what may be a repeat. |
-| `NotAgain.pass_on()` | Return the rest of this sentence, or as much of it as has arrived. |
-| `NotAgain.rest()` | Return what was held back, now that it can't be a repeat. |
+| `NothingTwice.take()` | Return what can be said so far, holding back what may be heard twice. |
+| `NothingTwice.leave_out()` | Drop a sentence already said, or put a goodbye aside, if one comes next. |
+| `NothingTwice.may_be_heard_twice()` | Return whether what has arrived may be the start of either. |
+| `NothingTwice.pass_on()` | Return the rest of this sentence, or as much of it as has arrived. |
+| `NothingTwice.rest()` | Return what was held back, apart from a goodbye before the approved one. |
 
 **`agent/saving.py`**: Save everything said on a call, in the order it was said.
 
@@ -843,17 +845,9 @@ All 391 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `waiver()` | Say what waives a card's annual fee, if anything does. |
 | `travel_extras()` | Say what to compare when a travel card is set beside another card. |
 | `card_shown()` | Say which card is on the screen, and what to explain along with it. |
-| `what_it_earns()` | Say what a card earns in a year, and how when it's in miles. |
-| `its_annual_fee()` | Say what the annual fee comes to, and what waives it. |
-| `what_is_left()` | Say what a card leaves in a year, or what it costs on top of what it earns. |
-| `which_is_ahead()` | Say which of two cards comes out ahead, so that she never works it out. |
-| `against_their_card()` | Say whether a card the customer already has does better than ours. |
-| `year_with()` | Say what a year with one card leaves, and how that adds up. |
-| `how_to_give()` | Give the result for the cards on the screen, and how little to say about it. |
-| `value_worked_out()` | Give each card's year a line of its own, with what it was worked out from. |
 | `cards_checked()` | Give each card a line of its own, with the reason if it isn't likely. |
 | `key_facts_read()` | Tell Claude what was said, because it didn't see it. |
-| `application_saved()` | Give the reference, without promising a card. |
+| `application_saved()` | Give the reference and the papers they need, without promising a card. |
 | `callback_booked()` | Give the reference, the day and the time. |
 
 **`agent/tools.py`**: The eight things Lakshmi can do. The backend decides whether each one is allowed.
@@ -877,6 +871,19 @@ All 391 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `TypedDetails.on_typing()` | Count typing as being there, though nothing is said. |
 | `TypedDetails.on_typed()` | Have Lakshmi read back what was typed, without keeping the page waiting. |
 | `TypedDetails.read_back()` | Tell Claude what was typed, and have Lakshmi read it back. |
+
+**`agent/value_replies.py`**: What Claude hears back once a year with each card has been worked out.
+
+| Function | What it does |
+|---|---|
+| `what_it_earns()` | Say what a card earns in a year, and how when it's in miles. |
+| `its_annual_fee()` | Say what the annual fee comes to, and what waives it. |
+| `what_is_left()` | Say what a card leaves in a year, or what it costs on top of what it earns. |
+| `which_is_ahead()` | Say which of two cards comes out ahead, so that she never works it out. |
+| `against_their_card()` | Say whether a card the customer already has does better than ours. |
+| `year_with()` | Say what a year with one card leaves, and how that adds up. |
+| `how_to_give()` | Give the result for the cards on the screen, and how little to say about it. |
+| `value_worked_out()` | Give each card's year a line of its own, with what it was worked out from. |
 
 **`agent/voice.py`**: How Lakshmi listens, thinks and speaks: her models, her voice and their settings.
 

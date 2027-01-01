@@ -54,6 +54,8 @@ class LiveCall:
         self.ending = False
         self.something_saved = False  # An application or a callback.
         self.likely_cards: set[str] = set()  # From the last eligibility check.
+        self.employment: str | None = None  # What they said for that check.
+        self.answered_since_check = False
         self.asked_if_there = False
         self.quiet = True  # Whether she has yet to say anything in this reply.
         self.reply_lost = False
@@ -166,6 +168,7 @@ class LiveCall:
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
         """Save one thing said, after everything said before it."""
+        self.answered_since_check |= speaker == "caller"
         self.saving.add(speaker, text, wait)
 
     def lose_backend(self) -> None:

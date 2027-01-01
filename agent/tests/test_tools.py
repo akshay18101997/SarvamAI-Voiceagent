@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from agent import tool_replies
 from agent.call import CUT_OFF
 from agent.tests.line import APPLICATION, ASHA, CALLBACK, READ_BACK, Line, ended
 from agent.tests.stub_claude import calls, ends, says, shows
@@ -101,6 +102,7 @@ async def test_she_gives_the_result_of_a_check_before_any_key_facts():
 async def test_the_key_facts_are_read_word_for_word(monkeypatch):
     async with Line(
         calls("check_eligibility", customer=ASHA),
+        says("You're likely to get Steady."),
         calls("read_key_facts", card_id="IB-STEADY"),
         says("Any questions?"),
     ) as line:
@@ -113,6 +115,7 @@ async def test_the_key_facts_are_read_word_for_word(monkeypatch):
                 spoken.append((text, options)) or say(text, **options)
             ),
         )
+        await line.say("Am I likely to get it?")
         await line.say("Read them, please.")
         script = line.scripts["key_facts"]["IB-STEADY"]
         assert spoken == [(script, {"add_to_chat_ctx": False})]
@@ -126,6 +129,7 @@ async def test_the_key_facts_are_read_word_for_word(monkeypatch):
 async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
     async with Line(
         calls("check_eligibility", customer=ASHA),
+        says("You're likely to get Steady."),
         calls("read_key_facts", card_id="IB-STEADY"),
         says("Yes?"),
     ) as line:
@@ -135,11 +139,23 @@ async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
             "say",
             lambda text, **options: say(text, **options).interrupt(),
         )
+        await line.say("Am I likely to get it?")
         await line.say("Read them, please.")
         assert "don't count as read" in line.tool_result()
         assert line.claude.requests[-1]["messages"][-1]["role"] == "user"
     assert line.record()["key_facts_read"] == []
-    assert line.transcript()[2][1].startswith(CUT_OFF)
+    assert line.transcript()[4][1].startswith(CUT_OFF)
+
+
+async def test_the_key_facts_wait_until_the_customer_has_heard_the_result():
+    async with Line(
+        calls("check_eligibility", customer=ASHA),
+        calls("read_key_facts", card_id="IB-STEADY"),
+        says("You're likely to get Steady."),
+    ) as line:
+        await line.say("That's everything.")
+        assert "hasn't heard the result of the check yet" in line.tool_result()
+    assert line.record()["key_facts_read"] == []
 
 
 async def test_a_callback_is_booked_and_then_changed():
@@ -272,3 +288,12 @@ async def test_she_has_exactly_the_eight_tools_in_the_plan():
         "schedule_callback",
         "end_call",
     }
+
+
+@pytest.mark.parametrize(
+    ("employment", "papers"),
+    [("salaried", "salary slips"), ("self_employed", "income tax returns")],
+)
+def test_only_the_papers_for_their_kind_of_work_are_named(employment, papers):
+    told = tool_replies.application_saved({"reference": "APP-0001"}, employment)
+    assert f"their Aadhaar and their {papers}, so name only those." in told

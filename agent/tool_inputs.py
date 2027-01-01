@@ -219,10 +219,9 @@ class Ending(BaseModel):
             "went_ahead: they applied or booked a call. "
             "no_card_available: the check found none for them, or a rule about who "
             "can have a card leaves them out, even if they'll try again later. "
-            "said_no: you suggested a card or an offer and they turned it down, or "
-            "what they have suits them better. "
-            "undecided: they'll think about it, they only wanted to know something, or "
-            "no card was suggested."
+            "said_no: they told you they aren't interested, turned down a card or an "
+            "offer, or what they have suits them better. "
+            "undecided: they'll think about it, or only wanted to know something."
         ),
     ]
 

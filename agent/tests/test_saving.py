@@ -22,10 +22,7 @@ pytestmark = pytest.mark.usefixtures("backend")
         ("a reply", [says("Voyager suits you.")]),
         (
             "the key facts",
-            [
-                calls("check_eligibility", customer=ASHA),
-                calls("read_key_facts", card_id="IB-STEADY"),
-            ],
+            [calls("read_key_facts", card_id="IB-STEADY")],
         ),
         ("the goodbye", [ends(stopped=True)]),
         ("the apology for a lost reply", [loses(""), loses("")]),
@@ -34,6 +31,7 @@ pytestmark = pytest.mark.usefixtures("backend")
 async def test_her_words_are_saved_when_the_caller_hangs_up(in_the_middle_of, replies):
     async with Line(*replies) as line:
         line.session.output.audio = line.speaker
+        line.call.likely_cards = {"IB-STEADY"}
         line.session.generate_reply(user_input="Yes, please.")
         await line.hang_up()
     said = {
@@ -109,6 +107,7 @@ async def test_nothing_said_reaches_the_logs(caplog, capfd):
     caplog.set_level(logging.DEBUG)
     async with Line(
         calls("check_eligibility", customer=ASHA),
+        says("You're likely to get Voyager."),
         calls("read_key_facts", card_id="IB-VOYAGER"),
         shows(APPLICATION),
         says("I have Asha Menon, 98000 00101 and asha.menon@example.com."),
@@ -117,6 +116,7 @@ async def test_nothing_said_reaches_the_logs(caplog, capfd):
         says("Thank you, Asha."),
     ) as line:
         await line.say("I'm Asha.")
+        await line.say("Yes, read them. It's Asha Menon.")
         await line.say("Yes, I'd like to apply. I like mangoes.")
     assert line.record()["application"]
     ours = [each for each in caplog.records if not each.name.startswith("anthropic")]

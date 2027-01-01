@@ -88,9 +88,11 @@ async def test_the_wait_for_the_key_facts_is_saved_and_logged(monkeypatch, caplo
     caplog.set_level(logging.INFO, logger="lakshmi")
     async with Line(
         calls("check_eligibility", customer=ASHA),
+        says("You're likely to get Steady."),
         calls("read_key_facts", card_id="IB-STEADY"),
         says("Any questions?"),
     ) as line:
+        await line.say("Am I likely to get it?")
         say = line.session.say
 
         def speak(text, **options):
@@ -104,7 +106,7 @@ async def test_the_wait_for_the_key_facts_is_saved_and_logged(monkeypatch, caplo
         monkeypatch.setattr(line.session, "say", speak)
         line.call.waits.caller_stopped_at = 100.0
         await line.say("Read them, please.")
-    assert line.record()["turns"][2]["wait_seconds"] == 1.5
+    assert line.record()["turns"][4]["wait_seconds"] == 1.5
     assert "approved words e2e_latency=1.50 words=0.00 turn_end=" in caplog.text
 
 

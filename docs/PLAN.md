@@ -7,7 +7,7 @@ What was built for `docs/SPEC.md`, phase by phase, and why it was built this way
 | 1.0, the pilot | 1 to 7 | Lakshmi, the bank's rules, the web pages, the test customers, and the site online |
 | 1.1 | 8 to 11 | Every ending saved, the bank's holidays, and details the customer can type |
 | 1.2 | 12 to 14 | A backup for her speech, eligibility that stops at the first answer that rules someone out, and a calculator |
-| 1.3 | 15 to 20 | Quicker replies, two cards side by side, help for the team, and fixes from the first live call and the last tests |
+| 1.3 | 15 to 21 | Quicker replies, two cards side by side, help for the team, and fixes from the first live call and the last tests |
 
 `docs/ARCHITECTURE.md` shows how the parts fit together, with every tool and operation. `docs/STATUS.md` has the scores and the known gaps.
 
@@ -47,7 +47,7 @@ A prompt makes the right thing likely. The spec asks for certain things to be im
 | Request | Refused unless |
 |---|---|
 | Start an application | the latest eligibility check on this call makes the card likely, that card's key facts were read right through on this call, Lakshmi read the name, mobile and email back, the customer clearly said yes to the consent question in words they really said on this call, and this call has no application yet |
-| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, on a day that isn't one of the bank's holidays, Lakshmi read the name and mobile back, and the customer clearly said yes in words they really said on this call. A second one on the same call changes the first: it keeps its reference and gets the new time |
+| Book a callback | the time is Monday to Friday, 10:00 to 19:00 India time, on the hour or half hour, at least an hour ahead and within 14 calendar days, on a day that isn't one of the bank's holidays, the weekday fits the date, Lakshmi read the name and mobile back, and the customer clearly said yes in words they really said on this call. A second one on the same call changes the first: it keeps its reference and gets the new time |
 | Save any detail | the mobile is ten digits starting with 6 to 9, with or without +91, and the email is well formed. Every mobile is saved as `+91 98000 00101` |
 | Save anything at all | Lakshmi has joined the call, and it hasn't ended |
 | Save anything said | Aadhaar, PAN and card numbers, PINs, CVVs, passwords and OTPs are masked first, as below |
@@ -72,10 +72,11 @@ The backend can't stop words before they're spoken. So `agent/wording.py` puts r
 
 An Aadhaar number has 12 digits, and so does a mobile number written with 91 in front. So the masking works like this, and allows a space or a hyphen between digits:
 
-1. A run of 3 to 8 digits just after "PIN", "CVV", "OTP", "password" or "code" is masked, and so are the digits in "482913 is my OTP".
+1. A run of 3 to 8 digits just after "PIN", "CVV", "OTP", "password" or "code" is masked, and so are the digits in "482913 is my OTP". So is a password with both letters and digits in it.
 2. A mobile is kept: ten digits starting with 6 to 9, or the same with `+91` in front.
 3. Any other run of 12 or more digits is masked. That covers Aadhaar and card numbers, and also `91 98000 00101`, because without the plus it could be an Aadhaar. So are fours read out with commas, such as `2345, 6789, 0123`.
 4. Five letters, four digits and a letter are masked. That's a PAN.
+5. Digits said as words, such as "four eight double two", follow the same rules: three or more after a code's name are masked, and so are 12 or more anywhere.
 
 It errs on the side of hiding: a mobile with an Aadhaar straight after it, and no word or comma between them, is hidden too.
 
