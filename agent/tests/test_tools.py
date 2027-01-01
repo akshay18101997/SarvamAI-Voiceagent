@@ -74,9 +74,35 @@ async def test_an_application_without_the_key_facts_is_refused():
     assert line.record()["outcome"] == "no_outcome"
 
 
+@pytest.mark.parametrize("age", [None, 70])
+async def test_the_key_facts_wait_until_a_check_makes_the_card_likely(age):
+    first = [calls("check_eligibility", customer={**ASHA, "age": age})] if age else []
+    async with Line(
+        *first,
+        calls("read_key_facts", card_id="IB-HORIZON"),
+        says("It earns the most miles abroad."),
+    ) as line:
+        await line.say("I want to know more about Horizon.")
+        assert line.tool_result().startswith("Not read.")
+        assert "use show_card" in line.tool_result()
+    assert line.record()["key_facts_read"] == []
+    assert line.scripts["key_facts"]["IB-HORIZON"] not in str(line.transcript())
+
+
+async def test_she_gives_the_result_of_a_check_before_any_key_facts():
+    async with Line(
+        calls("check_eligibility", customer=ASHA), says("You're likely.")
+    ) as line:
+        await line.say("Can I have Voyager?")
+        last = line.tool_result().split("\n")[-1]
+    assert last.startswith("Give them this result before anything else.")
+
+
 async def test_the_key_facts_are_read_word_for_word(monkeypatch):
     async with Line(
-        calls("read_key_facts", card_id="IB-STEADY"), says("Any questions?")
+        calls("check_eligibility", customer=ASHA),
+        calls("read_key_facts", card_id="IB-STEADY"),
+        says("Any questions?"),
     ) as line:
         spoken = []
         say = line.session.say
@@ -98,7 +124,11 @@ async def test_the_key_facts_are_read_word_for_word(monkeypatch):
 
 
 async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
-    async with Line(calls("read_key_facts", card_id="IB-STEADY"), says("Yes?")) as line:
+    async with Line(
+        calls("check_eligibility", customer=ASHA),
+        calls("read_key_facts", card_id="IB-STEADY"),
+        says("Yes?"),
+    ) as line:
         say = line.session.say
         monkeypatch.setattr(
             line.session,

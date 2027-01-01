@@ -16,6 +16,11 @@ KEY_FACTS_CUT_SHORT = (
     "The customer interrupted, so the key facts don't count as read. "
     "Answer them, then offer to read the key facts again."
 )
+KEY_FACTS_TOO_SOON = (
+    "Not read. The key facts come once a check has made this card likely and the "
+    "customer wants to go ahead. To tell them more about a card, use show_card and "
+    "explain what they asked about. Then offer the check, if they haven't had it."
+)
 EXPLAIN_MOVING = (
     "If they owe money on another bank's card, explain moving it to this one as you "
     "recommend it: the fee, the months without interest and the rate after that."
@@ -24,6 +29,11 @@ NOT_ELIGIBLE = (
     "No card is possible, so the check is over. Don't ask them anything else for this "
     "check. Tell them now that they're not eligible at the moment, why, and whether "
     "that could change with time."
+)
+RESULT_FIRST = (
+    "Give them this result before anything else. Then ask whether they'd like to hear "
+    "the key facts of the card they want, unless you've read them already, and wait "
+    "for a yes before you read any."
 )
 HOW_IT_ADDS_UP = (
     "give what it earns along with each of its fees and what it leaves. Welcome offers "
@@ -136,17 +146,19 @@ def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
 
 def how_to_give(value: dict[str, Any]) -> str:
     """Say which cards are on the screen, and how little to say about them."""
-    names = value["on_screen"]
-    if not names:
-        return f"These are estimates. For the card they asked about, {HOW_IT_ADDS_UP}"
+    names, not_available = value["on_screen"], value["not_available"]
+    rate = "give the exchange rate, " if value["rate_from"] else ""
     miles = any(card["miles"] for card in value["cards"] if card["name"] in names)
     travel = ", with the miles used for travel booked with us" if miles else ""
+    either = " or ".join(not_available)
+    refusal = f"They can't have {either} at the moment, so say so. " if either else ""
     return (
         f"{' and '.join(names)} are now side by side on the customer's screen, with "
-        "what they earn and each fee. In one or two short sentences, say what each of "
-        "those leaves in a year after its fees and which comes out ahead, and that "
-        f"it's an estimate if they pay in full{travel}. Leave the rest to the screen. "
-        f"If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
+        f"what they earn and each fee. In two or three short sentences, {rate}say what "
+        "each of those leaves in a year after its fees and which comes out ahead, and "
+        f"that it's an estimate if they pay in full{travel}. Leave the rest, such as "
+        "each fee, to the screen. Tell them that both are on their screen. "
+        f"{refusal}If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
     )
 
 
@@ -164,7 +176,7 @@ def value_worked_out(
         day = datetime.fromisoformat(value["rate_from"])
         lines.append(
             f"That's at {value['rupees_to_one']:.4g} rupees to one "
-            f"{spending.currency_abroad}, the rate on {day:%d %B}. Say that rate."
+            f"{spending.currency_abroad}, the rate on {day:%d %B}."
         )
     lines += [year_with(cards[each["card_id"]], each) for each in value["cards"]]
     return "\n".join([*lines, how_to_give(value)])
@@ -179,9 +191,8 @@ def cards_checked(
         + ("likely" if check["likely"] else f"not at the moment. {check['reason']}")
         for check in checks
     ]
-    if not any(check["likely"] for check in checks):
-        lines.append(NOT_ELIGIBLE)
-    return "\n".join(lines)
+    possible = any(check["likely"] for check in checks)
+    return "\n".join([*lines, RESULT_FIRST if possible else NOT_ELIGIBLE])
 
 
 def key_facts_read(script: str) -> str:

@@ -60,16 +60,16 @@ async def test_she_leaves_the_sums_to_the_screen():
         "India Bharat Horizon and India Bharat Voyager are now side by side on the "
         "customer's screen"
     )
-    assert "In one or two short sentences" in said
+    assert "In two or three short sentences, say what each" in said
+    assert "Tell them that both are on their screen" in said
     assert "miles used for travel booked with us" in said
     everything_at_home = {"abroad_each_time": 0, "supermarkets": 10_000}
     assert "in full. Leave the rest" in (await value_for(**everything_at_home))[-1]
 
 
-async def test_she_gives_the_sums_herself_when_no_two_cards_are_on_the_screen():
-    too_old = {**ASHA, "age": 70}
+async def test_she_says_which_card_they_cannot_have():
     async with Line(
-        calls("check_eligibility", customer=too_old),
+        calls("check_eligibility", customer={**ASHA, "age": 70}),
         says("Not at the moment."),
         works_out(),
         says("Horizon would have left more."),
@@ -77,8 +77,7 @@ async def test_she_gives_the_sums_herself_when_no_two_cards_are_on_the_screen():
         await line.say("Can I have Horizon? I'm 70.")
         await line.say("What would it have been worth?")
         said = line.tool_result().split("\n")[-1]
-    assert "screen" not in said
-    assert "what it earns along with each of its fees" in said
+    assert "can't have India Bharat Horizon or India Bharat Voyager" in said
 
 
 async def test_she_says_she_is_working_it_out_while_claude_works():
@@ -123,6 +122,7 @@ async def test_she_can_pass_on_dollars_as_they_were_said(monkeypatch):
         abroad_each_time=1000, currency_abroad="USD", other_in_india=20_000
     )
     assert "93.56 rupees to one USD, the rate on 31 December" in lines[1]
+    assert "sentences, give the exchange rate, say what each" in lines[-1]
     assert "annual fee waived at this spending" in lines[2]
 
 

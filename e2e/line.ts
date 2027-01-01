@@ -18,6 +18,16 @@ export const ASHA = {
   mobile: "98000 00101",
   email: "asha.menon@example.com",
 };
+/** An eligibility check where one answer rules out every card. */
+export const ONLY_SAYS_NO = {
+  age: null,
+  lives_in_india: null,
+  has_pan_and_aadhaar: false,
+  employment: null,
+  months_in_work: null,
+  monthly_income: null,
+  monthly_debt_payments: null,
+};
 const CONSENT = { consent: true, consent_words: "yes, please go ahead" };
 
 /** Plays Lakshmi's part, and the caller's, through the API. */

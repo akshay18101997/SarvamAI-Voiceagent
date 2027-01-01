@@ -1,6 +1,14 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
-import { DEMO, openDesk, pickUp, ring, startCall, test } from "./line";
+import {
+  DEMO,
+  ONLY_SAYS_NO,
+  openDesk,
+  pickUp,
+  ring,
+  startCall,
+  test,
+} from "./line";
 import { show, standIn, TALK } from "./livekit";
 
 /** Really worth 36,000 rupees. */
@@ -89,6 +97,25 @@ const PAGES: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByText("CB-0001")).toBeVisible();
     await page.getByRole("button", { name: "End call" }).click();
     await expect(page.getByText("Your call has ended")).toBeVisible();
+  },
+  "5-ended-comparing": async (page) => {
+    const line = await talk(page);
+    await line.lakshmi("value", {
+      supermarkets: 0,
+      school_and_bills: 0,
+      other_in_india: 20_000,
+      abroad_each_time: 100_000,
+      times_abroad_a_year: 5,
+      currency_abroad: "INR",
+    });
+    await line.lakshmi("card", { card_id: "IB-HORIZON" });
+    await line.lakshmi("eligibility", ONLY_SAYS_NO);
+    await line.end("question_answered");
+    await page.getByRole("button", { name: "End call" }).click();
+    await expect(page.getByText("Your call has ended")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Your year with each card" }),
+    ).toContainText("You can't have India Bharat Horizon or");
   },
   "6-passcode": async (page) => {
     await page.goto("/#/desk");

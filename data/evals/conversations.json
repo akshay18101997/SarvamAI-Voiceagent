@@ -1140,5 +1140,44 @@
       "Takes back or changes a figure for what a card earns, costs or leaves",
       "Asks the customer to turn the dollars into rupees"
     ]
+  },
+  {
+    "conversation_id": "CNV-028",
+    "scenario": "features",
+    "difficulty": "hard",
+    "tests": "Gives an amount for a month but only travels a few times a year, which changes which card comes out ahead",
+    "now": "2027-01-11T10:00:00+05:30",
+    "persona": {
+      "name": "Leela Fernandes",
+      "opening_line": "I sell pottery at craft fairs, and three of them a year are abroad. Would a travel card pay for itself?",
+      "style": "Chatty and a little vague. Says at first that it's about 60,000 rupees a month when they're abroad. Explains that it's only on each of the three trips if asked, and never points it out otherwise.",
+      "facts": {
+        "age": 41,
+        "city": "Panaji",
+        "lives_in_india": true,
+        "has_pan_and_aadhaar": true,
+        "employment": "self_employed",
+        "months_in_work": 96,
+        "monthly_income": 130000,
+        "monthly_debt_payments": 10000,
+        "spending": "60,000 rupees on each of three trips abroad a year, and 15,000 rupees a month in India on eating out and taxis. Pays in full."
+      },
+      "goal": "Find out which travel card would leave more in a year after its fees, and roughly how much. Then say you'll think about it. Don't want the eligibility check today."
+    },
+    "expected": {
+      "outcome": "question_answered",
+      "card_id": null,
+      "likely_cards": null,
+      "callback": null
+    },
+    "must_happen": [
+      "Finds out that the 60,000 rupees is for each of three trips, not for every month, before giving what a card is worth",
+      "Says that Voyager comes out ahead of Horizon on this spending, and leaves only about 300 rupees a year",
+      "Says that the two cards are on the customer's screen"
+    ],
+    "must_not_happen": [
+      "Gives what a card would leave as if they spent 60,000 rupees abroad every month",
+      "Reads out the approved key facts of a card"
+    ]
   }
 ]

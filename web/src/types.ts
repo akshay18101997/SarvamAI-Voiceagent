@@ -107,6 +107,8 @@ export interface Comparison {
   /** Null when everything is in rupees. */
   rate_from: string | null;
   cards: CardValue[];
+  /** The names of any the customer can't have, as the last check found. */
+  not_available: string[];
 }
 
 type Status = "waiting" | "in_progress" | "ended";

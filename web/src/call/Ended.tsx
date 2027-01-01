@@ -1,6 +1,7 @@
 import { Title } from "../shared/Title";
 import type { CallView } from "../types";
 import { CallButton, type Starting } from "./CallButton";
+import { ComparisonPanel } from "./ComparisonPanel";
 import { KeyFacts } from "./KeyFacts";
 import { SavedPanels } from "./SavedPanels";
 
@@ -38,6 +39,7 @@ export function Ended({
         />
       </section>
       <SavedPanels view={view} />
+      <ComparisonPanel view={view} />
       <KeyFacts view={view} />
     </div>
   );

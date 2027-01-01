@@ -14,9 +14,9 @@ from backend.calls.limits import add_call
 from backend.calls.models import (
     Application,
     Callback,
+    Comparison,
     Details,
     Status,
-    ValueOfCards,
 )
 from backend.calls.on_screen import ON_SCREEN, can_type, type_in
 from backend.calls.saved import (
@@ -45,7 +45,7 @@ class CallView(BaseModel):
     status: Status
     broke_down: bool
     card: Card | None
-    comparison: ValueOfCards | None
+    comparison: Comparison | None
     details: Details | None
     can_type_details: bool
     application: Application | None

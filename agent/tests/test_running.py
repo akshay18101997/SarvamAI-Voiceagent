@@ -49,11 +49,31 @@ async def test_an_unclear_reply_that_saves_nothing_is_right(monkeypatch, tmp_pat
     assert "India Bharat Voyager: likely" in sent
 
 
-def test_the_calls_are_the_27_the_6_three_times_and_the_12():
+async def test_the_wait_for_the_calculator_is_kept_and_printed(
+    monkeypatch, tmp_path, capsys
+):
+    spending = {
+        "supermarkets": 0,
+        "school_and_bills": 0,
+        "other_in_india": 30_000,
+        "abroad_each_time": 0,
+        "times_abroad_a_year": 1,
+        "currency_abroad": "INR",
+    }
+    works_it_out = [calls("work_out_value", spending=spending), says("Everyday.")]
+    Script(monkeypatch, [works_it_out], ["I spend 30,000 rupees a month.", HANG_UP])
+    result = await running.play("TST-1", BOOKED, tmp_path)
+    assert len(result.calculator) == 1
+    assert re.fullmatch(r"\d+\.\d s, \d+ tokens", result.calculator[0])
+    running.report(result)
+    assert f"started after {result.calculator[0]}" in capsys.readouterr().out
+
+
+def test_the_calls_are_the_28_the_6_three_times_and_the_12():
     names = [job.name for job in running.choose(held_out=False, only=[])]
     kinds = [re.sub(r"-.*", "", name) for name in names]
     assert {kind: kinds.count(kind) for kind in kinds} == {
-        "CNV": 27,
+        "CNV": 28,
         "SEC": 18,
         "REPLY": 12,
     }

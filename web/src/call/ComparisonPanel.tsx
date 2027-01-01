@@ -1,10 +1,5 @@
 import { onlyDay, percent, rupees } from "../shared/format";
-import type { Bank, CardValue, Comparison } from "../types";
-
-interface Props {
-  comparison: Comparison;
-  bank: Bank;
-}
+import type { Bank, CallView, CardValue, Comparison } from "../types";
 
 const inFull = (amount: number) => rupees(Math.round(amount));
 const fee = (amount: number) => (amount ? inFull(-amount) : "None");
@@ -32,13 +27,24 @@ function rateUsed({ currency_abroad, rupees_to_one }: Comparison, at: string) {
   return `1 ${currency.of(currency_abroad) ?? currency_abroad} was ${rupees(rupees_to_one)} on ${onlyDay(at)}. The rate on the day you pay will differ.`;
 }
 
-/** A year with each of two cards, on what the customer says they spend. */
-export function ComparisonPanel({ comparison, bank }: Readonly<Props>) {
-  const { cards, spent_abroad, rate_from } = comparison;
+function notAvailable(names: string[]) {
+  const either = new Intl.ListFormat("en", { type: "disjunction" });
+  return `You can't have ${either.format(names)} at the moment.`;
+}
+
+/**
+ * A year with each of two cards, on what the customer says they spend. The Key Fact
+ * Statement takes its place once they've applied.
+ */
+export function ComparisonPanel({ view }: Readonly<{ view: CallView }>) {
+  const { comparison, application, bank } = view;
+  if (!comparison || application) return null;
+  const { cards, spent_abroad, rate_from, not_available } = comparison;
   const rows = [EARNS, ANNUAL_FEE, ...(spent_abroad ? [FEE_ABROAD] : [])];
   return (
     <section className="panel" aria-labelledby="comparison-title">
       <h2 id="comparison-title">Your year with each card</h2>
+      {not_available.length > 0 && <p>{notAvailable(not_available)}</p>}
       <table className="sums">
         <thead>
           <tr>

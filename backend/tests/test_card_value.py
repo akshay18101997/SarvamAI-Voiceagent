@@ -77,7 +77,7 @@ def test_the_card_that_leaves_the_most_comes_first():
 
 
 @pytest.mark.parametrize(
-    ("on_screen", "ruled_out", "two"),
+    ("on_screen", "not_available", "two"),
     [
         (None, set(), ["IB-HORIZON", "IB-VOYAGER"]),
         ("IB-HORIZON", set(), ["IB-HORIZON", "IB-VOYAGER"]),
@@ -85,11 +85,15 @@ def test_the_card_that_leaves_the_most_comes_first():
         ("IB-EVERYDAY", set(), ["IB-HORIZON", "IB-EVERYDAY"]),
         ("IB-VOYAGER", {"IB-HORIZON"}, ["IB-VOYAGER", "IB-EVERYDAY"]),
         ("IB-HORIZON", {"IB-HORIZON"}, ["IB-HORIZON", "IB-VOYAGER"]),
+        ("IB-HORIZON", set(CARDS), ["IB-HORIZON", "IB-VOYAGER"]),
+        (None, set(CARDS) - {"IB-EVERYDAY"}, ["IB-HORIZON", "IB-EVERYDAY"]),
     ],
 )
-def test_the_card_on_the_screen_goes_beside_the_best_other(on_screen, ruled_out, two):
+def test_the_card_on_the_screen_goes_beside_the_best_other(
+    on_screen, not_available, two
+):
     values = compare(BANK.cards, spending(abroad=100_000), BANK.company)
-    chosen = side_by_side(values, on_screen, ruled_out)
+    chosen = side_by_side(values, on_screen, not_available)
     assert [each.card_id for each in chosen] == two
 
 
@@ -165,14 +169,29 @@ def test_the_callers_page_compares_two_cards_as_the_call_goes_on():
     assert line.page()["comparison"]["spent"] == 480_000
 
 
-def test_nothing_is_compared_once_a_check_leaves_fewer_than_two_cards():
+def test_the_two_cards_stay_after_a_check_that_says_no():
     line = Line()
-    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR"}
+    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "abroad_each_time": 72_000}
+    assert line.lakshmi("value", **in_rupees).json()["not_available"] == []
+    line.lakshmi("card", card_id="IB-HORIZON")
+    before = line.page()["comparison"]
+    assert before["not_available"] == []
+    only_says_no = {**dict.fromkeys(ASHA), "has_pan_and_aadhaar": False}
+    line.lakshmi("eligibility", **only_says_no)
+    both = ["India Bharat Horizon", "India Bharat Voyager"]
+    assert line.page()["comparison"] == {**before, "not_available": both}
+    assert line.lakshmi("value", **in_rupees).json()["not_available"] == both
+    line.lakshmi("end", outcome="question_answered")
+    assert line.page()["comparison"]["not_available"] == both
+
+
+def test_only_the_card_they_cannot_have_is_marked():
+    line = Line()
+    in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "abroad_each_time": 72_000}
     line.lakshmi("value", **in_rupees)
     line.lakshmi("card", card_id="IB-HORIZON")
-    line.lakshmi("eligibility", **{**ASHA, "age": 70})
-    assert line.page()["comparison"] is None
-    assert line.lakshmi("value", **in_rupees).json()["on_screen"] == []
+    line.lakshmi("eligibility", **ASHA)  # Not enough income for Horizon.
+    assert line.page()["comparison"]["not_available"] == ["India Bharat Horizon"]
 
 
 def test_a_currency_without_a_rate_is_asked_for_in_rupees():

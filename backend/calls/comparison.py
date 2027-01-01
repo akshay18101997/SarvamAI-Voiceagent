@@ -3,7 +3,7 @@
 import datetime as dt
 import sqlite3
 
-from backend.calls.models import ValueOfCards
+from backend.calls.models import Comparison, ValueOfCards
 from backend.calls.saved import find, latest_check
 from backend.clock import stamp
 from backend.exchange_rates import ExchangeRate
@@ -44,13 +44,22 @@ def values_on(db: sqlite3.Connection, call_id: str) -> list[ValueOfCards]:
     return [ValueOfCards.model_validate_json(row["value"]) for row in rows]
 
 
-def comparison_on(db: sqlite3.Connection, call_id: str) -> ValueOfCards | None:
-    """Return the two cards to put side by side, or nothing if there aren't two."""
-    values = values_on(db, call_id)
-    if not values:
-        return None
+def put_side_by_side(
+    db: sqlite3.Connection, call_id: str, value: ValueOfCards
+) -> Comparison:
+    """Choose two cards to compare, and say which of them the customer can't have."""
     on_screen = find(db, call_id)["card_id"]
     checks = latest_check(db, call_id)
-    ruled_out = {check.card_id for check in checks if not check.likely}
-    two = side_by_side(values[-1].cards, on_screen, ruled_out)
-    return values[-1].model_copy(update={"cards": two}) if len(two) > 1 else None
+    not_available = {check.card_id for check in checks if not check.likely}
+    two = side_by_side(value.cards, on_screen, not_available)
+    return Comparison(
+        **value.model_dump(exclude={"cards"}),
+        cards=two,
+        not_available=[card.name for card in two if card.card_id in not_available],
+    )
+
+
+def comparison_on(db: sqlite3.Connection, call_id: str) -> Comparison | None:
+    """Return the last two cards compared on a call, or nothing if none were."""
+    values = values_on(db, call_id)
+    return put_side_by_side(db, call_id, values[-1]) if values else None

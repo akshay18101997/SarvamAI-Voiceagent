@@ -34,7 +34,7 @@ If Inworld fails, LiveKit switches to another company's voice on its own, first 
 
 Two accounts cover everything: Anthropic for Claude, and LiveKit Cloud for the call and both speech services. Deepgram is a third, for the backup only.
 
-**Exchange rates come from [Frankfurter](https://frankfurter.dev).** It's free, needs no account or key, and has no daily or monthly cap. `backend/exchange_rates.py` asks for every rate to the rupee when the backend starts and once an hour, so no call waits for it. The request says nothing about a caller. If it fails, the rates from before stay, and if there are none, Lakshmi asks for the amount in rupees. It promises no uptime. The rates are averages of what central banks publish, not what a card network would charge.
+**Exchange rates come from [Frankfurter](https://frankfurter.dev).** It's free, needs no account or key, and has no daily or monthly cap. `backend/exchange_rates.py` asks for every rate to the rupee when the backend starts and once an hour, so no call waits for it. If that fails, it tries again a minute later. The request says nothing about a caller. If it fails, the rates from before stay, and if there are none, Lakshmi asks for the amount in rupees. It promises no uptime. The rates are averages of what central banks publish, not what a card network would charge.
 
 ## Claude in a voice call
 

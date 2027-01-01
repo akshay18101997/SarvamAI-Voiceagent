@@ -12,7 +12,9 @@ The code was reorganized on December 30, 2026, and tidied again on January 1, 20
 
 Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
 
-Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. Nobody has called that version yet. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
+Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. The owner has called that version once. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
+
+Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It hasn't had a run with the real Claude, so nobody has heard her follow its new instructions.
 
 ## What's built
 
@@ -27,7 +29,7 @@ Phases 13 to 18 went online on January 1, 2027: the web page and the backend on 
   - The details Lakshmi has taken down are on the caller's page before anything is saved. The backend keeps them in memory only, and drops them when the call ends.
   - The customer can type those details instead, once a card's key facts have been read or Lakshmi has taken some down. The backend refuses to save any others than the ones on the page, and a yes only counts if it came after the typing.
   - Calls are deleted 7 days after they were made, with everything saved on them.
-- `exchange_rates.py` gets the rates to the rupee from Frankfurter, as the backend starts and once an hour.
+- `exchange_rates.py` gets the rates to the rupee from Frankfurter, as the backend starts and once an hour, and tries again after a minute if that fails.
 - `records.py` loads the bank's records from `data/` when the backend starts, and stops it if one is badly formed.
 - `keys.py` checks Lakshmi's key and the team's passcode, and slows down wrong passcodes. `visitors.py` tells visitors apart by their real address, also behind Render, and keeps it only in a scrambled form.
 - `database.py` holds it all in `backend/india_bharat.db`, which git ignores.
@@ -49,7 +51,7 @@ Phases 13 to 18 went online on January 1, 2027: the web page and the backend on 
 
 **`web/`** has the pages. The demo notice from rule 14 of `docs/SPEC.md` stays at the top of every one, and every fee and rate comes from the backend.
 
-- `call/` is the caller's page. It starts a call once the visitor has ticked that this is a demo, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. Once she has worked out a year with each card, two of them are shown side by side with every fee. After an application it shows a Key Fact Statement that prints on one A4 page. On a phone, the conversation and the card's main figures fit on one screen.
+- `call/` is the caller's page. It starts a call once the visitor has ticked that this is a demo, shows whether Lakshmi is listening, thinking or speaking, and what you both say. The card, your details and the reference number appear beside it, or below it on a phone. Once she has worked out a year with each card, two of them are shown side by side with every fee. They stay there after an eligibility check and after the call, unless there's an application. After an application it shows a Key Fact Statement that prints on one A4 page. On a phone, the conversation and the card's main figures fit on one screen.
 - `desk/` is the team's pages, at `#/desk`: the list of calls, each call in full, and Lakshmi's instructions to read. The list marks a call with a figure to check, and a call's words can be copied without the customer's name, mobile or email. The passcode is kept only while the page is open.
 - `shared/` has what both use, and `styles/` how everything looks.
 
@@ -62,7 +64,7 @@ Phases 13 to 18 went online on January 1, 2027: the web page and the backend on 
 - `npm run check:keys` names any key missing from `.env`, checks the Claude and LiveKit ones, and times Haiku 5.5
 - `npm run dev` starts the backend on port 8000, Lakshmi, and the web app on http://localhost:5173. The team's pages are at http://localhost:5173/#/desk
 - `uv run -m agent console --text` lets you type to Lakshmi in the terminal, with no microphone. The backend has to be running, so start `npm run dev` first
-- `uv run -m agent.evaluate` scores Lakshmi against the 27 test callers, the 6 security ones and the 12 consent replies. It costs about $0.17 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
+- `uv run -m agent.evaluate` scores Lakshmi against the 28 test callers, the 6 security ones and the 12 consent replies. It costs about $0.22 and takes 5 to 9 minutes. Add `--check` to compare the callers with the bank's rules for free, or `--only CNV-001` to play one
 - `npm run build` builds the web app into `web/dist`, and the backend then serves it at its own address
 - `npm run check` runs every check
 
@@ -306,6 +308,8 @@ Two more calls on December 30, for Phase 5, had 39 replies with a median of 2.67
 
 The owner's longer call there later that day had 14 replies, and missed the two seconds. The median was 2.9 seconds. The slowest was 16.8, when a reply from Claude was lost and she asked the customer to repeat it. The four turns with sums took 3.1 to 6.6 seconds.
 
+**Version 1.3, online:** the owner's call on January 1, 2027, with 9 timed replies. The median was 2.6 seconds and the slowest 5.6, and two came within the spec's two seconds. The slowest was "Let me work that out for you", which is there to fill the wait for a sum. It can't be said until Claude has finished writing what it asks the calculator for. Her log didn't time it, so how much of the 5.6 seconds that took isn't known. It does now.
+
 **With Deepgram, after LiveKit's credit ran out:** two live calls on a laptop on December 31, 2026. The first, with Priya's voice, had 7 replies with a median of 2.71 seconds and a slowest of 5.94. The second, with Meena's, had 10 with a median of 2.33 and a slowest of 5.05. Both miss the spec's two seconds.
 
 **Where the time goes**, in the two calls on December 30:
@@ -350,7 +354,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
-- **Nobody has timed a reply that uses the calculator on a live call.** The tool adds a second request to Claude, so she says that she's working it out.
+- **A sum starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. Phase 19 measures where that time goes, and doesn't make it shorter.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
 - **Nothing in Phases 13 to 18 has been tried on a live call.** They met their targets in a full run of typed calls.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
@@ -381,6 +385,6 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Some split private numbers can still be saved.** A number split across turns is hidden, unless a word comes before the rest of it, as in "and 0123". If Lakshmi speaks in between, it's hidden only when it's read in groups of four. A part of exactly ten digits that starts with 6 to 9 is kept, because it looks like a mobile.
 - **Only three holidays are in the records:** Republic Day, Independence Day and Gandhi Jayanti. State and religious holidays aren't.
 - **A password with letters in it isn't hidden.** The masking hides digits after "password", as the plan says, but can't tell which words are a password. It also can't hide numbers written as words.
-- **Many replies are too slow on this laptop.** See the times above. Phase 7 has put her in LiveKit's Mumbai region, close to the customers and off this network, but nobody has timed her there yet.
+- **Many replies are too slow, online too.** See the times above. Her last two calls from LiveKit's Mumbai region had medians of 2.9 and 2.6 seconds, against the spec's two.
 - **Lakshmi doesn't reload when her code changes.** LiveKit moved that to its own command line tool, `lk agent dev`. Restart `npm run dev` after changing `agent/`, `backend/instructions.md` or `data/`.
 - **Claude's thinking is left out after a tool call, and only Haiku 5.5 is known to accept that.** Anthropic's guides say to send it back unchanged, and LiveKit's plugin drops it. `npm run check:keys` shows Haiku's tool calls work anyway. Nothing we run tests Opus 5.6, so check it if we switch.

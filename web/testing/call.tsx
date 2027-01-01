@@ -112,6 +112,7 @@ export const comparison = {
       left: 9_190.78,
     },
   ],
+  not_available: [] as string[],
 };
 export const saved = {
   card: horizon,

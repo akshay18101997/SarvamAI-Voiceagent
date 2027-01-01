@@ -1,5 +1,6 @@
 """Check what keeps the public site safe: its limits, its switch and its logs."""
 
+import asyncio
 import datetime as dt
 from contextlib import closing
 from dataclasses import replace
@@ -7,7 +8,7 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import database, keys
+from backend import database, keys, main
 from backend.calls import limits
 from backend.calls.ending import SAVED_ON_A_CALL, delete_old_calls
 from backend.main import app
@@ -195,6 +196,25 @@ def test_the_backend_runs_without_exchange_rates(caplog):
             if "exchange rates" in caplog.text:
                 break
     assert "there are no new exchange rates: URLError" in caplog.text
+
+
+async def test_a_job_that_fails_is_tried_again_in_a_minute(monkeypatch):
+    waits = []
+    outcomes = iter([OSError("slow"), None])
+
+    def job() -> None:
+        if outcome := next(outcomes):
+            raise outcome
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+        if len(waits) == 2:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(main.asyncio, "sleep", sleep)
+    with pytest.raises(asyncio.CancelledError):
+        await main.every_hour(job, "it failed")
+    assert waits == [60, 60 * 60]
 
 
 def test_search_engines_are_asked_not_to_list_the_site():

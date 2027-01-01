@@ -28,17 +28,14 @@ export function Beside({ callId, view }: Readonly<Props>) {
         here.
       </p>
     );
-  const { card, comparison, details, can_type_details, application, bank } =
-    view;
+  const { card, details, can_type_details, application, bank } = view;
   // The Key Fact Statement has all of this for the card that was applied for.
   const inStatement = card?.card_id === application?.card_id;
   return (
     <div className="beside">
       <SavedPanels view={view} />
       {can_type_details && <DetailsPanel callId={callId} details={details} />}
-      {comparison && !application && (
-        <ComparisonPanel comparison={comparison} bank={bank} />
-      )}
+      <ComparisonPanel view={view} />
       {card && !inStatement && <CardPanel card={card} bank={bank} />}
     </div>
   );

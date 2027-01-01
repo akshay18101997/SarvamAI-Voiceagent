@@ -83,6 +83,12 @@ class ValueOfCards(BaseModel):
     cards: list[CardValue]
 
 
+class Comparison(ValueOfCards):
+    """The two cards on a customer's screen, and the names of any they can't have."""
+
+    not_available: list[str]
+
+
 class Details(BaseModel):
     """The details Lakshmi has taken down. A callback doesn't need an email."""
 

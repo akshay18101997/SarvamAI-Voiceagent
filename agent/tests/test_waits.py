@@ -5,9 +5,11 @@ import logging
 import pytest
 from livekit.agents import AgentStateChangedEvent, ConversationItemAddedEvent
 from livekit.agents.llm import ChatMessage, MetricsReport
+from livekit.agents.metrics import LLMMetrics
 
-from agent.tests.line import Line
+from agent.tests.line import ASHA, Line
 from agent.tests.stub_claude import calls, says
+from agent.voice import DEFAULT_MODEL, claude
 
 pytestmark = pytest.mark.usefixtures("backend")
 
@@ -43,7 +45,7 @@ async def test_each_wait_is_saved_and_logged_without_what_was_said(caplog):
     waits = [turn["wait_seconds"] for turn in line.record()["turns"]]
     assert waits == [None, None, 1.23, None]
     assert [each.getMessage() for each in caplog.records if each.name == "lakshmi"] == [
-        "claude-haiku-5-5 e2e_latency=1.23 llm_node_ttft=0.57 "
+        "claude-haiku-5-5 llm_node_ttft=0.57 e2e_latency=1.23 "
         "words=0.40 turn_end=0.01 claude=0.62 tools=0.00 voice=0.20"
     ]
 
@@ -82,9 +84,12 @@ async def test_a_reply_after_the_time_warning_has_no_wait():
     assert line.record()["turns"][-1]["wait_seconds"] is None
 
 
-async def test_the_wait_for_the_key_facts_is_saved(monkeypatch):
+async def test_the_wait_for_the_key_facts_is_saved_and_logged(monkeypatch, caplog):
+    caplog.set_level(logging.INFO, logger="lakshmi")
     async with Line(
-        calls("read_key_facts", card_id="IB-STEADY"), says("Any questions?")
+        calls("check_eligibility", customer=ASHA),
+        calls("read_key_facts", card_id="IB-STEADY"),
+        says("Any questions?"),
     ) as line:
         say = line.session.say
 
@@ -100,3 +105,23 @@ async def test_the_wait_for_the_key_facts_is_saved(monkeypatch):
         line.call.waits.caller_stopped_at = 100.0
         await line.say("Read them, please.")
     assert line.record()["turns"][2]["wait_seconds"] == 1.5
+    assert "approved words e2e_latency=1.50 words=0.00 turn_end=" in caplog.text
+
+
+def test_each_request_to_claude_is_logged_with_its_length(caplog):
+    caplog.set_level(logging.INFO, logger="lakshmi")
+    metrics = LLMMetrics(
+        label="claude",
+        request_id="1",
+        timestamp=0,
+        duration=3.21,
+        ttft=3.2,
+        cancelled=False,
+        completion_tokens=412,
+        prompt_tokens=20_000,
+        prompt_cached_tokens=19_000,
+        total_tokens=20_412,
+        tokens_per_second=128,
+    )
+    claude(DEFAULT_MODEL).emit("metrics_collected", metrics)
+    assert "claude's request duration=3.21 ttft=3.20 tokens=412" in caplog.text

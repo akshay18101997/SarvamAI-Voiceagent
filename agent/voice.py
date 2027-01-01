@@ -22,6 +22,7 @@ from livekit.plugins.anthropic.models import Effort
 from agent.backup import CONNECTIONS, hearing_with_backup, voice_with_backup
 from agent.logs import keep_customers_out
 from agent.speech import spell_out
+from agent.waits import log_request
 
 # Everything that uses Claude or LiveKit comes through this file, so this is where the
 # settings are read, and where customers' words are kept out of the logs.
@@ -82,13 +83,15 @@ class ClaudeTransport(httpx2.AsyncHTTPTransport):
 def claude(name: str) -> anthropic.LLM:
     """Return a Claude model set up for voice, where the first word matters most."""
     http = httpx2.AsyncClient(transport=ClaudeTransport(), follow_redirects=True)
-    return anthropic.LLM(
+    model = anthropic.LLM(
         model=name,
         client=AsyncClient(http_client=http, max_retries=0),
         effort=cast(Effort, os.getenv("CLAUDE_EFFORT") or "low"),
         max_tokens=2048,
         caching="ephemeral",
     )
+    model.on("metrics_collected", log_request)
+    return model
 
 
 def voice_session(silence_seconds: float | None) -> AgentSession:

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from agent.tests.line import Line
+from agent.tests.line import ASHA, Line
 from agent.tests.stub_claude import calls, says
 
 pytestmark = pytest.mark.usefixtures("backend")
@@ -84,6 +84,7 @@ async def test_claude_gets_every_record_but_not_the_key_facts_to_reword():
 async def test_requests_follow_the_rules_of_opus_5_6(model):
     async with Line(
         says("Hello."),
+        calls("check_eligibility", customer=ASHA),
         calls("read_key_facts", card_id="IB-STEADY"),
         says("Any questions?"),
         model=model,
@@ -91,7 +92,7 @@ async def test_requests_follow_the_rules_of_opus_5_6(model):
         await line.say("Hi")
         line.session.say(line.scripts["time_nearly_up"])
         await line.say("Read me the key facts.")
-    assert len(line.claude.requests) == 3
+    assert len(line.claude.requests) == 4
     for request in line.claude.requests:
         assert request["model"] == model
         assert request["output_config"] == {"effort": "low"}

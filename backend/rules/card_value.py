@@ -125,14 +125,14 @@ def compare(
 
 
 def side_by_side(
-    values: list[CardValue], on_screen: str | None, ruled_out: set[str]
+    values: list[CardValue], on_screen: str | None, not_available: set[str]
 ) -> list[CardValue]:
     """Return the card on the customer's screen and the best of the rest, in order.
 
-    A card they can't have isn't offered as the other one.
+    The other one is a card they can have, if there's one left.
     """
     shown = [value for value in values if value.card_id == on_screen]
-    possible = [value for value in values if value.card_id not in ruled_out]
-    others = [value for value in possible if value.card_id != on_screen]
+    others = [value for value in values if value.card_id != on_screen]
+    others.sort(key=lambda value: value.card_id in not_available)
     two = [*shown, *others][:2]
     return [value for value in values if value in two]

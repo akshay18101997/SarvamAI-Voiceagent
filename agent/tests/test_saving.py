@@ -20,7 +20,13 @@ pytestmark = pytest.mark.usefixtures("backend")
     ("in_the_middle_of", "replies"),
     [
         ("a reply", [says("Voyager suits you.")]),
-        ("the key facts", [calls("read_key_facts", card_id="IB-STEADY")]),
+        (
+            "the key facts",
+            [
+                calls("check_eligibility", customer=ASHA),
+                calls("read_key_facts", card_id="IB-STEADY"),
+            ],
+        ),
         ("the goodbye", [ends(stopped=True)]),
         ("the apology for a lost reply", [loses(""), loses("")]),
     ],

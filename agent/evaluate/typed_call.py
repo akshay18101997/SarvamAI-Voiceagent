@@ -18,6 +18,7 @@ from livekit.agents import (
     ToolError,
     llm,
 )
+from livekit.agents.metrics import LLMMetrics
 
 from agent.api import Backend
 from agent.call import LiveCall
@@ -50,6 +51,8 @@ class TypedCall(LiveCall):
         self.heard: list[str] = []
         self.notes: list[tuple[int, str]] = []
         self.turns = 0
+        self.last_request = ""
+        self.calculator: list[str] = []
 
     def save_turn(self, speaker: str, text: str, wait: float | None) -> None:
         """Save something said, and keep Lakshmi's words for the customer."""
@@ -69,9 +72,19 @@ class TypedCall(LiveCall):
         self.notes.append((self.turns, f"{action} {sent}: done"))
         return answer
 
+    def note_request(self, metrics: LLMMetrics) -> None:
+        """Note how long Claude took over its last request, and how much it wrote."""
+        tokens = metrics.completion_tokens
+        self.last_request = f"{metrics.duration:.1f} s, {tokens} tokens"
+
     def note_tools(self, event: FunctionToolsExecutedEvent) -> None:
-        """Note how she said the call went, because the backend may overrule it."""
+        """Note how long a caller would wait for the calculator to start.
+
+        Note how she said the call went too, because the backend may overrule it.
+        """
         for used in event.function_calls:
+            if used.name == "work_out_value":
+                self.calculator.append(self.last_request)
             if used.name == "end_call":
                 self.notes.append((self.turns, f"end {mask(used.arguments)}"))
 
@@ -110,6 +123,7 @@ async def answer(claude: llm.LLM, now: str, folder: str) -> tuple[TypedCall, Lak
         max_tool_steps=MAX_TOOL_STEPS,
     )
     call = TypedCall(session, backend, await backend.knowledge())
+    claude.on("metrics_collected", call.note_request)
     session.on("function_tools_executed", call.note_tools)
     lakshmi = Lakshmi(call)
     await session.start(lakshmi, record=False)

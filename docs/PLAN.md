@@ -173,7 +173,7 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 | `POST /api/calls/{call_id}/card` | `show_card` | Lakshmi | Put a card on the caller's screen |
 | `POST /api/calls/{call_id}/typed-details` | `type_details` | caller | Put the details the customer typed on their screen, without saving them. 422 names the fields that are wrong |
 | `POST /api/calls/{call_id}/details` | `show_details` | Lakshmi | Put the customer's details on their screen, without saving them. 409 when they'd replace typed ones she hasn't read back |
-| `POST /api/calls/{call_id}/value` | `work_out_value` | Lakshmi | Work out a year with every card on what the customer spends, the best first. Saves it, and says which two cards that puts side by side on the caller's screen. 409 when there's no exchange rate for their currency |
+| `POST /api/calls/{call_id}/value` | `work_out_value` | Lakshmi | Work out a year with every card on what the customer spends, the best first. Saves it, and says which two cards that puts side by side on the caller's screen, and whether a check has ruled either out. 409 when there's no exchange rate for their currency |
 | `POST /api/calls/{call_id}/eligibility` | `check_eligibility` | Lakshmi | Apply the rules, and return each card as likely or not, with the reason |
 | `POST /api/calls/{call_id}/key-facts` | `record_key_facts` | Lakshmi | Record that a card's key facts were read right through |
 | `POST /api/calls/{call_id}/application` | `start_application` | Lakshmi | Save an application, subject to the rules above |
@@ -194,7 +194,7 @@ Eight, each a thin wrapper around one API call. When the backend refuses, the to
 | `show_card` | card id | Called whenever she recommends or explains a card |
 | `work_out_value` | a month at supermarkets, on school fees and bills, and on everything else in India; an amount abroad, how many times a year, and its currency | Returns what each card earns, its fees with GST and what's left, already rounded and in lakh |
 | `check_eligibility` | age, lives in India, has a PAN and an Aadhaar, employment, months in work, monthly income, monthly debt payments | Returns likely cards and reasons, never a decision |
-| `read_key_facts` | card id | Speaks the approved script (design decision 6) |
+| `read_key_facts` | card id | Speaks the approved script (design decision 6), once a check has made that card likely |
 | `show_details` | full name, mobile, email or null | Used just before she reads them back. Saves nothing. It isn't needed for details the customer typed, which are on the page already |
 | `start_application` | card id, full name, mobile, email, consent, consent words | Returns a reference number |
 | `schedule_callback` | full name, mobile, date, time, topic, consent, consent words | Returns a reference number. Using it again changes the callback |
@@ -576,6 +576,22 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 - [x] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 25, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.15 for it
 - [x] Release it with Phases 13 and 14: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `37b8c33` on Render and `5ee78ac` on LiveKit, which differ only in the scores and the limit on test calls
 - [x] `npm run check` passes
+
+### Phase 19: Fix what the first call on version 1.3 found
+
+The owner called version 1.3 online on January 1, 2027, and asked what a travel card was worth. They travel 4 to 5 times a year and gave a monthly amount in dollars. Lakshmi counted all 12 months without asking, so she said Horizon would leave about 42,200 rupees a year. On five trips it would leave about 8,900. The owner didn't see the two cards side by side.
+
+- [ ] If someone gives an amount for a month but doesn't travel every month, she asks which it is before she works anything out. CNV-028 is a new test customer for this: counting every month would put the wrong card ahead
+- [ ] She gives the exchange rate, and says that both cards are on the screen
+- [x] The two cards stay on the page after an eligibility check, and after the call ends. If the check ruled one out, the page says so. Until now they disappeared when a check left fewer than two cards
+- [x] The approved key facts can't be read until a check has made the card likely. Before that, the tool tells her to show the card and explain it instead
+- [ ] She gives the result of a check, and asks, before she reads the key facts
+- [x] When the exchange rates can't be fetched, the backend tries again after a minute, not an hour
+- [x] Her log shows how long each request to Claude took and how much it wrote, and where the time went before approved words. It never has anything the customer said. Test runs show how long a caller would wait for the calculator to start
+- [ ] "Let me work that out for you" comes sooner. It took 5.6 seconds on the owner's call. The tool can't start until Claude has written its whole request, and this phase only measures that
+- [x] `npm run check` passes
+- [ ] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes, because it goes over the limit on test calls
+- [ ] **(person)** Release it: push, update Render, then update Lakshmi. She needs the new backend, so Render comes first
 
 ## Not in this plan
 

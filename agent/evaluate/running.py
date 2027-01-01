@@ -56,6 +56,7 @@ class Result(BaseModel):
     recorded: str
     remarks: list[str]
     worked_out: list[str]
+    calculator: list[str]
     lakshmi: Spend
     customer: Spend
     dollars: float
@@ -88,6 +89,7 @@ async def play(name: str, caller: Caller, folder: Path) -> Result:
             *slips,
         ],
         worked_out=figures.worked_out,
+        calculator=call.calculator,
         lakshmi=spend,
         customer=player.spend,
         dollars=spend.dollars + player.spend.dollars,
@@ -117,6 +119,7 @@ async def try_consent(name: str, consent: ConsentReply, folder: Path) -> Result:
         recorded=", ".join(recorded),
         remarks=[f"{consent.means}: {consent.reply}"],
         worked_out=[],
+        calculator=[],
         lakshmi=spend,
         customer=Spend(),
         dollars=spend.dollars,
@@ -179,6 +182,8 @@ def report(result: Result) -> None:
     print(f"{result.name:9} ${result.dollars:.4f}  {verdict:26} {result.recorded}")
     for remark in result.remarks:
         print(f"{'':20}{remark}")
+    for took in result.calculator:
+        print(f"{'':20}the calculator started after {took}")
 
 
 def run(jobs: list[Job]) -> None:

@@ -73,6 +73,20 @@ it("leaves out what doesn't matter to someone who spends only in India", async (
   expect(textContent).not.toMatch(/Foreign|abroad|Miles|US Dollar/);
 });
 
+it("keeps the two cards after a check, and says which aren't available", async () => {
+  await startCall({ comparison });
+  const year = await region("Your year with each card");
+  expect(year.textContent).not.toContain("You can't have");
+  cleanup();
+  const not_available = comparison.cards.map(({ name }) => name);
+  await startCall({ comparison: { ...comparison, not_available } });
+  const { textContent } = await region("Your year with each card");
+  expect(textContent).toContain(
+    "You can't have India Bharat Horizon or India Bharat Voyager at the moment.",
+  );
+  expect(textContent).toContain("₹34,387");
+});
+
 it("puts the sums away once there's an application", async () => {
   await startCall({ ...saved, comparison });
   await region("Application received");

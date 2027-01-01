@@ -53,6 +53,7 @@ class LiveCall:
         self.outcome: str | None = None
         self.ending = False
         self.something_saved = False  # An application or a callback.
+        self.likely_cards: set[str] = set()  # From the last eligibility check.
         self.asked_if_there = False
         self.quiet = True  # Whether she has yet to say anything in this reply.
         self.reply_lost = False
@@ -197,11 +198,11 @@ class LiveCall:
         result tells Claude what was said.
         """
         self.waits.lakshmi_started_at = None
+        asked_for_at = time.time()
         handle = self.session.say(script, add_to_chat_ctx=False)
         await handle.wait_for_playout()
         said = f"{CUT_OFF} {script}" if handle.interrupted else script
-        wait = self.waits.until(self.waits.lakshmi_started_at)
-        self.save_turn("lakshmi", said, wait)
+        self.save_turn("lakshmi", said, self.waits.end_script(asked_for_at))
         return not handle.interrupted
 
     def break_the_silence(self) -> None:

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from backend import clock, exchange_rates
 from backend.calls import saved
-from backend.calls.comparison import comparison_on, save_value, work_out
+from backend.calls.comparison import put_side_by_side, save_value, work_out
 from backend.calls.ending import finish, open_calls
 from backend.calls.models import (
     Application,
@@ -54,6 +54,7 @@ class WorkedOut(ValueOfCards):
     """A year with every card, and the names of the two on the caller's screen."""
 
     on_screen: list[str]
+    not_available: list[str]
 
 
 def call_so_far(db: sqlite3.Connection, call_id: str) -> CallSoFar:
@@ -136,9 +137,12 @@ def work_out_value(call_id: str, spending: Spending) -> WorkedOut:
             )
         value = work_out(spending, rate)
         save_value(db, call_id, value, now)
-        shown = comparison_on(db, call_id)
-    names = [card.name for card in shown.cards] if shown else []
-    return WorkedOut(**value.model_dump(), on_screen=names)
+        shown = put_side_by_side(db, call_id, value)
+    return WorkedOut(
+        **value.model_dump(),
+        on_screen=[card.name for card in shown.cards],
+        not_available=shown.not_available,
+    )
 
 
 @router.post("/calls/{call_id}/eligibility", operation_id="check_eligibility")

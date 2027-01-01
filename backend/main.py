@@ -24,17 +24,23 @@ load_dotenv(override=True)
 logger = logging.getLogger("uvicorn.error")
 
 WEB_APP = Path("web") / "dist"
-AN_HOUR = 60 * 60
+A_MINUTE = 60
+AN_HOUR = 60 * A_MINUTE
 
 
 async def every_hour(job: Callable[[], None], problem: str) -> None:
-    """Do a job now and every hour, even when nobody visits. A failure can wait."""
+    """Do a job now and every hour, even when nobody visits.
+
+    If it fails, try again in a minute.
+    """
     while True:
+        wait = AN_HOUR
         try:
             await asyncio.to_thread(job)
         except (sqlite3.Error, OSError, HTTPException, ValueError) as error:
             logger.error("%s: %s", problem, type(error).__name__)
-        await asyncio.sleep(AN_HOUR)
+            wait = A_MINUTE
+        await asyncio.sleep(wait)
 
 
 @asynccontextmanager

@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { ConnectionState, DisconnectReason } from "livekit-client";
 import { expect, it, vi } from "vitest";
 import {
+  comparison,
   horizon,
   livekit,
   region,
@@ -58,6 +59,17 @@ it.each([
     expect(screen.queryByRole("alert")).toBeNull();
   },
 );
+
+it("leaves the two cards on the page when the call ends", async () => {
+  await startCall({ status: "ended", comparison });
+  await region("Your year with each card");
+  act(() => {
+    room().onDisconnected(DisconnectReason.ROOM_DELETED);
+  });
+  expect(screen.getByText("Your call has ended")).toBeTruthy();
+  const { textContent } = await region("Your year with each card");
+  expect(textContent).toContain("₹34,387");
+});
 
 it("says it isn't the caller's fault when a call breaks down", async () => {
   await startCall({ status: "ended", broke_down: true, card: horizon });

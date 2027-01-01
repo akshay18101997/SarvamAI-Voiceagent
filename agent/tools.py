@@ -28,7 +28,7 @@ class Tools:
     @function_tool
     async def show_card(self, card_id: str) -> str:
         """Put a card on the customer's screen. Use it whenever you recommend or
-        explain a card.
+        explain a card, and when they want to know more about one.
 
         Args:
             card_id: The card's id in the records.
@@ -55,16 +55,22 @@ class Tools:
         answer.
         """
         checks = await self.call.ask("eligibility", **customer.model_dump())
+        likely = {check["card_id"] for check in checks if check["likely"]}
+        self.call.likely_cards = likely
         return tool_replies.cards_checked(checks, self.cards)
 
     @function_tool
     async def read_key_facts(self, card_id: str) -> str:
         """Read a card's approved key facts aloud, word for word. This has to come
-        before an application for that card.
+        before an application for that card. Use it only after a check has made the
+        card likely and the customer wants to go ahead. It isn't for telling someone
+        more about a card.
 
         Args:
             card_id: The card's id in the records.
         """
+        if card_id not in self.call.likely_cards:
+            return tool_replies.KEY_FACTS_TOO_SOON
         await self.call.ask("card", card_id=card_id)
         script = self.call.scripts["key_facts"][card_id]
         if not await self.call.read_out(script):

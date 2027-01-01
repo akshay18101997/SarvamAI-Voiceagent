@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import {
   ASHA,
+  ONLY_SAYS_NO,
   pickUp,
   pressStart,
   ring,
@@ -36,6 +37,36 @@ test("no call starts until the visitor says they understand it's a demo", async 
   await page.getByLabel(UNDERSTOOD).check();
   await expect(page.locator(alert)).toBeHidden();
   await expect(start).toHaveAttribute("aria-disabled", "false");
+});
+
+test("the two cards stay after a check says no, and after the call", async ({
+  page,
+}) => {
+  await pickUp(page);
+  await page.goto("/");
+  const line = await startCall(page);
+  await line.lakshmi("value", {
+    supermarkets: 0,
+    school_and_bills: 0,
+    other_in_india: 20_000,
+    abroad_each_time: 100_000,
+    times_abroad_a_year: 12,
+    currency_abroad: "INR",
+  });
+  const year = page.getByRole("region", { name: "Your year with each card" });
+  await expect(year).toContainText("India Bharat Horizon");
+  await expect(year).not.toContainText("You can't have");
+
+  await line.lakshmi("card", { card_id: "IB-HORIZON" });
+  await line.lakshmi("eligibility", ONLY_SAYS_NO);
+  const note =
+    "You can't have India Bharat Horizon or India Bharat Voyager at the moment.";
+  await expect(year).toContainText(note);
+
+  await line.end("question_answered");
+  await page.getByRole("button", { name: "End call" }).click();
+  await expect(page.getByText("Your call has ended")).toBeVisible();
+  await expect(year).toContainText(note);
 });
 
 test("the card, the details and the reference appear as they happen", async ({

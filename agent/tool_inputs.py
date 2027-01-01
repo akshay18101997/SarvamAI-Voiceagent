@@ -67,8 +67,9 @@ class Spending(BaseModel):
     times_abroad_a_year: Annotated[
         int,
         Field(
-            description="How often they spend that amount in a year: 12 if it's for a "
-            "month, 1 if it's for a year, or how many trips they take."
+            description="How often they spend that amount in a year: 12 if it's for "
+            "every month, 1 if it's for a year, or how many trips they take. If they "
+            "gave an amount for a month but don't travel every month, ask which it is."
         ),
     ]
     currency_abroad: Annotated[
