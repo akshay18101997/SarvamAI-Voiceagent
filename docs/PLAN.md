@@ -523,3 +523,4 @@ After Phase 20 the owner asked for everything on record to be fixed. That was th
 - [x] The live page opens in Firefox and in Safari's engine, and 42 of the 45 browser tests that ran in Firefox pass
 - [x] `npm run check` passes
 - [x] Three full runs: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. The last one had 25, 18 of 18 and 12. The limit on test calls is now $6.00
+- [x] Release Phases 20 and 21: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `b848e0e` on both

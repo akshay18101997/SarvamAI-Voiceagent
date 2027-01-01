@@ -4,11 +4,11 @@ Everything in `docs/PLAN.md` is built: the pilot and versions 1.1, 1.2 and 1.3. 
 
 | Part | Where | What's running |
 |---|---|---|
-| The web pages and the backend | https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore | Version 1.3 with Phase 19, from commit `f3eae3f` |
-| Lakshmi | LiveKit Cloud's free plan, in Mumbai | Version 1.3 with Phase 19, `Kfem9c62unzh`, from commit `f3eae3f` |
-| The code | https://github.com/akshay18101997/SarvamAI-Voiceagent, which is public | Version 1.3 with Phases 20 and 21, which aren't online yet |
+| The web pages and the backend | https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore | Version 1.3 with Phases 19 to 21, from commit `b848e0e` |
+| Lakshmi | LiveKit Cloud's free plan, in Mumbai | Version 1.3 with Phases 19 to 21, `tUGVAkwHjsxo`, from commit `b848e0e` |
+| The code | https://github.com/akshay18101997/SarvamAI-Voiceagent, which is public | The same version |
 
-Update the backend and Lakshmi one straight after the other, the backend first. A Lakshmi from before Phase 21 can't book a callback on the new backend, because she doesn't send the weekday.
+Update the backend and Lakshmi one straight after the other, the backend first. To go back to a version from before Phase 21, take both back: an older Lakshmi can't book a callback on this backend, because she doesn't send the weekday.
 
 The owner has called each online version and tried Lakshmi on a laptop. They've completed two applications and one callback by voice.
 
