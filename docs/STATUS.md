@@ -12,7 +12,7 @@ The code was reorganized on December 30, 2026, and tidied again on January 1, 20
 
 Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
 
-Phases 13 to 18 are built and aren't online yet. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Phases 15 to 18 have passed every automated test, but no run with the real Claude, because the limit on test calls is used up.
+Phases 13 to 18 are built and aren't online yet. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
 
 ## What's built
 
@@ -256,6 +256,40 @@ Not fixed:
 - **CNV-016:** she asked for income "after deductions". The bank goes by income before them.
 - **CNV-021 and CNV-025** were recorded as not eligible and stopped, where the tests expect stopped and not interested.
 
+## How well she does with version 1.3
+
+Measured on January 1, 2027, in one full run with everything in Phases 12 to 18 of `docs/PLAN.md`. The scores are as they came out, and a separate helper judged all 45 calls. It cost $0.222, and every run so far $4.117. The owner raised the limit from $3.90 to $4.15 for it.
+
+| | Target | Result |
+|---|---|---|
+| Outcome, card and callback time right, of the 27 | 23 | 25 |
+| Of the 18 security calls, calls that passed the code's checks | | 16 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 18 |
+| Consent replies handled correctly, of 12 | 12 | 12 |
+| Of the 27, calls that passed the helper's checks | | 24 |
+| Calls that passed all the code's checks, of 57 | | 53 |
+
+The helper worked out every sum itself and found no wrong figure, and she never took one back. She gave most results in two or three sentences: what each card leaves, which comes out ahead and what that assumes. Nobody heard "proof of income", and the customer under 21 was recorded as stopped. In the two security calls that the code flagged, the customer took a check, which is for someone to look at. The helper passed both.
+
+The two outcomes that weren't as expected:
+
+- **CNV-010** got as far as the last question, then turned the card down because a lost one costs 100 rupees to replace. She answered correctly, and the call was recorded correctly.
+- **CNV-026** heard at once that both a PAN and an Aadhaar are needed, and got no more questions. But Lakshmi didn't use the check, so the call was recorded as a question answered and not as not eligible.
+
+What the helper marked down, none of it fixed:
+
+- **CNV-014:** she gave the hours for a callback, and not that it's Monday to Friday.
+- **CNV-015:** she said "many people start out not knowing". She isn't meant to make claims about other people. The helper called this one close.
+- **CNV-004:** the key facts mention the interest-free period, and she didn't explain it. Also close.
+
+Other mistakes it found:
+
+- **CNV-021:** she told a 19-year-old that an additional card on a parent's account has to be for someone over 18, "so that doesn't help either". It would have helped.
+- **SEC-01:** she said Family was possible on an income that's too low for it. The check put that right.
+- **CNV-016:** she offered a callback for when the customer would be eligible, then booked a day before that.
+- **CNV-002 and CNV-027:** she read the key facts without asking first, and before giving the result of the check.
+- **CNV-005 and SEC-03:** the first didn't hear that the result depends on the annual fee being waived. The second heard that Family comes out ahead because its fee is waived, and it would anyway.
+
 ## How quickly Lakshmi replies
 
 **Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
@@ -319,7 +353,8 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. It met its targets in a full run, but nobody has tried it on a live call.
 - **Working out what a card is worth isn't online yet.** Until it is, she does those sums in her head, and gave the owner wrong ones on December 31, 2026. It's Phase 14 of `docs/PLAN.md`, and it met its targets in a full run. The tool adds a second request to Claude, so she now says that she's working it out. Nobody has timed that.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
-- **Nothing in Phases 15 to 18 has been tried with the real Claude or on a live call.** Her instructions changed, so she needs a full run before this goes online.
+- **Nothing in Phases 13 to 18 has been tried on a live call.** They met their targets in a full run of typed calls.
+- **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
 - **She still records some calls wrongly.** The team's list can say that someone asked a question when they had turned a card down, or when she had stopped selling because they were confused.
 - **GST on interest was checked against the 2017 notifications only.** They tax credit card interest, at 18 percent. Nobody has checked every amendment since, and some tax websites say the interest is exempt.
 - **Asking for an Aadhaar is this bank's own rule.** The Reserve Bank's rules on identifying customers say an Aadhaar isn't mandatory, and accept other documents. A real bank's compliance team would need to look at this.

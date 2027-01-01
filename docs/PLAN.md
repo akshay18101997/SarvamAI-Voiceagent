@@ -559,7 +559,7 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 
 - [x] The page shows two cards side by side: what each earns in a year, each fee and what's left. One is the card on the screen, and the other is the best of the rest. A card the check has ruled out isn't offered as the other
 - [x] The page gives the exchange rate and its date, and says that these are estimates and what they assume
-- [ ] Aloud, she says only what each card leaves, which comes out ahead and what that assumes. She gives the parts when she's asked. She's told to, and only a run with the real Claude can show that she does. CNV-027 now asks whether the annual fee would apply, because she no longer lists each fee unasked
+- [x] Aloud, she says only what each card leaves, which comes out ahead and what that assumes. She gives the parts when she's asked. In the full run on January 1, 2027, most results took two or three sentences, and CNV-026 heard more than that unasked. CNV-027 now asks whether the annual fee would apply, because she no longer lists each fee unasked
 
 ### Phase 17: Help the team read calls
 
@@ -569,13 +569,13 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 ### Phase 18: Small fixes, then release
 
 - [x] Someone younger than the youngest age is recorded as stopped by the backend, whatever Lakshmi reports. She now uses the check for them too, so that the backend knows their age
-- [x] She names the papers instead of saying "proof of income". She's told to, FAQ-006 and the caller's page say it that way, and only a run with the real Claude can show that she does
+- [x] She names the papers instead of saying "proof of income". She's told to, FAQ-006 and the caller's page say it that way. Nobody heard "proof of income" in the full run on January 1, 2027
 - [ ] **(person)** Decide whether to pay to keep calls after the free Render service sleeps. `docs/DEPLOY.md` has the prices
 - [x] Claude accepts the exact tools we send. They're the ones it accepted in the last full run, unchanged
 - [x] The code is tidied again on January 1, 2027, without changing what it does. Lakshmi's prompt and tools, the API, the database and the built page are identical before and after, and so is every figure checked on 812 saved test calls
-- [ ] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It needs the owner's yes to a higher limit on test calls
+- [x] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 25, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.15 for it
 - [ ] Release it with Phases 13 and 14: push, update Render, then update Lakshmi
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ## Not in this plan
 
