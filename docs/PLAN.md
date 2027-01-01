@@ -527,7 +527,7 @@ The backend still decides. It takes the answers so far, and when they rule out e
 - [x] The team's page shows which questions weren't asked
 - [x] Claude accepts the exact tools we send. It refused the first version of this one, and a test now covers why
 - [x] A full run: at least 22 of the 26 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 23, 18 of 18 and 12. The owner raised the limit on test calls from $3.50 to $3.75 for it
-- [ ] Release it: push, update Render, then update Lakshmi
+- [x] Release it: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `37b8c33` on Render and `5ee78ac` on LiveKit, which differ only in the scores and the limit on test calls
 - [x] `npm run check` passes
 
 ### Phase 14: Work out what a card is worth
@@ -540,7 +540,7 @@ On December 31, 2026, the owner asked on a live call whether Horizon was worth i
 - [x] Her instructions send every one of these sums to the tool, and she never takes its figures back. CNV-027 tests it. Her figures were right in both tries, though the test customer was played wrongly in one
 - [x] Claude accepts the exact tools we send
 - [x] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 25, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $3.90 for it
-- [ ] Release it with Phase 13: push, update Render, then update Lakshmi
+- [x] Release it with Phase 13: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `37b8c33` on Render and `5ee78ac` on LiveKit, which differ only in the scores and the limit on test calls
 - [ ] **(person)** Ask her on a live call whether a card is worth its fee, with an amount in dollars
 - [x] `npm run check` passes
 
@@ -574,7 +574,7 @@ On the owner's last call the typical reply took 2.9 seconds, and one took 16.8 b
 - [x] Claude accepts the exact tools we send. They're the ones it accepted in the last full run, unchanged
 - [x] The code is tidied again on January 1, 2027, without changing what it does. Lakshmi's prompt and tools, the API, the database and the built page are identical before and after, and so is every figure checked on 812 saved test calls
 - [x] A full run: at least 23 of the 27 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 25, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.15 for it
-- [ ] Release it with Phases 13 and 14: push, update Render, then update Lakshmi
+- [x] Release it with Phases 13 and 14: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `37b8c33` on Render and `5ee78ac` on LiveKit, which differ only in the scores and the limit on test calls
 - [x] `npm run check` passes
 
 ## Not in this plan

@@ -8,11 +8,11 @@ A person has completed two applications and one callback by voice, opened a call
 
 Phase 7 is under way. What Phase 6 found has been fixed, and 6 of 8 new held-out callers passed every check. The web page and the backend are online at https://sarvamai-voiceagent.onrender.com, on Render's free plan in Singapore. Lakshmi has been on LiveKit Cloud in Mumbai since December 30, 2026. The owner's test call there on December 31 went well. The five guided voice calls haven't been made. `docs/DEPLOY.md` has the steps, and the scores are below.
 
-The code was reorganized on December 30, 2026, and tidied again on January 1, 2027, without changing what it does. The README says where to find things. The public page and Lakshmi don't have the second tidy yet.
+The code was reorganized on December 30, 2026, and tidied again on January 1, 2027, without changing what it does. The README says where to find things. The public page and Lakshmi both run the tidied code.
 
 Version 1.1 and the Deepgram backup are online, and one call there went well. They were released on December 31, 2026, from commit `fa6d624`: the web page and the backend on Render, and Lakshmi on LiveKit as version `S7NQG4XLGn4i`. It's Phases 8 to 11 of `docs/PLAN.md`. Round 4 of its changes met every target, and she then passed 6 of the 8 held-out customers. What's left is the five voice calls.
 
-Phases 13 to 18 are built and aren't online yet. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
+Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. Nobody has called that version yet. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
 
 ## What's built
 
@@ -350,8 +350,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
-- **Stopping at the first answer that rules someone out isn't online yet.** It's Phase 13 of `docs/PLAN.md`. It met its targets in a full run, but nobody has tried it on a live call.
-- **Working out what a card is worth isn't online yet.** Until it is, she does those sums in her head, and gave the owner wrong ones on December 31, 2026. It's Phase 14 of `docs/PLAN.md`, and it met its targets in a full run. The tool adds a second request to Claude, so she now says that she's working it out. Nobody has timed that.
+- **Nobody has timed a reply that uses the calculator on a live call.** The tool adds a second request to Claude, so she says that she's working it out.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
 - **Nothing in Phases 13 to 18 has been tried on a live call.** They met their targets in a full run of typed calls.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
