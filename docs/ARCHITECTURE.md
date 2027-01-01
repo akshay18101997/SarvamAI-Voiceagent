@@ -324,7 +324,7 @@ In `agent.evaluate`, Claude plays the customer and the real Lakshmi answers in t
 
 ## Every function
 
-All 382 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
+All 384 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
 
 <details>
 <summary><b>backend/</b> The app, its records and its keys: 20 functions</summary>
@@ -430,7 +430,7 @@ All 382 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>backend/rules/</b> The bank's rules: 45 functions</summary>
+<summary><b>backend/rules/</b> The bank's rules: 47 functions</summary>
 
 **`backend/rules/applications.py`**: What has to come before an application for a card.
 
@@ -455,7 +455,9 @@ All 382 of them, as of January 1, 2027, in the words the code itself uses. Click
 | Function | What it does |
 |---|---|
 | `Spending.in_a_month()` | Return an average month in rupees. |
-| `spending_refusal()` | Say what to ask when a monthly amount doesn't fit how often they travel. |
+| `spending_refusal()` | Say what to ask before their spending can be worked out, if anything. |
+| `not_mentioned()` | Say what to ask when they travel, and have given only part of their spending. |
+| `how_often_is_unclear()` | Say what to ask when a monthly amount doesn't fit how often they travel. |
 | `MonthlySpending.in_india()` | Everything spent in rupees. |
 | `MonthlySpending.total()` | Everything spent. |
 | `MonthlySpending.on()` | Return what goes on a kind of spending, as the cards' records name it. |

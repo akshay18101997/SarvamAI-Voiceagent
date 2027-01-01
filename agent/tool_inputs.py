@@ -46,22 +46,34 @@ class Customer(BaseModel):
 
 
 class Spending(BaseModel):
-    """What the customer would put on the card. Use 0 for what they don't spend."""
+    """What the customer would put on the card.
+
+    Use null for spending in India or abroad that they haven't mentioned, and 0 only
+    when they've said that it's nothing.
+    """
 
     supermarkets: Annotated[
-        float, Field(description="Rupees a month at supermarkets in India.")
+        float,
+        Field(description="Rupees a month at supermarkets in India, or 0."),
     ]
     school_and_bills: Annotated[
-        float, Field(description="Rupees a month on school fees and utility bills.")
+        float,
+        Field(description="Rupees a month on school fees and utility bills, or 0."),
     ]
     other_in_india: Annotated[
-        float, Field(description="Rupees a month on everything else in India.")
+        float | None,
+        Field(
+            description="Rupees a month on everything else in India. Null if they've "
+            "only told you what they spend abroad. 0 if they've said it's nothing."
+        ),
     ]
     abroad_each_time: Annotated[
-        float,
+        float | None,
         Field(
             description="What they spend abroad each month, each trip or each year, "
-            "just as they said it. Never convert it."
+            "just as they said it. Never convert it. Null if they travel abroad and "
+            "haven't told you what they spend there. 0 if they've said it's nothing, "
+            "or never travel."
         ),
     ]
     times_abroad_a_year: Annotated[

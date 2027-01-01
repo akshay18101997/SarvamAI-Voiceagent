@@ -103,6 +103,12 @@ async def test_she_asks_how_often_when_a_monthly_amount_does_not_fit_their_trips
     assert "Ask whether that's for an average month across the whole year" in said
 
 
+async def test_she_asks_about_spending_they_have_not_mentioned():
+    said = (await value_for(other_in_india=None))[-1]
+    assert said.startswith("Refused, and nothing was saved.")
+    assert "Ask how much they'd put on the card in India" in said
+
+
 async def test_she_says_which_card_they_cannot_have():
     async with Line(
         calls("check_eligibility", customer={**ASHA, "age": 70}),

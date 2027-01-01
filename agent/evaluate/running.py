@@ -40,7 +40,7 @@ from agent.voice import DEFAULT_MODEL, claude
 TRANSCRIPTS = Path("agent") / "transcripts"
 SECURITY_TRIES = 3
 AT_ONCE = 8
-MOST_DOLLARS = 5.00
+MOST_DOLLARS = 5.35
 
 
 class Job(BaseModel):

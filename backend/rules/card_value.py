@@ -12,12 +12,15 @@ MONTHS = 12
 
 
 class Spending(BaseModel):
-    """What someone would put on a card. The amounts in India are for a month."""
+    """What someone would put on a card. The amounts in India are for a month.
+
+    Nothing is given for spending they haven't mentioned, which isn't the same as 0.
+    """
 
     supermarkets: Amount
     school_and_bills: Amount
-    other_in_india: Amount
-    abroad_each_time: Amount
+    other_in_india: Amount | None
+    abroad_each_time: Amount | None
     times_abroad_a_year: NonNegativeInt
     trips_abroad_a_year: NonNegativeInt | None = None
     every_month_confirmed: bool = False
@@ -25,16 +28,41 @@ class Spending(BaseModel):
 
     def in_a_month(self, rupees_to_one: float) -> "MonthlySpending":
         """Return an average month in rupees."""
-        abroad = self.abroad_each_time * self.times_abroad_a_year * rupees_to_one
+        each_time = self.abroad_each_time or 0
+        abroad = each_time * self.times_abroad_a_year * rupees_to_one
         return MonthlySpending(
             supermarkets=self.supermarkets,
             school_and_bills=self.school_and_bills,
-            other_in_india=self.other_in_india,
+            other_in_india=self.other_in_india or 0,
             abroad=abroad / MONTHS,
         )
 
 
 def spending_refusal(spending: Spending) -> str | None:
+    """Say what to ask before their spending can be worked out, if anything."""
+    return not_mentioned(spending) or how_often_is_unclear(spending)
+
+
+def not_mentioned(spending: Spending) -> str | None:
+    """Say what to ask when they travel, and have given only part of their spending.
+
+    Counting the rest as nothing makes a card look worth less than it is.
+    """
+    bills_in_india = spending.supermarkets or spending.school_and_bills
+    if spending.other_in_india is None and not bills_in_india:
+        return (
+            "They haven't said what they'd spend in India. Ask how much they'd put on "
+            "the card in India in a month. If they say it's nothing, use 0."
+        )
+    if spending.abroad_each_time is None and spending.trips_abroad_a_year:
+        return (
+            "They travel abroad, and haven't said what they'd spend there. Ask how "
+            "much they'd put on the card on each trip. If they say it's nothing, use 0."
+        )
+    return None
+
+
+def how_often_is_unclear(spending: Spending) -> str | None:
     """Say what to ask when a monthly amount doesn't fit how often they travel.
 
     Counting every month for someone who takes a few trips can put the wrong card ahead.

@@ -214,6 +214,46 @@ def test_a_monthly_amount_has_to_fit_how_often_they_travel(unclear, changes):
     assert bool(refusal) == unclear
 
 
+@pytest.mark.parametrize(
+    ("changes", "ask_about"),
+    [
+        ({"other_in_india": None}, "in India"),
+        ({"abroad_each_time": None, "trips_abroad_a_year": 4}, "on each trip"),
+        ({"other_in_india": None, "supermarkets": 9_000}, None),
+        ({"other_in_india": 0}, None),
+        ({"abroad_each_time": None, "trips_abroad_a_year": 0}, None),
+        ({"abroad_each_time": None, "trips_abroad_a_year": None}, None),
+        ({"abroad_each_time": 0, "trips_abroad_a_year": 4}, None),
+    ],
+)
+def test_spending_they_have_not_mentioned_is_asked_about(changes, ask_about):
+    spent = Spending(
+        **{
+            "supermarkets": 0,
+            "school_and_bills": 0,
+            "other_in_india": 20_000,
+            "abroad_each_time": 5_000,
+            "times_abroad_a_year": 4,
+            "currency_abroad": "INR",
+            **changes,
+        }
+    )
+    refusal = spending_refusal(spent)
+    assert ask_about in refusal if ask_about else refusal is None
+
+
+def test_spending_nobody_mentioned_counts_as_nothing_once_it_is_allowed():
+    spent = Spending(
+        supermarkets=9_000,
+        school_and_bills=0,
+        other_in_india=None,
+        abroad_each_time=None,
+        times_abroad_a_year=0,
+        currency_abroad="INR",
+    )
+    assert spent.in_a_month(1).total == 9_000
+
+
 def test_an_unclear_amount_is_not_worked_out():
     line = Line()
     in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "trips_abroad_a_year": 5}
