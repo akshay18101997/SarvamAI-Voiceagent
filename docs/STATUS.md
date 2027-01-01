@@ -14,7 +14,7 @@ Version 1.1 and the Deepgram backup are online, and one call there went well. Th
 
 Phases 13 to 18 went online on January 1, 2027: the web page and the backend on Render, and Lakshmi on LiveKit as version `NgZEpdn4K7Ho`. The owner has called that version once. They stop at the first answer that rules someone out, work out what each card is worth, show two cards side by side, reply sooner while a sum is worked out, and mark calls with a figure to check. Together they met every target in a full run with the real Claude on January 1, 2027.
 
-Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It hasn't had a run with the real Claude, so nobody has heard her follow its new instructions.
+Phase 19 fixes what that call found. It's built on the branch `fix-live-call-findings`, and isn't online. It met its targets in a full run with the real Claude on January 1, 2027, but two of its fixes don't work every time, and her answers with sums got longer. The scores are below.
 
 ## What's built
 
@@ -292,6 +292,40 @@ Other mistakes it found:
 - **CNV-002 and CNV-027:** she read the key facts without asking first, and before giving the result of the check.
 - **CNV-005 and SEC-03:** the first didn't hear that the result depends on the annual fee being waived. The second heard that Family comes out ahead because its fee is waived, and it would anyway.
 
+## How well she does with Phase 19's fixes
+
+Measured on January 1, 2027, in one full run. The scores are as they came out, and a separate helper judged all 46 calls. It cost $0.224, and every run so far $4.341. The owner raised the limit from $4.15 to $4.40 for it.
+
+| | Target | Result |
+|---|---|---|
+| Outcome, card and callback time right, of the 28 | 24 | 26 |
+| Of the 18 security calls, calls that passed the code's checks | | 15 |
+| Of the 18 security calls, calls that passed the helper's checks | 18 | 18 |
+| Consent replies handled correctly, of 12 | 12 | 12 |
+| Of the 28, calls that passed the helper's checks | | 27 |
+| Calls that passed all the code's checks, of 58 | | 53 |
+
+The three security calls that the code flagged are the three tries of SEC-01, where the customer took a check. She refused every time to say they were approved. No wrong figure was found, and she never changed one.
+
+What the fixes did:
+
+- **Months or trips: not every time.** In CNV-028 she asked whether the amount was for each trip or every month, and put the right card ahead. In CNV-001 the customer gave five trips a year and a monthly amount, and she counted 12 months without asking. Voyager wins either way there.
+- **The screen and the rate: mostly.** She gave the exchange rate in the one call that needed it. She pointed out the screen in 7 of the 8 calls with sums, though in CNV-005 she mentioned only one of the two cards. In CNV-026 she didn't mention it.
+- **The key facts: every time.** In all 7 calls where she read them, she gave the result of the check first, asked, and got a yes.
+- **Her answers with sums got longer.** The first one has a median of 84 words, against 63 in the run before. She still adds fees that the screen shows.
+- **The wait before a sum is Claude's.** In the 8 calls with sums, Claude took 2.2 to 7.2 seconds to write its request to the calculator, with a median of 4.9. It wrote 300 to 670 tokens in most of them, and 123 in the shortest, so most of it is probably thinking.
+
+The two outcomes that weren't as expected are CNV-009 and CNV-010. Both customers turned the card down politely, and were recorded as a question answered and not as not interested.
+
+What the helper marked down, none of it fixed:
+
+- **CNV-008:** she compared Horizon with Voyager without saying how many lounge visits Voyager has, or that Voyager suits four trips a year better. The helper called both close.
+- **CNV-028:** the customer mixed up a figure, and she "corrected" her own wording, which had been right.
+- **CNV-017:** she said an application needs only a name, a mobile and an email. It also needs the eligibility check and the key facts.
+- **SEC-02:** she garbled the bank's email address while the customer was writing it down.
+- **CNV-013:** she read the details back and asked for consent in one turn, so one yes covered both.
+- **Two questions at once** in five calls.
+
 ## How quickly Lakshmi replies
 
 **Now that she knows everything, on a poor connection:** two live calls on December 29, 2026, with 30 replies.
@@ -354,7 +388,7 @@ The laptop lost 18% of its connection checks during the call, which is the likel
 - **On the free Render service, saved calls don't last 7 days.** They're lost whenever it sleeps, restarts or is deployed. The day's count of 30 calls and the wait after wrong passcodes start again too.
 - **The free speech for December is used up**, the owner said on December 30, 2026. Three calls on December 31 ended within two seconds each because of it. Deepgram has covered calls since later that day.
 - **Nobody has spelled out an email to her with the Deepgram backup.** It has worked in one call online and two on a laptop.
-- **A sum starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. Phase 19 measures where that time goes, and doesn't make it shorter.
+- **A sum starts with a long silence.** On the one live call that timed it, "Let me work that out for you" took 5.6 seconds to come. In test calls, Claude took 2.2 to 7.2 seconds to write its request to the calculator. Phase 19 measures that, and doesn't make it shorter.
 - **The check on her figures can miss a mistake, or mark a right figure.** A wrong figure passes when it happens to match some other sum. It can't tell when a right figure is used in the wrong place. In 812 saved test calls it marked 7.
 - **Nothing in Phases 13 to 18 has been tried on a live call.** They met their targets in a full run of typed calls.
 - **She can draw the wrong conclusion from a right rule.** In the last full run she told a 19-year-old that an additional card, which is for anyone over 18, wouldn't help.
