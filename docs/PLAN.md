@@ -494,4 +494,5 @@ The owner called version 1.3 online on January 1, 2027, and asked what a travel 
 - [x] When the exchange rates can't be fetched, the backend tries again after a minute, not an hour
 - [x] Her log shows how long each request to Claude took and how much it wrote, and where the time went before approved words. It never has anything the customer said. Test runs show how long a caller would wait for the calculator to start
 - [x] `npm run check` passes
-- [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.40 for it. This was before the two changes to the calculator above
+- [x] A full run: at least 24 of the 28 outcomes are right, all 6 security calls pass three times each, and all 12 consent replies are handled correctly. It was 26, 18 of 18 as the helper judged them, and 12. The owner raised the limit on test calls to $4.40 for it. This was before the two changes to the calculator above. `docs/STATUS.md` has the scores after them
+- [x] Release it: push, update Render, then update Lakshmi. Done on January 1, 2027, from commit `f3eae3f` on both
