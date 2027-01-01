@@ -5,6 +5,7 @@ from itertools import chain
 from typing import Any
 
 from backend.calls.models import ValueOfCards
+from backend.figures.losses import said_to_be_left
 from backend.figures.miles import miles_as_percent, miles_compared
 from backend.figures.read_figures import (
     SCALES,
@@ -63,6 +64,7 @@ class FigureCheck:
         self.bank = BANK
         self.mentioned = Mentioned(BANK)
         self.given: list[float] = []  # By the calculator, in miles or rupees.
+        self.losses: list[float] = []  # What it said some cards lose in a year.
         self.worked_out: list[str] = []
         self.unknown: list[str] = []
         self.sentences: list[str] = []  # The ones with an unknown figure.
@@ -74,7 +76,8 @@ class FigureCheck:
         for card in value.cards:
             fees = card.annual_fee + card.fee_abroad
             self.given += [card.miles, card.earned, card.annual_fee, card.fee_abroad]
-            self.given += [fees, abs(card.left)]
+            self.given.append(fees)
+            (self.given if card.left >= 0 else self.losses).append(abs(card.left))
 
     def hear(self, text: str) -> None:
         """Take in what the customer says, because Lakshmi can repeat it."""
@@ -89,9 +92,9 @@ class FigureCheck:
         for sentence in SENTENCES.split(text):
             about_any = ANY_CARD.search(sentence) and not self.named_in(sentence)
             cards = self.bank.cards if about_any or not named else named
-            wrong = self.wrong_worth(sentence)
+            wrong = [self.wrong_worth(sentence), *self.losses_as_gains(sentence)]
             for figure in read_figures(sentence):
-                if figure == wrong:
+                if figure in wrong:
                     self.doubt(figure, sentence)
                 else:
                     self.sort(figure, sentence, text.lower(), cards)
@@ -115,6 +118,16 @@ class FigureCheck:
             for months in (1, 12, 1 / 12)
         )
         return None if fits else amount
+
+    def losses_as_gains(self, sentence: str) -> list[Figure]:
+        """Return what a card loses, where she says that it's what the card leaves."""
+        return [
+            figure
+            for figure in said_to_be_left(sentence)
+            if any(same(figure.value, loss) for loss in self.losses)
+            and not any(same(figure.value, exact) for exact in self.given)
+            and not self.mentioned.heard.has(figure)
+        ]
 
     def named_in(self, text: str) -> list[Card]:
         """Return the cards that some text names."""
@@ -142,7 +155,7 @@ class FigureCheck:
     def was_given(self, figure: Figure) -> bool:
         """Return whether the calculator gave her this figure, or she rounded it."""
         return not figure.is_percent and any(
-            same(figure.value, exact) for exact in self.given
+            same(figure.value, exact) for exact in [*self.given, *self.losses]
         )
 
     def doubt(self, figure: Figure, sentence: str) -> None:

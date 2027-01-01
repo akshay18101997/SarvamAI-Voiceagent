@@ -51,7 +51,8 @@ async def test_she_is_given_what_each_card_leaves_after_every_fee():
         "less annual fee 3,540, less foreign currency fee 28,300 (2 percent).",
     ]
     assert lines[3] == (
-        "India Bharat Everyday costs them 37,600: earns 12,000, no annual fee, "
+        "India Bharat Everyday costs them 37,600 more than it earns: earns 12,000, no "
+        "annual fee, "
         "less foreign currency fee 49,600 (3.5 percent)."
     )
 
@@ -70,6 +71,30 @@ async def test_she_leaves_the_sums_to_the_screen():
     assert "in full. Then tell them" in (await value_for(**everything_at_home))[-1]
     assert "can't see it, give what it earns" in said
     assert "{" not in said
+
+
+async def test_she_is_told_which_card_comes_out_ahead():
+    said = (await value_for())[-1]
+    assert (
+        "India Bharat Horizon comes out ahead, and leaves 21,000. "
+        "India Bharat Voyager leaves 4,140." in said
+    )
+
+
+async def test_she_is_told_plainly_when_a_card_loses_money():
+    said = (await value_for(abroad_each_time=10_000, other_in_india=20_000))[-1]
+    assert (
+        "India Bharat Voyager comes out ahead, and leaves 829. "
+        "India Bharat Everyday loses money: it costs them 1,360 more than it earns."
+        in said
+    )
+
+
+async def test_she_is_told_when_neither_card_pays_for_itself():
+    said = (await value_for(abroad_each_time=10_000))[-1]
+    assert "Neither card covers what it costs." in said
+    assert "comes closest, and costs them" in said
+    assert "comes out ahead," not in said
 
 
 async def test_she_asks_how_often_when_a_monthly_amount_does_not_fit_their_trips():

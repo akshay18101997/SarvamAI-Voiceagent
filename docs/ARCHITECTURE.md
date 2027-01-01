@@ -324,7 +324,7 @@ In `agent.evaluate`, Claude plays the customer and the real Lakshmi answers in t
 
 ## Every function
 
-All 378 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
+All 382 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
 
 <details>
 <summary><b>backend/</b> The app, its records and its keys: 20 functions</summary>
@@ -616,7 +616,7 @@ All 378 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>backend/figures/</b> Checking the figures Lakshmi gives: 39 functions</summary>
+<summary><b>backend/figures/</b> Checking the figures Lakshmi gives: 41 functions</summary>
 
 **`backend/figures/figure_check.py`**: Check that every figure Lakshmi gives is in the records, or worked out from them.
 
@@ -627,12 +627,19 @@ All 378 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `FigureCheck.hear()` | Take in what the customer says, because Lakshmi can repeat it. |
 | `FigureCheck.check()` | Sort each figure in something Lakshmi says. |
 | `FigureCheck.wrong_worth()` | Return the amount some miles are said to be worth, if it doesn't fit them. |
+| `FigureCheck.losses_as_gains()` | Return what a card loses, where she says that it's what the card leaves. |
 | `FigureCheck.named_in()` | Return the cards that some text names. |
 | `FigureCheck.sort()` | Accept a figure, or keep it with the sentence it was in. |
 | `FigureCheck.was_given()` | Return whether the calculator gave her this figure, or she rounded it. |
 | `FigureCheck.doubt()` | Keep a figure that can't be explained, and what she said. |
 | `FigureCheck.sort_comparison()` | Accept how many times the miles one card gives, or keep its sentence. |
 | `FigureCheck.explain()` | Return the way to work out a figure that comes closest, if there is one. |
+
+**`backend/figures/losses.py`**: Tell whether she says that an amount is what a card leaves, or what it loses.
+
+| Function | What it does |
+|---|---|
+| `said_to_be_left()` | Return the figures that she says a card leaves or earns. |
 
 **`backend/figures/miles.py`**: Work out what the cards that earn miles give.
 
@@ -680,7 +687,7 @@ All 378 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>agent/</b> Lakshmi: 101 functions</summary>
+<summary><b>agent/</b> Lakshmi: 103 functions</summary>
 
 **`agent/amounts.py`**: Say an amount the way people in India do, so that Claude doesn't have to.
 
@@ -825,8 +832,10 @@ All 378 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `card_shown()` | Say which card is on the screen, and what to explain along with it. |
 | `what_it_earns()` | Say what a card earns in a year, and how when it's in miles. |
 | `its_annual_fee()` | Say what the annual fee comes to, and what waives it. |
+| `what_is_left()` | Say what a card leaves in a year, or what it costs on top of what it earns. |
+| `which_is_ahead()` | Say which of two cards comes out ahead, so that she never works it out. |
 | `year_with()` | Say what a year with one card leaves, and how that adds up. |
-| `how_to_give()` | Say which cards are on the screen, and how little to say about them. |
+| `how_to_give()` | Give the result for the cards on the screen, and how little to say about it. |
 | `value_worked_out()` | Give each card's year a line of its own, with what it was worked out from. |
 | `cards_checked()` | Give each card a line of its own, with the reason if it isn't likely. |
 | `key_facts_read()` | Tell Claude what was said, because it didn't see it. |

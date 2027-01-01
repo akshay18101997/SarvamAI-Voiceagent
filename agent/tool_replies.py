@@ -132,31 +132,53 @@ def its_annual_fee(card: dict[str, Any], value: dict[str, Any]) -> str:
     return f"{fee} (waived from {in_words(waived_at)} of spending a year)"
 
 
+def what_is_left(left: float) -> str:
+    """Say what a card leaves in a year, or what it costs on top of what it earns."""
+    if left >= 0:
+        return f"leaves {in_words(left)}"
+    return f"costs them {in_words(-left)} more than it earns"
+
+
+def which_is_ahead(two: list[dict[str, Any]]) -> str:
+    """Say which of two cards comes out ahead, so that she never works it out."""
+    best, other = two
+    first, second = what_is_left(best["left"]), what_is_left(other["left"])
+    if best["left"] < 0:
+        return (
+            f"Neither card covers what it costs. {best['name']} comes closest, and "
+            f"{first}. {other['name']} {second}."
+        )
+    loses = "loses money: it " if other["left"] < 0 else ""
+    return (
+        f"{best['name']} comes out ahead, and {first}. {other['name']} {loses}{second}."
+    )
+
+
 def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
     """Say what a year with one card leaves, and how that adds up."""
-    left = value["left"]
     parts = [what_it_earns(card, value), its_annual_fee(card, value)]
     if value["fee_abroad"]:
         percent = card["foreign_currency_fee_percent"]
         fee = in_words(value["fee_abroad"])
         parts.append(f"less foreign currency fee {fee} ({percent:g} percent)")
-    result = "leaves" if left >= 0 else "costs them"
-    return f"{card['name']} {result} {in_words(abs(left))}: {', '.join(parts)}."
+    return f"{card['name']} {what_is_left(value['left'])}: {', '.join(parts)}."
 
 
 def how_to_give(value: dict[str, Any]) -> str:
-    """Say which cards are on the screen, and how little to say about them."""
+    """Give the result for the cards on the screen, and how little to say about it."""
     names, not_available = value["on_screen"], value["not_available"]
+    two = [card for card in value["cards"] if card["name"] in names]
     rate = "give the exchange rate, " if value["rate_from"] else ""
-    miles = any(card["miles"] for card in value["cards"] if card["name"] in names)
+    miles = any(card["miles"] for card in two)
     travel = ", with the miles used for travel booked with us" if miles else ""
     either = " or ".join(not_available)
     refusal = f"They can't have {either} at the moment, so say so. " if either else ""
     return (
         f"{' and '.join(names)} are now side by side on the customer's screen, with "
-        f"what they earn and each fee. In about 40 words, {rate}say what each of those "
-        "leaves in a year after its fees and which comes out ahead, and that it's an "
-        f"estimate if they pay in full{travel}. {refusal}Then tell them that both are "
+        f"what they earn and each fee. {which_is_ahead(two)} In about 40 words, {rate}"
+        "say what each of those leaves or costs in a year and which does better, "
+        "exactly as it is here, and that it's an estimate if they pay in "
+        f"full{travel}. {refusal}Then tell them that both are "
         "on their screen, and ask whether they'd like to go through the fees. Don't "
         "give a fee or an interest rate yet, or describe a card. "
         f"If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
