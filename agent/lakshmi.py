@@ -7,6 +7,7 @@ from livekit.agents.llm import ChatContext, ChatMessage, find_function_tools
 
 from agent import prompt
 from agent.call import LiveCall
+from agent.repeats import NotAgain, just_said
 from agent.tools import Tools
 from agent.wording import CarefulWords
 
@@ -38,14 +39,17 @@ class Lakshmi(Agent):
         tools: list[llm.Tool],
         model_settings: ModelSettings,
     ) -> AsyncIterator[llm.ChatChunk | str | FlushSentinel]:
-        """Pass on Claude's reply, without any claim that someone will get a card."""
+        """Pass on Claude's reply, without any claim that someone will get a card.
+
+        After a tool, leave out what she said just before it.
+        """
         if chat_ctx.items[-1].type == "message":
             self.call.quiet = True  # This isn't the rest of a reply, after a tool.
-        words = CarefulWords()
+        words, new = CarefulWords(), NotAgain(just_said(chat_ctx))
         reply = Agent.default.llm_node(self, chat_ctx, tools, model_settings)
         async for chunk in reply:
             if isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
-                chunk.delta.content = words.take(chunk.delta.content)
+                chunk.delta.content = new.take(words.take(chunk.delta.content))
                 self.call.quiet = False
             yield chunk
-        yield words.rest()
+        yield new.take(words.rest()) + new.rest()

@@ -324,7 +324,7 @@ In `agent.evaluate`, Claude plays the customer and the real Lakshmi answers in t
 
 ## Every function
 
-All 387 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
+All 391 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
 
 <details>
 <summary><b>backend/</b> The app, its records and its keys: 20 functions</summary>
@@ -690,7 +690,7 @@ All 387 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>agent/</b> Lakshmi: 105 functions</summary>
+<summary><b>agent/</b> Lakshmi: 109 functions</summary>
 
 **`agent/amounts.py`**: Say an amount the way people in India do, so that Claude doesn't have to.
 
@@ -792,6 +792,15 @@ All 387 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `open_days()` | Return the days a callback can be on. |
 | `by_week()` | Return days under the week they're in, so "Tuesday next week" is clear. |
 | `clock()` | Return the time in India, and the days a callback can be on. |
+
+**`agent/repeats.py`**: Leave out what Lakshmi has just said, which Claude can say again after a tool.
+
+| Function | What it does |
+|---|---|
+| `just_said()` | Return the sentences she has said since the customer last spoke. |
+| `NotAgain.take()` | Return what can be said so far, holding back what may be a repeat. |
+| `NotAgain.pass_on()` | Return the rest of this sentence, or as much of it as has arrived. |
+| `NotAgain.rest()` | Return what was held back, now that it can't be a repeat. |
 
 **`agent/saving.py`**: Save everything said on a call, in the order it was said.
 
