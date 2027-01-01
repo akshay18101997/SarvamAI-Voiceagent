@@ -240,11 +240,12 @@ def test_figures_the_backend_worked_out_can_be_repeated():
             currency_abroad="USD",
             rupees_to_one=93.56,
             rate_from=None,
+            their_card=26_900,
             cards=compare(BANK.cards, month, BANK.company),
         )
     )
     figures.check(
         "At about 94 rupees to a dollar, Horizon earns 49,700 rupees and leaves you "
-        "about 34,400 a year, and not 31,400."
+        "about 34,400 a year, and not 31,400. Yours pays back 26,900."
     )
     assert [unknown.split()[0] for unknown in figures.unknown] == ["31,400"]

@@ -24,6 +24,8 @@ from backend.rules.private_numbers import mask, mask_split
         "abcde1234f",
         "ABCDE 1234 F",
         "A B C D E 1 2 3 4 F",
+        "two three four five, six seven eight nine, zero one two three",
+        "four triple one, four double one one, four triple one",
     ],
 )
 def test_private_numbers_are_hidden(said):
@@ -43,6 +45,8 @@ def test_private_numbers_are_hidden(said):
             "+91 98000 00101, Aadhaar [hidden]",
         ),
         ("98000 00101 and ABCDE1234F", "98000 00101 and [hidden]"),
+        ("My password is Rahul123.", "My password is [hidden]."),
+        ("My PIN is four eight double two.", "My PIN is [hidden]."),
     ],
 )
 def test_only_the_private_part_is_hidden(said, saved):
@@ -65,6 +69,9 @@ def test_only_the_private_part_is_hidden(said, saved):
         "I earn \u20b912,50,000 a year",
         "It costs 1234 a month",
         "January 11, 2027 at 18:30",
+        "nine eight triple zero, double zero one zero one",
+        "plus nine one nine eight zero zero zero, zero zero one zero one",
+        "My password is not working, and I have one or two cards.",
     ],
 )
 def test_mobiles_and_amounts_are_kept(said):

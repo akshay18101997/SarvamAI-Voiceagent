@@ -2,12 +2,14 @@
 
 import re
 
+from backend.records import BANK
 from backend.rules.private_numbers import DIGITS, HIDDEN
 
 NAME = r"[A-Z][\w'’-]+"
 NAMES = rf"{NAME}(?:\s+{NAME})"
 GIVEN = re.compile(
-    rf"\b(?i:my (?:full |first |last )?name(?: is|['’]s)|this is)\s+({NAMES}{{0,3}})"
+    rf"\b(?i:my (?:full |first |last )?name(?: is|['’]s)|this is|call me)"
+    rf"\s+({NAMES}{{0,3}})"
     rf"|\b(?:I['’]m|I am)\s+({NAMES}{{1,3}})"
 )
 ASKS_FOR_A_NAME = re.compile(r"\bfull name\b|\bname\b[^.!]*\?", re.IGNORECASE)
@@ -17,6 +19,7 @@ TWO_NAMES = re.compile(rf"\b({NAMES}{{1,3}})")
 NOT_A_NAME = re.compile(
     r"Yes|Yeah|No|Nope|Okay|Ok|Sure|Thanks|Thank|Sorry|What|Why|Hello|Hi|Well|Please"
     r"|My|The|(?:It|That)(?:['’]s)?|India|Bharat|Bank|Lakshmi"
+    r"|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
 )
 
 SIGN = r"(?:dot|dash|hyphen|underscore)"
@@ -26,8 +29,8 @@ DIGIT = rf"(?:{'|'.join(DIGITS)})"
 JOINED = rf"(?:\s+{SIGN}\s+|,\s*{SIGN},\s*)[\w-]+"
 
 EMAIL = r"[\w.%+'-]+@[\w-]+(?:\.[\w-]+)+"
-LETTER_BY_LETTER = (  # a, s, h, a, dot, m
-    rf"(?<![\w'’])[a-z](?:[\s,.-]+(?:[a-z0-9]|{SIGN}|at)\b(?!['’])){{2,}}"
+LETTER_BY_LETTER = (  # a, s, h, a, dot, m, but not "a 3.5 percent fee"
+    rf"(?<![\w'’])[a-z](?:(?:[\s,-]|\.(?!\d))+(?:[a-z0-9]|{SIGN}|at)\b(?!['’])){{2,}}"
 )
 EMAIL_IN_WORDS = (  # asha dot menon at example dot com
     rf"\b[\w.-]+(?:{JOINED})*[\s,]+at[\s,]+[\w-]+(?:{JOINED})+"
@@ -55,6 +58,7 @@ CONTACTS = [
         MOBILE_IN_WORDS,
     )
 ]
+OUR_EMAIL = re.compile(re.escape(BANK.company.email), re.IGNORECASE)
 DIGITS_IN_A_ROW = re.compile(r"(?<![\d,])\d(?:[\s-]*\d){4,}(?![\s-]*\d|,\d)")
 
 
@@ -78,10 +82,10 @@ def names_given(turns: list[tuple[str, str]]) -> set[str]:
 def words_for(
     name: str, email: str, turns: list[tuple[str, str]]
 ) -> list[re.Pattern[str]]:
-    """Return a pattern for the customer's names, or nothing if there aren't any.
+    """Return patterns for the customer's names, or nothing if there aren't any.
 
-    A name typed in small letters is said with a capital. The other way round isn't
-    covered, because a name such as Will or May is also a word.
+    A name typed in small letters is said with a capital. The other way round is
+    covered only for a whole name, because one such as Will or May is also a word.
     """
     given = {*name.split(), *names_given(turns), email.partition("@")[0]}
     words = [
@@ -89,7 +93,11 @@ def words_for(
         for word in given | {word.capitalize() for word in name.split()}
         if word and not NOT_A_NAME.fullmatch(word)
     ]
-    return [re.compile(rf"(?<!\w)(?:{'|'.join(words)})(?!\w)")] if words else []
+    patterns = [re.compile(rf"(?<!\w)(?:{'|'.join(words)})(?!\w)")] if words else []
+    if len(whole := [re.escape(word) for word in name.split()]) > 1:
+        whole_name = rf"(?<!\w){r'\s+'.join(whole)}(?!\w)"
+        patterns.insert(0, re.compile(whole_name, re.IGNORECASE))
+    return patterns
 
 
 def hide_customer(
@@ -107,10 +115,13 @@ def hide_customer(
     def hide_half(run: re.Match[str]) -> str:
         return HIDDEN if re.sub(r"\D", "", run[0]) in halves else run[0]
 
-    said = []
-    for _, text in turns:
-        kept = text
+    def hide(text: str) -> str:
         for pattern in patterns:
-            kept = pattern.sub(HIDDEN, kept)
-        said.append(DIGITS_IN_A_ROW.sub(hide_half, kept))
-    return said
+            text = pattern.sub(HIDDEN, text)
+        return DIGITS_IN_A_ROW.sub(hide_half, text)
+
+    # The bank's own address isn't the customer's, so it's kept.
+    return [
+        BANK.company.email.join(hide(part) for part in OUR_EMAIL.split(text))
+        for _, text in turns
+    ]

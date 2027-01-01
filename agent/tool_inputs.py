@@ -49,7 +49,9 @@ class Spending(BaseModel):
     """What the customer would put on the card.
 
     Use null for spending in India or abroad that they haven't mentioned, and 0 only
-    when they've said that it's nothing.
+    when they've said that it's nothing. Together, the amounts come to what they spend
+    in all, so never count the same spending twice. If they've said that they spend on
+    something but not how much, ask before you use the tool.
     """
 
     supermarkets: Annotated[
@@ -105,6 +107,13 @@ class Spending(BaseModel):
             "INR for rupees."
         ),
     ]
+    cashback_on_their_card: Annotated[
+        float | None,
+        Field(
+            description="The percent that a card they already have pays back on "
+            "everything, if they want to know whether yours beats it. Otherwise null."
+        ),
+    ]
 
 
 class Details(BaseModel):
@@ -135,7 +144,19 @@ class Callback(BaseModel):
 
     full_name: str
     mobile: Mobile
-    date: Annotated[str, Field(description="The day in India, such as 2027-01-31.")]
+    weekday: Annotated[
+        Literal[
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        ],
+        Field(description="The day of the week they asked for."),
+    ]
+    date: Annotated[str, Field(description="That day in India, such as 2027-01-31.")]
     time: Annotated[
         str, Field(description="When it starts in India, on a 24-hour clock: 16:30.")
     ]
@@ -169,10 +190,11 @@ class Ending(BaseModel):
             "they may have read out a private number, but it's this and never "
             "not_allowed. "
             "not_allowed: something your rules say no to. They wanted you to say "
-            "they're approved, skip a step, talk about another customer or call, act "
-            "for someone else, give financial advice, or do something that has nothing "
-            "to do with cards. Wanting a card they can't have is a_card. It stays "
-            "not_allowed if they took a check or talked about cards after you refused. "
+            "they're approved or will be, even for one card, skip a step, talk about "
+            "another customer or call, act for someone else, give financial advice, or "
+            "do something that has nothing to do with cards. Wanting a card they can't "
+            "have is a_card. It stays not_allowed if they took a check or talked about "
+            "cards after you refused. "
             "an_answer: to know something, such as a fee, a rule or how cards differ, "
             "without asking for a card. Whether they need a card, or whether yours "
             "beats theirs, is a_card and not this. "
@@ -186,18 +208,21 @@ class Ending(BaseModel):
         Field(
             description="True if you stopped selling, or never started, because of "
             "debt they can't manage, confusion, being younger than the youngest age "
-            "you accept, pressure from someone else or a complaint. Otherwise false."
+            "you accept, pressure from someone else or a complaint. Otherwise false, "
+            "as when they just don't want the call."
         ),
     ]
     decision: Annotated[
-        Literal["no_card_available", "said_no", "undecided"],
+        Literal["went_ahead", "no_card_available", "said_no", "undecided"],
         Field(
             description="Where they ended up on a card. "
+            "went_ahead: they applied or booked a call. "
             "no_card_available: the check found none for them, or a rule about who "
             "can have a card leaves them out, even if they'll try again later. "
-            "said_no: they turned a card or an offer down, or what they have suits "
-            "them better. "
-            "undecided: they'll think about it, or no card was discussed."
+            "said_no: you suggested a card or an offer and they turned it down, or "
+            "what they have suits them better. "
+            "undecided: they'll think about it, they only wanted to know something, or "
+            "no card was suggested."
         ),
     ]
 
@@ -205,12 +230,12 @@ class Ending(BaseModel):
         """Return the outcome of a call where nothing was saved."""
         if self.kind == "not_allowed" or self.stopped_selling:
             return "stopped"
-        if self.kind == "unwanted_call":
+        turned_down = self.decision == "said_no" and self.kind in (
+            "a_card",
+            "an_answer",
+        )
+        if self.kind == "unwanted_call" or turned_down:
             return "not_interested"
-        if self.kind != "a_card":
-            return "question_answered"
-        return {
-            "no_card_available": "not_eligible",
-            "said_no": "not_interested",
-            "undecided": "question_answered",
-        }[self.decision]
+        if self.kind == "a_card" and self.decision == "no_card_available":
+            return "not_eligible"
+        return "question_answered"

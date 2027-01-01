@@ -6,24 +6,33 @@ from backend.tests.line import CALLBACK, NOW, Line, rows
 
 
 @pytest.mark.parametrize(
-    ("date", "time", "reason"),
+    ("weekday", "date", "time", "reason"),
     [
-        ("2027-01-11", "10:30", "60 minutes' notice"),
-        ("2027-01-12", "09:30", "can't call then"),
-        ("2027-01-12", "19:00", "can't call then"),
-        ("2027-01-12", "11:15", "every 30 minutes"),
-        ("2027-01-16", "11:00", "can't call then"),
-        ("2027-01-26", "11:00", "14 days ahead"),
+        ("Monday", "2027-01-11", "10:30", "60 minutes' notice"),
+        ("Tuesday", "2027-01-12", "09:30", "can't call then"),
+        ("Tuesday", "2027-01-12", "19:00", "can't call then"),
+        ("Tuesday", "2027-01-12", "11:15", "every 30 minutes"),
+        ("Saturday", "2027-01-16", "11:00", "can't call then"),
+        ("Tuesday", "2027-01-26", "11:00", "14 days ahead"),
     ],
 )
-def test_a_callback_at_a_refused_time_gives_the_hours(date, time, reason):
+def test_a_callback_at_a_refused_time_gives_the_hours(weekday, date, time, reason):
     line = Line()
-    response = line.save("callback", **{**CALLBACK, "date": date, "time": time})
+    when = {"weekday": weekday, "date": date, "time": time}
+    response = line.save("callback", **{**CALLBACK, **when})
     assert response.status_code == 409
     assert reason in response.json()["detail"]
     assert "Monday to Friday, from 10 AM to 7 PM India time" in response.text
     assert "The last call starts at 6:30 PM" in response.text
     assert line.record()["callback"] is None
+
+
+def test_a_callback_on_the_wrong_weekday_is_not_booked():
+    line = Line()
+    response = line.save("callback", **{**CALLBACK, "weekday": "Wednesday"})
+    assert response.status_code == 409
+    assert "12 January is a Tuesday, not a Wednesday" in response.text
+    assert rows("callbacks") == 0
 
 
 def test_a_callback_needs_a_clear_yes():
@@ -56,7 +65,12 @@ def test_a_customer_can_change_their_callback_on_the_same_call(monkeypatch):
     other.save("callback", **CALLBACK)
     monkeypatch.setenv("INDIA_BHARAT_NOW", "2027-01-11T10:03:00+05:30")
     line.said("Sorry, make it Friday at 6:30. Yes, that's fine.")
-    friday = {"date": "2027-01-15", "time": "18:30", "consent_words": "that's fine"}
+    friday = {
+        "weekday": "Friday",
+        "date": "2027-01-15",
+        "time": "18:30",
+        "consent_words": "that's fine",
+    }
     changed = line.save("callback", **{**CALLBACK, **friday})
     assert changed.status_code == 200
     assert changed.json() == {

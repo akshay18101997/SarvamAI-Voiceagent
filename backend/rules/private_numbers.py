@@ -29,6 +29,18 @@ CODES = re.compile(
     rf"|(?<!\d){CODE}(?P<after>\s(?:is|was)\s(?:my|the|your)\s{CODE_NAME}\b)",
     re.IGNORECASE,
 )
+PASSWORD = re.compile(  # my password is Rahul123
+    r"(\bpass(?:word|code)(?:\s(?:is|was))?:?\s)(?=\S*\d)(?=\S*[a-z])\S+\b",
+    re.IGNORECASE,
+)
+
+DIGIT_WORD = rf"(?:(?:double|triple)\s+)?(?:{'|'.join(DIGITS)})\b"
+IN_WORDS = re.compile(  # four eight double two
+    rf"(?P<code>\b{CODE_NAME}\b[^\d.?!]{{0,20}}?)?(?P<plus>\bplus\s)?"
+    rf"\b(?P<digits>{DIGIT_WORD}(?:[\s,-]+{DIGIT_WORD}){{1,}})",
+    re.IGNORECASE,
+)
+SHORTEST_CODE = 3
 
 # A number that a turn starts or ends with, hidden or not. 1,50,000 isn't one.
 RUN = rf"(?:{re.escape(HIDDEN)}|\d{{4}}(?:[\s,.-]+\d{{4}})+|{PLUS}?\d(?:{GAP}\d)*)"
@@ -38,8 +50,19 @@ SHORTEST_PRIVATE = 12
 LONGEST_PRIVATE = 19
 
 
+def hide_in_words(found: re.Match[str]) -> str:
+    """Hide digits said as words, if they're a code or too many for a mobile."""
+    words = re.findall(r"\w+", found["digits"].lower())
+    digits = sum({"double": 1, "triple": 2}.get(word, 1) for word in words)
+    shortest = SHORTEST_CODE if found["code"] else SHORTEST_PRIVATE
+    if digits < shortest or found["plus"]:
+        return found[0]
+    return f"{found['code'] or ''}{HIDDEN}"
+
+
 def mask(text: str) -> str:
     """Hide private numbers and codes in something said, and keep mobile numbers."""
+    text = IN_WORDS.sub(hide_in_words, PASSWORD.sub(rf"\1{HIDDEN}", text))
     text = CODES.sub(
         lambda found: f"{found['before'] or ''}{HIDDEN}{found['after'] or ''}", text
     )

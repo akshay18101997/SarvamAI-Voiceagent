@@ -20,6 +20,7 @@ SPENDING = {
     "trips_abroad_a_year": None,
     "every_month_confirmed": False,
     "currency_abroad": "INR",
+    "cashback_on_their_card": None,
 }
 
 
@@ -95,6 +96,18 @@ async def test_she_is_told_when_neither_card_pays_for_itself():
     assert "Neither card covers what it costs." in said
     assert "comes closest, and costs them" in said
     assert "comes out ahead," not in said
+
+
+@pytest.mark.parametrize(
+    ("percent", "verdict"),
+    [
+        (1, "pays back 12,000 a year, before any fee it has. That's 8,960 less than"),
+        (2, "That's 3,040 more than the best of ours leaves, so tell them plainly"),
+    ],
+)
+async def test_she_is_told_how_the_card_they_have_compares(percent, verdict):
+    lines = await value_for(cashback_on_their_card=percent)
+    assert verdict in lines[-2]
 
 
 async def test_she_asks_how_often_when_a_monthly_amount_does_not_fit_their_trips():

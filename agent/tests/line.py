@@ -42,6 +42,7 @@ APPLICATION = {
 CALLBACK = {
     "full_name": "Rohan Das",
     "mobile": "98000 00102",
+    "weekday": "Tuesday",
     "date": "2027-01-12",
     "time": "11:00",
     "topic": "The Horizon card",

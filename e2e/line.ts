@@ -82,6 +82,7 @@ class Line {
     await this.lakshmi("callback", {
       full_name,
       mobile,
+      weekday: "Tuesday",
       date: "2027-01-12",
       time: "11:00",
       topic: "The Horizon card",

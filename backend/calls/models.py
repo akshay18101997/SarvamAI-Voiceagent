@@ -73,13 +73,17 @@ class CardChoice(BaseModel):
 
 
 class ValueOfCards(BaseModel):
-    """A year with some cards, the best first, and the exchange rate that was used."""
+    """A year with some cards, the best first, and the exchange rate that was used.
+
+    Their card is what one they already have pays back in a year, if they compared it.
+    """
 
     spent: float
     spent_abroad: float
     currency_abroad: str
     rupees_to_one: float
     rate_from: dt.date | None
+    their_card: float | None = None
     cards: list[CardValue]
 
 
@@ -141,6 +145,7 @@ class CallbackRequest(BaseModel):
     full_name: FullName
     mobile: Mobile
     date: dt.date
+    weekday: str
     time: dt.time
     topic: FreeText
     consent: StrictBool

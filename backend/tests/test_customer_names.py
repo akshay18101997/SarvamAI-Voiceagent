@@ -32,11 +32,13 @@ def hidden(text: str, **details: str) -> str:
         ("a, s, h, a, dot, m, e, n, o, n", "[hidden]"),
         ("A-S-H-A", "[hidden]"),
         ("At, example, dot, com.", "At, [hidden]."),
+        ("a. s. h. a. dot. m. e. n. o. n", "[hidden]"),
         (
             "My name is Asha Menon, and I'm 34.",
             "My name is [hidden] [hidden], and I'm 34.",
         ),
         ("I'm Asha Menon from Kochi.", "I'm [hidden] [hidden] from Kochi."),
+        ("Just call me Asha.", "Just call me [hidden]."),
     ],
 )
 def test_details_are_found_even_if_lakshmi_never_took_them_down(said, saved):
@@ -50,6 +52,7 @@ def test_details_are_found_even_if_lakshmi_never_took_them_down(said, saved):
         ("Is it Menon's card?", "Is it [hidden]'s card?"),
         ("The first half is 98000.", "The first half is [hidden]."),
         ("So asha.menon, and then?", "So [hidden], and then?"),
+        ("it's asha menon here", "it's [hidden] here"),
     ],
 )
 def test_the_details_lakshmi_took_down_are_hidden_wherever_they_come_up(said, saved):
@@ -80,6 +83,9 @@ def test_a_name_is_found_in_the_answer_to_lakshmis_question(answer, saved):
         "I spend 12,500 at supermarkets, 15,000 on fees and 5,000 on the rest.",
         "One or two trips a year, and I'm 34.",
         "I'm Indian, and I look at the bill on the 5th.",
+        "Please call me Tuesday at 11.",
+        "Abroad, there's a 3.5 percent fee on what you spend.",
+        f"Our address is {BANK.company.email}, so write to us there.",
         *BANK.scripts.key_facts.values(),
         *(text for text in BANK.scripts.model_dump().values() if isinstance(text, str)),
         *(faq.answer for faq in BANK.faqs),

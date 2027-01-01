@@ -73,6 +73,9 @@ class FigureCheck:
     def give(self, value: ValueOfCards) -> None:
         """Take in what the backend worked out for her, because she should repeat it."""
         self.given += [value.spent, value.spent_abroad, value.rupees_to_one]
+        if value.their_card is not None:
+            gaps = [abs(card.left - value.their_card) for card in value.cards]
+            self.given += [value.their_card, *gaps]
         for card in value.cards:
             fees = card.annual_fee + card.fee_abroad
             self.given += [card.miles, card.earned, card.annual_fee, card.fee_abroad]

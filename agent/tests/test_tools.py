@@ -143,7 +143,12 @@ async def test_interrupted_key_facts_do_not_count_as_read(monkeypatch):
 
 
 async def test_a_callback_is_booked_and_then_changed():
-    friday = {**CALLBACK, "date": "2027-01-15", "time": "18:30"}
+    friday = {
+        **CALLBACK,
+        "weekday": "Friday",
+        "date": "2027-01-15",
+        "time": "18:30",
+    }
     async with Line(
         shows(CALLBACK),
         says(READ_BACK),
@@ -189,11 +194,14 @@ async def test_a_card_replaces_the_one_on_the_page_and_she_knows_it():
 @pytest.mark.parametrize(
     ("card_id", "reminders"),
     [
-        ("IB-STEADY", ["23.88 percent", "the months without interest"]),
-        ("IB-FAMILY", ["need 15,000 rupees of spending", "stop at 2,500 rupees"]),
+        ("IB-STEADY", ["23.88 percent", "the months without interest", "no rewards"]),
+        ("IB-FAMILY", ["need 15,000 rupees of spending", "waived from 1 lakh 80"]),
         ("IB-EVERYDAY", ["say that they stop at 1,000 rupees a month, even if"]),
         ("IB-VOYAGER", ["give its yearly interest rate of 42 percent"]),
-        ("IB-HORIZON", ["give its fee for spending abroad, 1.5 percent."]),
+        (
+            "IB-HORIZON",
+            ["fee for spending abroad, 1.5 percent.", "lounge visits of both"],
+        ),
     ],
 )
 async def test_showing_a_card_brings_a_reminder_of_its_terms(card_id, reminders):

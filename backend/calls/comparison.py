@@ -14,12 +14,14 @@ from backend.rules.card_value import MONTHS, Spending, compare, side_by_side
 def work_out(spending: Spending, rate: ExchangeRate) -> ValueOfCards:
     """Work out a year with every card, from what a customer would spend."""
     month = spending.in_a_month(rate.rupees)
+    spent, percent = month.total * MONTHS, spending.cashback_on_their_card
     return ValueOfCards(
-        spent=month.total * MONTHS,
+        spent=spent,
         spent_abroad=month.abroad * MONTHS,
         currency_abroad=spending.currency_abroad,
         rupees_to_one=rate.rupees,
         rate_from=rate.as_of,
+        their_card=None if percent is None else spent * percent / 100,
         cards=compare(BANK.cards, month, BANK.company),
     )
 

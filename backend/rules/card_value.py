@@ -25,6 +25,7 @@ class Spending(BaseModel):
     trips_abroad_a_year: NonNegativeInt | None = None
     every_month_confirmed: bool = False
     currency_abroad: Annotated[str, Field(pattern="^[A-Z]{3}$")]
+    cashback_on_their_card: Annotated[float, Field(ge=0, le=100)] | None = None
 
     def in_a_month(self, rupees_to_one: float) -> "MonthlySpending":
         """Return an average month in rupees."""

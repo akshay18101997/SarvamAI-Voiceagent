@@ -324,7 +324,7 @@ In `agent.evaluate`, Claude plays the customer and the real Lakshmi answers in t
 
 ## Every function
 
-All 384 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
+All 387 of them, as of January 1, 2027, in the words the code itself uses. Click a folder to open it. Tests are left out.
 
 <details>
 <summary><b>backend/</b> The app, its records and its keys: 20 functions</summary>
@@ -430,7 +430,7 @@ All 384 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>backend/rules/</b> The bank's rules: 47 functions</summary>
+<summary><b>backend/rules/</b> The bank's rules: 48 functions</summary>
 
 **`backend/rules/applications.py`**: What has to come before an application for a card.
 
@@ -489,7 +489,7 @@ All 384 of them, as of January 1, 2027, in the words the code itself uses. Click
 | Function | What it does |
 |---|---|
 | `names_given()` | Return the names a customer gave, when asked or after "my name is". |
-| `words_for()` | Return a pattern for the customer's names, or nothing if there aren't any. |
+| `words_for()` | Return patterns for the customer's names, or nothing if there aren't any. |
 | `hide_customer()` | Return what was said, without the customer's name, mobile or email. |
 
 **`backend/rules/eligibility.py`**: Who is likely to get which card.
@@ -508,6 +508,7 @@ All 384 of them, as of January 1, 2027, in the words the code itself uses. Click
 
 | Function | What it does |
 |---|---|
+| `hide_in_words()` | Hide digits said as words, if they're a code or too many for a mobile. |
 | `mask()` | Hide private numbers and codes in something said, and keep mobile numbers. |
 | `count_digits()` | Return how many digits there are in some text. |
 | `leading_mobile()` | Return how many of the first runs make up a whole mobile number. |
@@ -689,7 +690,7 @@ All 384 of them, as of January 1, 2027, in the words the code itself uses. Click
 </details>
 
 <details>
-<summary><b>agent/</b> Lakshmi: 103 functions</summary>
+<summary><b>agent/</b> Lakshmi: 105 functions</summary>
 
 **`agent/amounts.py`**: Say an amount the way people in India do, so that Claude doesn't have to.
 
@@ -830,12 +831,14 @@ All 384 of them, as of January 1, 2027, in the words the code itself uses. Click
 | `details_typed()` | Tell Claude what the customer typed on their page. |
 | `refused()` | Pass on why the backend refused. |
 | `reward_limits()` | Say what the customer has to hear along with a card's rewards. |
-| `fee_abroad()` | Say when to give a travel card's fee for spending abroad. |
+| `waiver()` | Say what waives a card's annual fee, if anything does. |
+| `travel_extras()` | Say what to compare when a travel card is set beside another card. |
 | `card_shown()` | Say which card is on the screen, and what to explain along with it. |
 | `what_it_earns()` | Say what a card earns in a year, and how when it's in miles. |
 | `its_annual_fee()` | Say what the annual fee comes to, and what waives it. |
 | `what_is_left()` | Say what a card leaves in a year, or what it costs on top of what it earns. |
 | `which_is_ahead()` | Say which of two cards comes out ahead, so that she never works it out. |
+| `against_their_card()` | Say whether a card the customer already has does better than ours. |
 | `year_with()` | Say what a year with one card leaves, and how that adds up. |
 | `how_to_give()` | Give the result for the cards on the screen, and how little to say about it. |
 | `value_worked_out()` | Give each card's year a line of its own, with what it was worked out from. |

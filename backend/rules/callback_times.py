@@ -64,8 +64,15 @@ def when_we_call(company: Company) -> str:
 
 
 def callback_refusal(
-    day: date, at: time, now: datetime, company: Company
+    day: date, at: time, now: datetime, company: Company, weekday: str | None = None
 ) -> str | None:
-    """Return why a callback can't start then, for Lakshmi to say, or None if it can."""
+    """Return why a callback can't start then, for Lakshmi to say, or None if it can.
+
+    The weekday is the one the customer asked for, which may not fit the date.
+    """
+    if weekday and weekday != f"{day:%A}":
+        return (
+            f"{day.day} {day:%B} is a {day:%A}, not a {weekday}. Ask which they mean."
+        )
     problem = problem_with(day, at, now, company)
     return f"{problem} {when_we_call(company)}" if problem else None

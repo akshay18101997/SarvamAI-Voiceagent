@@ -23,7 +23,8 @@ KEY_FACTS_TOO_SOON = (
 )
 EXPLAIN_MOVING = (
     "If they owe money on another bank's card, explain moving it to this one as you "
-    "recommend it: the fee, the months without interest and the rate after that."
+    "recommend it: the fee, the months without interest and the rate after that. It "
+    "has an annual fee too, so count that in whatever moving would cost them."
 )
 NOT_ELIGIBLE = (
     "No card is possible, so the check is over. Don't ask them anything else for this "
@@ -75,6 +76,8 @@ def reward_limits(rewards: dict[str, Any]) -> list[str]:
         limits.append(f"the higher rates need {least:,.0f} rupees of spending a month")
     if most := rewards["monthly_cap"]:
         limits.append(f"they stop at {most:,.0f} rupees a month")
+    if rewards["type"] == "none":
+        return ["It has no rewards, so say so if they came for miles or cashback."]
     if not limits:
         return []
     return [
@@ -83,13 +86,24 @@ def reward_limits(rewards: dict[str, Any]) -> list[str]:
     ]
 
 
-def fee_abroad(card: dict[str, Any]) -> list[str]:
-    """Say when to give a travel card's fee for spending abroad."""
+def waiver(card: dict[str, Any]) -> list[str]:
+    """Say what waives a card's annual fee, if anything does."""
+    if not (waived_at := card["annual_fee_waived_at_yearly_spend"]):
+        return []
+    return [
+        f"Its annual fee is waived from {in_words(waived_at)} rupees of spending a "
+        "year, so say so if what they spend already reaches that."
+    ]
+
+
+def travel_extras(card: dict[str, Any]) -> list[str]:
+    """Say what to compare when a travel card is set beside another card."""
     if card["rewards"]["type"] != "miles":
         return []
     return [
         "When you compare it with another card, give its fee for spending abroad, "
-        f"{card['foreign_currency_fee_percent']:g} percent."
+        f"{card['foreign_currency_fee_percent']:g} percent. Give the miles and the "
+        "airport lounge visits of both cards too, never of only one."
     ]
 
 
@@ -101,10 +115,13 @@ def card_shown(card: dict[str, Any]) -> str:
             "at a time, so any other card has gone from it.",
             "When you mention its annual fee, or that it has none, give its yearly "
             f"interest rate of {card['yearly_interest_percent']:g} percent in the same "
-            "turn.",
+            "turn. If they've never had a card, say too that there's no interest on "
+            "purchases when they pay each bill in full.",
             *reward_limits(card["rewards"]),
-            *fee_abroad(card),
+            *waiver(card),
+            *travel_extras(card),
             *([EXPLAIN_MOVING] if card["balance_transfer"] else []),
+            "Don't say again what you said just before this.",
         ]
     )
 
@@ -154,6 +171,23 @@ def which_is_ahead(two: list[dict[str, Any]]) -> str:
     )
 
 
+def against_their_card(best: dict[str, Any], theirs: float | None) -> list[str]:
+    """Say whether a card the customer already has does better than ours."""
+    if theirs is None:
+        return []
+    ahead = best["left"] - theirs
+    verdict = (
+        f"{in_words(ahead)} less than {best['name']} leaves"
+        if ahead > 0
+        else f"{in_words(-ahead)} more than the best of ours leaves, so tell them "
+        "plainly that the card they have suits them better, and don't push another"
+    )
+    return [
+        f"The card they have now pays back {in_words(theirs)} a year, before any fee "
+        f"it has. That's {verdict}."
+    ]
+
+
 def year_with(card: dict[str, Any], value: dict[str, Any]) -> str:
     """Say what a year with one card leaves, and how that adds up."""
     parts = [what_it_earns(card, value), its_annual_fee(card, value)]
@@ -180,7 +214,8 @@ def how_to_give(value: dict[str, Any]) -> str:
         "exactly as it is here, and that it's an estimate if they pay in "
         f"full{travel}. {refusal}Then tell them that both are "
         "on their screen, and ask whether they'd like to go through the fees. Don't "
-        "give a fee or an interest rate yet, or describe a card. "
+        "give a fee or an interest rate yet, or describe a card. If they say yes, give "
+        "the annual fee with its interest rate, and the fee abroad if they travel. "
         f"If they ask how a card adds up, or can't see it, {HOW_IT_ADDS_UP}"
     )
 
@@ -202,6 +237,7 @@ def value_worked_out(
             f"{spending.currency_abroad}, the rate on {day:%d %B}."
         )
     lines += [year_with(cards[each["card_id"]], each) for each in value["cards"]]
+    lines += against_their_card(value["cards"][0], value["their_card"])
     return "\n".join([*lines, how_to_give(value)])
 
 

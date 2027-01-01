@@ -202,7 +202,7 @@ def schedule_callback(call_id: str, asked: CallbackRequest) -> Callback:
     with open_calls() as (db, now):
         saved.check_in_progress(db, call_id)
         refusal = (
-            callback_refusal(asked.date, asked.time, now, BANK.company)
+            callback_refusal(asked.date, asked.time, now, BANK.company, asked.weekday)
             or not_as_shown(call_id, full_name=asked.full_name, mobile=asked.mobile)
             or consent_refusal(
                 asked.agreement(),

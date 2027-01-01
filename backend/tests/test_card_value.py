@@ -254,6 +254,15 @@ def test_spending_nobody_mentioned_counts_as_nothing_once_it_is_allowed():
     assert spent.in_a_month(1).total == 9_000
 
 
+def test_the_cashback_on_their_own_card_is_worked_out_too():
+    line = Line()
+    line.lakshmi("value", **{**WORK_TRIPS, "currency_abroad": "INR"})
+    assert line.page()["comparison"]["their_card"] is None
+    at_home = {**WORK_TRIPS, "currency_abroad": "INR", "abroad_each_time": 0}
+    said = line.lakshmi("value", **at_home, cashback_on_their_card=2)
+    assert said.json()["their_card"] == pytest.approx(9_600)
+
+
 def test_an_unclear_amount_is_not_worked_out():
     line = Line()
     in_rupees = {**WORK_TRIPS, "currency_abroad": "INR", "trips_abroad_a_year": 5}

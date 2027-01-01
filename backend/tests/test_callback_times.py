@@ -3,7 +3,7 @@
 import asyncio
 import os
 import sys
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 
@@ -66,6 +66,18 @@ def test_nobody_calls_on_a_holiday(day, accepted):
     else:
         assert said
         assert said.startswith("We're closed that day, for Republic Day.")
+
+
+@pytest.mark.parametrize(
+    ("weekday", "said"),
+    [
+        ("Tuesday", None),
+        ("Wednesday", "12 January is a Tuesday, not a Wednesday. Ask which they mean."),
+    ],
+)
+def test_the_weekday_has_to_fit_the_date(weekday, said):
+    day = date(2027, 1, 12)
+    assert callback_refusal(day, time(11), MONDAY, BANK.company, weekday) == said
 
 
 def test_the_callback_hours_come_from_the_records():
